@@ -11437,24 +11437,32 @@ body[data-pb="1"] #est-catalog > div:last-child { display: none !important; }
      place for one person only. A place can stay empty (a manager may have
      two tiles). New tiles (#21, #43…) are added to the catalog by Vision360
      and any company can pick them in its settings, with no app release.
-     Tiles 7–10 are placeholders until their names are agreed. */
+     Tiles 7–10 are placeholders until their names are agreed.
+     A role or a person has 1, 2, 3 or 4 tiles, never more (no room). The
+     tiles area keeps one height whatever the count, so the jobs under it
+     always start in the same place: 4 tiles 2×2, 3 as two plus one wide,
+     2 side by side in one row, 1 tile alone and larger. Money earned is a
+     Pro tile, shown as a placeholder. */
   var TILE_CATALOG = {
     1: 'Revenue', 2: 'Estimates / Conversions', 3: 'Avg price per ticket', 4: 'Closing %',
     5: 'Jobs completed', 6: 'Callback ratio',
-    7: 'Tile #7', 8: 'Tile #8 · department', 9: 'Tile #9 · department / installer', 10: 'Tile #10 · installer'
+    7: 'Tile #7', 8: 'Tile #8 · department', 9: 'Tile #9 · department / installer', 10: 'Tile #10 · installer',
+    11: 'Money earned · Pro'
   };
   var ROLE_TILES = {                       // place 1..4, null = empty place
     'Salesperson': [1, 2, 3, 4],
     'Service technician': [1, 2, 5, 6],
-    'Field installer': [5, 6, 9, 10],
-    'Manager': [8, 9, null, null]
+    'Field installer': [5, 11, null, null],     // installs done and money earned (Marek, 03.12)
+    'Manager': [8, 9, null, null],
+    'Helper': [5, null, null, null]
   };
   var TILE_PEOPLE = [                      // the demo's people; over = {place index: tile} for this person only
     { name: 'Salesperson', role: 'Salesperson' },
     { name: 'Service technician', role: 'Service technician' },
     { name: 'Field installer', role: 'Field installer' },
-    { name: 'Mike Ross, Field installer', role: 'Field installer', over: { 3: 2 } },
-    { name: 'Manager', role: 'Manager' }
+    { name: 'Mike Ross, Field installer', role: 'Field installer', over: { 2: 2 } },
+    { name: 'Manager', role: 'Manager' },
+    { name: 'Helper', role: 'Helper' }
   ];
   var tilePerson = recall('tilePerson', 0);
   if (!TILE_PEOPLE[tilePerson]) tilePerson = 0;
@@ -11483,13 +11491,32 @@ body[data-pb="1"] #est-catalog > div:last-child { display: none !important; }
     var grid = tile && tile.parentElement; if (!grid) return;
     if (!r.est || !r.avg || !r.close) return;
     var els = { 1: r.rev.card, 2: r.est.card, 3: r.avg.card, 4: r.close.card };
-    for (var k = 5; k <= 10; k++) {
+    for (var k = 5; k <= 11; k++) {
       els[k] = $('[data-xtile="' + k + '"]', grid);
       if (!els[k]) { els[k] = xTile(k); grid.appendChild(els[k]); }
     }
     var places = tilePlaces(tilePerson), shown = {};
-    places.forEach(function (id) { if (id && els[id]) { grid.appendChild(els[id]); shown[id] = 1; } });
-    Object.keys(els).forEach(function (id) { toggleDisplay(els[id], !!shown[id]); });
+    var order = [];
+    places.forEach(function (id) { if (id && els[id] && !shown[id]) { grid.appendChild(els[id]); shown[id] = 1; order.push(els[id]); } });
+    var few = order.length <= 2;           // tall tiles: the content sits in the middle
+    Object.keys(els).forEach(function (id) {
+      var e = els[id];
+      e.dataset.disp = few ? 'flex' : '';
+      e.style.flexDirection = few ? 'column' : ''; e.style.justifyContent = few ? 'center' : '';
+      toggleDisplay(e, !!shown[id]);
+    });
+    // one height for the tiles area, whatever the count
+    var n = order.length;
+    // the tiles area has one height for any count
+    grid.style.minHeight = '290px';            // the tallest 2×2 (Salesperson, with On track lines)
+    grid.style.gridTemplateRows = n >= 3 ? '1fr 1fr' : '1fr';
+    grid.style.gridTemplateColumns = n === 1 ? '1fr' : '1fr 1fr';
+    Object.keys(els).forEach(function (id) {
+      var e = els[id]; e.style.gridColumn = '';
+      var v = e.children[1]; if (v) v.style.fontSize = '18px';   // every tile's figure is 18px
+    });
+    if (n === 3) order[2].style.gridColumn = '1 / span 2';
+    order.forEach(function (e) { var v = e.children[1]; if (v && n <= 2) v.style.fontSize = n === 1 ? '34px' : '26px'; });
     var f = (TYPE_SHARE[kpiType] || 1) * periodShare();
     // a reopened job counts once, a cancelled one not, a reassigned one for whoever completed it
     var jobs = Math.round(18 * f);
@@ -11510,7 +11537,7 @@ body[data-pb="1"] #est-catalog > div:last-child { display: none !important; }
     paintKPI();
     var p = TILE_PEOPLE[tilePerson], places = tilePlaces(tilePerson);
     var txt = places.map(function (id, i) { return (i + 1) + ': ' + (id ? '#' + id : 'empty'); }).join(' · ');
-    toast(p.name + ' — ' + txt + (p.over ? ' (place 4 changed for him)' : ''), 'dashboard');
+    toast(p.name + ' — ' + txt + (p.over ? ' (place 3 added for him)' : ''), 'dashboard');
   };
   setTimeout(tileDemoLabel, 0);
   ACT.demoKpiOff = function () {
