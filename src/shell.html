@@ -76,6 +76,41 @@
           </div>
         </div>
 
+        <!-- ============ SIGN IN AGAIN (story 15 · 9587) ============
+             Two reasons, one screen: more than 7 days without the server
+             (or the clock moved back offline), or the server refused the
+             session (password reset, deactivated, device revoked, 30 days
+             unused). The email is locked to the same person while work
+             waits to be sent; nothing captured is lost. -->
+        <div class="screen" id="signin-again" data-tabs="off" style="background:#fff">
+          <div class="sc" style="flex:1;overflow-y:auto;padding:0">
+            <div style="padding:34px 24px 0">
+              <div id="sa-ic" style="width:52px;height:52px;border-radius:14px;background:#FEF3E2;display:flex;align-items:center;justify-content:center"><span class="mi" id="sa-icon" style="font-size:26px;color:#B45309">cloud_off</span></div>
+              <div class="h1" id="sa-title" style="margin:22px 0 8px">Connect and sign in again</div>
+              <div class="sub" id="sa-text" style="margin-bottom:18px">You've been offline for more than 7 days. Connect to the internet and sign in to keep working.</div>
+              <div id="sa-q" style="display:flex;align-items:flex-start;gap:9px;background:#F5F7FA;border:1px solid #DDE3EE;border-radius:11px;padding:12px 13px;margin-bottom:20px">
+                <span class="mi" style="font-size:18px;color:#4A6FA5;margin-top:1px">cloud_upload</span>
+                <div style="font:400 13px/1.45 Geist;color:#546478"><b id="sa-qn" style="font-weight:600;color:#1A2332">3 changes</b> are waiting on this phone. They stay here and are sent after you sign in.</div>
+              </div>
+              <label class="fld">
+                <span class="lb">Email</span>
+                <span style="position:relative;display:block">
+                  <input class="inp" id="sa-em" type="email" value="m.stroz@andservices.com" readonly style="background:#F5F7FA;color:#546478;padding-right:42px">
+                  <span class="mi" style="position:absolute;right:13px;top:16px;font-size:18px;color:#A9B4C2">lock</span>
+                </span>
+                <span style="display:block;font:400 12px/1.4 Geist;color:#8A97A8;margin-top:6px">Only you can sign in until your changes are sent.</span>
+              </label>
+              <label class="fld" style="margin-bottom:14px">
+                <span class="lb">Password</span>
+                <input class="inp" id="sa-pw" type="password" value="vision360" autocomplete="current-password">
+              </label>
+              <div style="display:flex;justify-content:flex-end;margin-bottom:14px"><span class="lnk" data-go="forgot" data-mode="push">Forgot password?</span></div>
+              <button class="btn" data-act="signInAgain"><span class="mif" style="font-size:19px">login</span>Sign in</button>
+            </div>
+            <div style="text-align:center;font:400 12px/1 Geist;color:#8A97A8;padding:26px 0 22px">Need help? <span class="lnk" style="font-size:12px" data-toast="Call dispatch: (813) 555-0100">Contact support</span></div>
+          </div>
+        </div>
+
         <!-- ============ FORGOT ============ -->
         <div class="screen" id="forgot" data-tabs="off" style="background:#fff">
           <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">Reset password</span></div>
@@ -382,6 +417,8 @@
             <div class="rowi" data-act="demoForceUpdate" style="justify-content:center;gap:8px;margin-top:2px;border:none;background:none;color:#8A97A8;font:500 13px/1 Geist"><span class="mi" style="font-size:17px;color:#A9B4C2">system_update</span><span id="updDemoLbl">Demo: version below the minimum</span></div>
             <div class="rowi" data-act="demoLowStore" style="justify-content:center;gap:8px;margin-top:2px;border:none;background:none;color:#8A97A8;font:500 13px/1 Geist"><span class="mi" style="font-size:17px;color:#A9B4C2">sd_card</span><span id="lowStoreLbl">Demo: phone storage almost full</span></div>
             <div class="rowi" data-act="demoFieldCancel" style="justify-content:center;gap:8px;margin-top:2px;border:none;background:none;color:#8A97A8;font:500 13px/1 Geist"><span class="mi" style="font-size:17px;color:#A9B4C2">event_busy</span><span>Demo: office cancelled a job you worked on offline</span></div>
+            <div class="rowi" data-act="demoSignInAgain" data-why="offline" style="justify-content:center;gap:8px;margin-top:2px;border:none;background:none;color:#8A97A8;font:500 13px/1 Geist"><span class="mi" style="font-size:17px;color:#A9B4C2">cloud_off</span><span>Demo: 7 days offline · sign in again</span></div>
+            <div class="rowi" data-act="demoSignInAgain" data-why="ended" style="justify-content:center;gap:8px;margin-top:2px;border:none;background:none;color:#8A97A8;font:500 13px/1 Geist"><span class="mi" style="font-size:17px;color:#A9B4C2">logout</span><span>Demo: session ended</span></div>
             <div class="rowi" data-act="demoNoScreenLock" style="justify-content:center;gap:8px;margin-top:2px;border:none;background:none;color:#8A97A8;font:500 13px/1 Geist"><span class="mi" style="font-size:17px;color:#A9B4C2">screen_lock_portrait</span><span>Demo: phone without a screen lock</span></div>
             <!-- demo only: shows Home as a salaried technician sees it (OD-16) -->
           </div>

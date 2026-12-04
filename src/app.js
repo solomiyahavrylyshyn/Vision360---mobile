@@ -14227,6 +14227,29 @@
       onOk: function () { toast('Phone settings · Security · Screen lock', 'settings'); },
       onAlt: function () { toast('OK — it won’t ask again', 'schedule'); } });
   };
+  /* Story 15 (9587): "sign in again". After 7 days without the server, or the
+     clock moved back while offline — "Connect and sign in again". After the
+     server refused the session — "Your session has ended". Either way the
+     email is locked to the same person while changes wait, and nothing
+     captured is lost: it is sent right after sign-in. */
+  ACT.demoSignInAgain = function (el) {
+    var ended = el && el.dataset && el.dataset.why === 'ended';
+    var n = (typeof net !== 'undefined' && net.queue) ? net.queue : 3;
+    var set = function (id, v) { var e = byId(id); if (e) e.textContent = v; };
+    set('sa-title', ended ? 'Your session has ended' : 'Connect and sign in again');
+    set('sa-text', ended ? 'Sign in again to keep working. This happens after a password change, when the office signs this phone out, or after 30 days without signing in.' : "You've been offline for more than 7 days. Connect to the internet and sign in to keep working.");
+    set('sa-icon', ended ? 'logout' : 'cloud_off');
+    set('sa-qn', n + (n === 1 ? ' change' : ' changes'));
+    var ic = byId('sa-ic'); if (ic) ic.style.background = ended ? '#EBF0F8' : '#FEF3E2';
+    var ii = byId('sa-icon'); if (ii) ii.style.color = ended ? '#4A6FA5' : '#B45309';
+    go('signin-again', 'root');
+  };
+  ACT.signInAgain = function () {
+    if (typeof net !== 'undefined' && !net.online) { toast('No connection — connect to the internet to sign in', 'cloud_off'); return; }
+    var n = (typeof net !== 'undefined' && net.queue) ? net.queue : 3;
+    go('home', 'root');
+    toast('Signed in · ' + n + (n === 1 ? ' change' : ' changes') + ' sent', 'cloud_done');
+  };
   ACT.unlockBio = function () { unlockApp('bio'); };
   /* Decision 29.10 (M1-9): the app has no PIN of its own — the phone's
      screen lock protects it — so it never locks itself after idle time and
