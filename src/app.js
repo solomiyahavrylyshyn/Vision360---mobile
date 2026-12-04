@@ -11949,7 +11949,7 @@
     em.classList.toggle('bad', !emOk); byId('li-em-e').classList.toggle('on', !emOk);
     var pwOk = pw.value.length > 0;
     pw.classList.toggle('bad', !pwOk); byId('li-pw-e').classList.toggle('on', !pwOk);
-    liMsg('');
+    liMsg(''); byId('li-bad').classList.remove('on');
     if (!emOk || !pwOk) return;
     if (!net.online) {
       liMsg('Sign-in needs a connection. Connect to the internet and try again.<div data-tap="1" id="li-online" style="font:500 12.5px/1 Geist;color:#8A97A8;margin-top:9px">Demo: back online</div>', 'cloud_off');
@@ -11957,9 +11957,9 @@
       return;
     }
     var b = byId('li-go');
-    b.disabled = true; b.innerHTML = '<span class="mi" style="font-size:19px">sync</span>Signing in…';
+    b.disabled = true; b.innerHTML = 'Signing in…';
     setTimeout(function () {
-      b.disabled = false; b.innerHTML = '<span class="mif" style="font-size:19px">login</span>Sign in';
+      b.disabled = false; b.innerHTML = 'Sign in';
       if (/^office/i.test(em.value.trim()) && pw.value === 'vision360') {   // QA 16.11: a wrong password never learns the role
         liMsg('Your role doesn&rsquo;t use the technician app. Use the Vision360 web app, or ask your admin to turn the app on for your role.<div data-tap="1" id="li-other" style="font:600 13px/1 Geist;color:#4A6FA5;margin-top:9px">Use another account</div>', 'block');
         var o = byId('li-other'); if (o) o.onclick = function () { em.value = ''; pw.value = ''; liMsg(''); em.focus(); };
@@ -11968,7 +11968,11 @@
       if (pw.value !== 'vision360') {
         liFails++;
         if (liFails >= 5) { liLock(); return; }
-        liMsg('Email or password is incorrect.' + (liFails >= 3 ? ' ' + (5 - liFails) + (5 - liFails === 1 ? ' attempt' : ' attempts') + ' left before a 15-minute lock.' : ''));
+        // the design: both fields marked, one line under the password
+        em.classList.add('bad'); pw.classList.add('bad');
+        var bad = byId('li-bad');
+        bad.textContent = 'Incorrect email or password.' + (liFails >= 3 ? ' ' + (5 - liFails) + (5 - liFails === 1 ? ' attempt' : ' attempts') + ' left before a 15-minute lock.' : '');
+        bad.classList.add('on');
         return;
       }
       liFails = 0;
@@ -11983,6 +11987,15 @@
     }, 620);
   }
   byId('li-go').addEventListener('click', signIn);
+  // Sign in stays light until both fields have something in them (the design)
+  function liReady() {
+    var b = byId('li-go'); if (liLockTimer && b.style.opacity) return;
+    b.disabled = !(byId('li-em').value.trim() && byId('li-pw').value);
+    byId('li-bad').classList.remove('on');
+    byId('li-em').classList.remove('bad'); byId('li-pw').classList.remove('bad');
+  }
+  byId('li-em').addEventListener('input', liReady);
+  byId('li-pw').addEventListener('input', liReady);
   byId('li-pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') signIn(); });
 
   byId('fg-go').addEventListener('click', function () {
@@ -12026,6 +12039,7 @@
       this.value = this.value.replace(/\D/g, '').slice(0, 1);
       if (this.value && digits[i + 1]) digits[i + 1].focus();
       byId('otp-e').classList.remove('on');
+      if (otpFails < 5) byId('otp-go').disabled = !digits.every(function (x) { return x.value; });
     });
     d.addEventListener('keydown', function (e) {
       if (e.key === 'Backspace' && !this.value && digits[i - 1]) digits[i - 1].focus();
@@ -12066,27 +12080,37 @@
     var met = PW_RULES.length - pwMissing(v).length;
     return met === PW_RULES.length ? 3 : met >= 3 ? 2 : met ? 1 : 0;
   }
-  byId('np-a').addEventListener('input', function () {
-    var v = this.value;
+  function npPaint() {
+    var v = byId('np-a').value, w = byId('np-b').value;
     PW_RULES.forEach(function (r) {
       var e = $('#np-rules [data-rule="' + r[0] + '"]'); if (!e) return;
       var on = r[1](v);
-      e.style.color = on ? '#16A34A' : '#8A97A8';
-      $('.mi,.mif', e).className = on ? 'mif' : 'mi';
-      $('.mi,.mif', e).textContent = on ? 'check_circle' : 'radio_button_unchecked';
+      e.classList.toggle('ok', on);
+      $('.mi', e).textContent = on ? 'check_circle' : 'cancel';
     });
-    var n = strength(v);
-    var cols = ['#EDF0F5', '#DC2626', '#D97706', '#16A34A'];
-    var names = ['&mdash; &nbsp;', 'Weak', 'Fair', 'Strong'];
-    $$('.np-seg').forEach(function (s, i) { s.style.background = i < n ? cols[n] : '#EDF0F5'; });
-    byId('np-str').innerHTML = 'Strength &mdash; <b style="font-weight:600;color:' + (n ? cols[n] : '#8A97A8') + '">' + names[n] + '</b>';
+    var b = byId('np-b');
+    if (!w) { byId('np-ok').style.display = 'none'; byId('np-e').classList.remove('on'); b.classList.remove('bad'); return; }
+    var same = v === w;
+    byId('np-ok').style.display = same ? 'block' : 'none';
+    byId('np-e').textContent = 'Passwords do not match';
+    byId('np-e').classList.toggle('on', !same);
+    b.classList.toggle('bad', !same);
+  }
+  byId('np-a').addEventListener('input', npPaint);
+  byId('np-b').addEventListener('input', npPaint);
+  $$('.np-eye').forEach(function (eye) {
+    eye.addEventListener('click', function () {
+      var i = byId(eye.dataset.for), on = i.type === 'password';
+      i.type = on ? 'text' : 'password'; eye.textContent = on ? 'visibility' : 'visibility_off';
+    });
   });
   byId('np-go').addEventListener('click', function () {
     var a = byId('np-a'), b = byId('np-b');
     var miss = pwMissing(a.value);
     var ok = !miss.length && a.value === b.value;
     byId('np-e').classList.toggle('on', !ok);
-    byId('np-e').textContent = miss.length ? miss[0][2] : (a.value !== b.value ? 'Passwords don’t match yet.' : '');
+    byId('np-e').textContent = miss.length ? miss[0][2] : (a.value !== b.value ? 'Passwords do not match' : '');
+    byId('np-ok').style.display = 'none';
     a.classList.toggle('bad', !!miss.length);
     b.classList.toggle('bad', !ok && !miss.length);
     if (!ok) return;

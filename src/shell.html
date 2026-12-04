@@ -29,50 +29,48 @@
       <div class="viewport" id="viewport">
 
         <!-- ============ SPLASH ============ -->
-        <div class="screen" id="splash" data-tabs="off" style="background:#1C2B3A;align-items:center;justify-content:center">
-          <div style="width:82px;height:82px;border-radius:20px;background:#4A6FA5;display:flex;align-items:center;justify-content:center;font:700 34px/1 Geist;color:#fff;box-shadow:0 12px 34px rgba(0,0,0,.35)">V3</div>
-          <div style="font:600 24px/1 Geist;color:#fff;margin-top:20px;letter-spacing:-.01em">Vision&nbsp;360</div>
-          <div style="font:400 14px/1 Geist;color:#7E93B2;margin-top:9px">Field Service</div>
-          <div style="width:120px;height:3px;border-radius:2px;background:rgba(255,255,255,.14);margin-top:32px;overflow:hidden">
+        <div class="screen" id="splash" data-tabs="off" style="background:#fff;align-items:center;justify-content:center">
+          <div class="v3logo" style="width:210px;height:41px;background-position:center"></div>
+          <div style="width:120px;height:3px;border-radius:2px;background:#EDF0F5;margin-top:36px;overflow:hidden">
             <div id="splashBar" style="width:0;height:100%;background:#4A6FA5;transition:width 1.25s ease"></div>
           </div>
-          <div style="position:absolute;bottom:30px;font:400 12px/1 Geist;color:#546478">v2.4.1 · AND Services</div>
         </div>
 
         <!-- ============ LOGIN ============ -->
         <div class="screen" id="login" data-tabs="off" style="background:#fff">
-          <div class="sc" style="flex:1;overflow-y:auto;padding:0">
-            <div style="padding:34px 24px 0">
-              <div style="width:52px;height:52px;border-radius:14px;background:#1C2B3A;display:flex;align-items:center;justify-content:center;font:700 21px/1 Geist;color:#fff">V3</div>
-              <div class="h1" style="margin:22px 0 8px">Sign in</div>
-              <div class="sub" style="margin-bottom:26px">Sign in with your Vision360 account — the one your office invited you with.</div>
+          <!-- Valeria's sign in (Figma: sign in, sign in-errors) -->
+          <div class="sc" style="flex:1;overflow-y:auto;padding:0;display:flex;flex-direction:column">
+            <div style="padding:28px 16px 0">
+              <div class="v3logo" style="width:148px;height:29px"></div>
+              <div class="h1" style="margin:22px 0 10px">Sign in</div>
+              <div class="sub" style="margin-bottom:20px;color:#3D4A5C">Sign in with your Vision360 account - the one your office invited you with.</div>
 
-              <label class="fld">
-                <span class="lb">Email</span>
+              <label class="fld" style="margin-bottom:18px">
+                <span class="auth-lb">Email address</span>
                 <input class="inp" id="li-em" type="email" value="m.stroz@andservices.com" autocomplete="username">
                 <span class="err" id="li-em-e">Enter a valid work email.</span>
               </label>
-              <label class="fld" style="margin-bottom:12px">
-                <span class="lb">Password</span>
+              <label class="fld" style="margin-bottom:10px">
+                <span class="auth-lb">Password</span>
                 <span style="position:relative;display:block">
                   <input class="inp" id="li-pw" type="password" value="vision360" autocomplete="current-password" style="padding-right:46px">
                   <span class="mi" id="li-eye" data-tap style="position:absolute;right:13px;top:16px;font-size:20px;color:#8A97A8">visibility_off</span>
                 </span>
                 <span class="err" id="li-pw-e">Enter your password.</span>
+                <span class="err" id="li-bad">Incorrect email or password.</span>
               </label>
 
-              <div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:14px">
+              <div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:16px">
                 <span id="li-rm" style="display:none"></span>
-                <span class="lnk" data-go="forgot" data-mode="push">Forgot password?</span>
+                <span class="lnk" data-go="forgot" data-mode="push">Forgot Password?</span>
               </div>
-              <!-- M1-5 / M1-5b: the server's answer, never a field mark -->
+              <!-- lockout, offline and "role without the app" still answer in this box -->
               <div id="li-msg" style="display:none;align-items:flex-start;gap:8px;background:#FEF2F2;border:1px solid #F5C2C2;border-radius:10px;padding:11px 12px;margin-bottom:14px;font:400 13px/1.45 Geist;color:#991B1B"></div>
 
-              <button class="btn" id="li-go"><span class="mif" style="font-size:19px">login</span>Sign in</button>
-              <div style="font:400 12.5px/1.45 Geist;color:#8A97A8;text-align:center;margin-top:14px">First time? Open the invitation email to set your password.</div>
-
+              <button class="btn" id="li-go">Sign in</button>
+              <div style="font:400 12.5px/1.45 Geist;color:#3D4A5C;text-align:center;margin-top:12px">First time? Open the invitation email to set your password.</div>
             </div>
-            <div style="text-align:center;font:400 12px/1 Geist;color:#8A97A8;padding:26px 0 22px">v2.4.1 · Need help? <span class="lnk" style="font-size:12px" data-toast="Call dispatch: (813) 555-0100">Contact support</span></div>
+            <div style="margin-top:auto;text-align:center;font:400 12.5px/1 Geist;color:#3D4A5C;padding:26px 0 24px">v2.4.1 - Need help? <span class="lnk" style="font-size:12.5px" data-toast="Call dispatch: (813) 555-0100">Contact Support</span></div>
           </div>
         </div>
 
@@ -84,7 +82,7 @@
              waits to be sent; nothing captured is lost. -->
         <div class="screen" id="signin-again" data-tabs="off" style="background:#fff">
           <div class="sc" style="flex:1;overflow-y:auto;padding:0">
-            <div style="padding:34px 24px 0">
+            <div style="padding:28px 16px 0">
               <div id="sa-ic" style="width:52px;height:52px;border-radius:14px;background:#FEF3E2;display:flex;align-items:center;justify-content:center"><span class="mi" id="sa-icon" style="font-size:26px;color:#B45309">cloud_off</span></div>
               <div class="h1" id="sa-title" style="margin:22px 0 8px">Connect and sign in again</div>
               <div class="sub" id="sa-text" style="margin-bottom:18px">You've been offline for more than 7 days. Connect to the internet and sign in to keep working.</div>
@@ -93,7 +91,7 @@
                 <div style="font:400 13px/1.45 Geist;color:#546478"><b id="sa-qn" style="font-weight:600;color:#1A2332">3 changes</b> are waiting on this phone. They stay here and are sent after you sign in.</div>
               </div>
               <label class="fld">
-                <span class="lb">Email</span>
+                <span class="auth-lb">Email address</span>
                 <span style="position:relative;display:block">
                   <input class="inp" id="sa-em" type="email" value="m.stroz@andservices.com" readonly style="background:#F5F7FA;color:#546478;padding-right:42px">
                   <span class="mi" style="position:absolute;right:13px;top:16px;font-size:18px;color:#A9B4C2">lock</span>
@@ -101,86 +99,79 @@
                 <span style="display:block;font:400 12px/1.4 Geist;color:#8A97A8;margin-top:6px">Only you can sign in until your changes are sent.</span>
               </label>
               <label class="fld" style="margin-bottom:14px">
-                <span class="lb">Password</span>
+                <span class="auth-lb">Password</span>
                 <input class="inp" id="sa-pw" type="password" value="vision360" autocomplete="current-password">
               </label>
-              <div style="display:flex;justify-content:flex-end;margin-bottom:14px"><span class="lnk" data-go="forgot" data-mode="push">Forgot password?</span></div>
-              <button class="btn" data-act="signInAgain"><span class="mif" style="font-size:19px">login</span>Sign in</button>
+              <div style="display:flex;justify-content:flex-end;margin-bottom:14px"><span class="lnk" data-go="forgot" data-mode="push">Forgot Password?</span></div>
+              <button class="btn" data-act="signInAgain">Sign in</button>
             </div>
-            <div style="text-align:center;font:400 12px/1 Geist;color:#8A97A8;padding:26px 0 22px">Need help? <span class="lnk" style="font-size:12px" data-toast="Call dispatch: (813) 555-0100">Contact support</span></div>
+            <div style="text-align:center;font:400 12.5px/1 Geist;color:#3D4A5C;padding:26px 0 24px">v2.4.1 - Need help? <span class="lnk" style="font-size:12.5px" data-toast="Call dispatch: (813) 555-0100">Contact Support</span></div>
           </div>
         </div>
 
         <!-- ============ FORGOT ============ -->
         <div class="screen" id="forgot" data-tabs="off" style="background:#fff">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">Reset password</span></div>
-          <div class="sc" style="flex:1;overflow-y:auto;padding:24px">
-            <div class="sub" style="margin-bottom:24px">We&rsquo;ll email a 6-digit code to your work email. <!-- M1-8: the code goes by email, as on the web; SMS is Pro --></div>
-            <label class="fld">
-              <span class="lb">Work email</span>
+          <div class="sc" style="flex:1;overflow-y:auto;padding:22px 16px">
+            <div class="auth-back" data-back><span class="mi" style="font-size:20px">chevron_left</span></div>
+            <div class="h1" style="margin:20px 0 8px">Reset Password</div>
+            <div class="sub" style="margin-bottom:20px;color:#3D4A5C">We&rsquo;ll email a 6-digit code to your work email <!-- M1-8: the code goes by email, as on the web; SMS is Pro --></div>
+            <label class="fld" style="margin-bottom:16px">
+              <span class="auth-lb">Email address</span>
               <input class="inp" id="fg-em" type="email" value="m.stroz@andservices.com">
               <span class="err" id="fg-em-e">Enter a valid work email.</span>
             </label>
-            <div style="display:flex;align-items:center;gap:11px;background:#F5F7FA;border:1px solid #DDE3EE;border-radius:11px;padding:13px;margin-bottom:22px">
-              <span class="mi" style="font-size:20px;color:#4A6FA5">mail</span>
-              <div style="font:400 13.5px/1.4 Geist;color:#546478">The same code as on the web. It expires in 10 minutes.</div>
-            </div>
-            <button class="btn" id="fg-go"><span class="mi" style="font-size:19px">send</span>Send code</button>
+            <button class="btn" id="fg-go">Send code</button>
           </div>
         </div>
 
         <!-- ============ OTP ============ -->
         <div class="screen" id="otp" data-tabs="off" style="background:#fff">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">Enter code</span></div>
-          <div class="sc" style="flex:1;overflow-y:auto;padding:24px">
-            <div class="sub" style="margin-bottom:26px">Emailed to <b id="otp-to" style="font-weight:600;color:#1A2332">m.str&bull;&bull;&bull;@andservices.com</b>. The code expires in 10 minutes.</div>
-            <div id="otpBoxes" style="display:flex;gap:9px;margin-bottom:8px">
-              <input class="inp otp-d" maxlength="1" inputmode="numeric" style="text-align:center;font:600 22px/1 Geist;padding:0">
-              <input class="inp otp-d" maxlength="1" inputmode="numeric" style="text-align:center;font:600 22px/1 Geist;padding:0">
-              <input class="inp otp-d" maxlength="1" inputmode="numeric" style="text-align:center;font:600 22px/1 Geist;padding:0">
-              <input class="inp otp-d" maxlength="1" inputmode="numeric" style="text-align:center;font:600 22px/1 Geist;padding:0">
-              <input class="inp otp-d" maxlength="1" inputmode="numeric" style="text-align:center;font:600 22px/1 Geist;padding:0">
-              <input class="inp otp-d" maxlength="1" inputmode="numeric" style="text-align:center;font:600 22px/1 Geist;padding:0">
+          <div class="sc" style="flex:1;overflow-y:auto;padding:22px 16px">
+            <div class="auth-back" data-back><span class="mi" style="font-size:20px">chevron_left</span></div>
+            <div class="h1" style="margin:20px 0 8px">Check your email</div>
+            <div class="sub" style="margin-bottom:20px;color:#3D4A5C">We sent a 6-digit code to <span id="otp-to">m.str&bull;&bull;&bull;@andservices.com</span></div>
+            <div id="otpBoxes" style="display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-bottom:8px">
+              <input class="inp otp-d" maxlength="1" inputmode="numeric" style="text-align:center;font:500 18px/1 Geist;padding:0;height:48px">
+              <input class="inp otp-d" maxlength="1" inputmode="numeric" style="text-align:center;font:500 18px/1 Geist;padding:0;height:48px">
+              <input class="inp otp-d" maxlength="1" inputmode="numeric" style="text-align:center;font:500 18px/1 Geist;padding:0;height:48px">
+              <input class="inp otp-d" maxlength="1" inputmode="numeric" style="text-align:center;font:500 18px/1 Geist;padding:0;height:48px">
+              <input class="inp otp-d" maxlength="1" inputmode="numeric" style="text-align:center;font:500 18px/1 Geist;padding:0;height:48px">
+              <input class="inp otp-d" maxlength="1" inputmode="numeric" style="text-align:center;font:500 18px/1 Geist;padding:0;height:48px">
             </div>
             <span class="err" id="otp-e">Enter all six digits.</span>
-            <div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 24px">
-              <span style="font:400 13.5px/1 Geist;color:#8A97A8">Didn&rsquo;t get it?</span>
-              <span class="lnk" id="otp-rs">Resend in <span id="otp-t">0:29</span></span>
-            </div>
-            <button class="btn" id="otp-go"><span class="mi" style="font-size:19px">check_circle</span>Verify</button>
-            <div style="text-align:center;margin-top:18px"><span class="lnk" data-toast="Demo code: 4 8 2 9 1 3" style="color:#8A97A8">Show demo code</span></div>
+            <button class="btn" id="otp-go" style="margin-top:14px">Verify code</button>
+            <div style="text-align:center;margin-top:14px;font:400 13.5px/1 Geist;color:#3D4A5C">Didn&rsquo;t receive it? <span class="lnk" id="otp-rs">Resend in <span id="otp-t">0:29</span></span></div>
+            <div style="text-align:center;margin-top:22px"><span class="lnk" data-toast="Demo code: 4 8 2 9 1 3" style="color:#A9B4C2;font-size:12px">Demo: show the code</span></div>
           </div>
         </div>
 
         <!-- ============ NEW PASSWORD ============ -->
         <div class="screen" id="newpass" data-tabs="off" style="background:#fff">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">New password</span></div>
-          <div class="sc" style="flex:1;overflow-y:auto;padding:24px">
-            <div class="sub" style="margin-bottom:14px">The same rule as the web:</div>
-            <!-- M1-8: at least 8 characters, an upper, a lower, a number, a special character -->
-            <div id="np-rules" style="display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin-bottom:20px;font:400 13px/1.3 Geist;color:#8A97A8">
-              <span data-rule="len"><span class="mi" style="font-size:15px;vertical-align:-3px">radio_button_unchecked</span> 8+ characters</span>
-              <span data-rule="up"><span class="mi" style="font-size:15px;vertical-align:-3px">radio_button_unchecked</span> An uppercase letter</span>
-              <span data-rule="low"><span class="mi" style="font-size:15px;vertical-align:-3px">radio_button_unchecked</span> A lowercase letter</span>
-              <span data-rule="num"><span class="mi" style="font-size:15px;vertical-align:-3px">radio_button_unchecked</span> A number</span>
-              <span data-rule="sym"><span class="mi" style="font-size:15px;vertical-align:-3px">radio_button_unchecked</span> A special character</span>
-            </div>
-            <label class="fld">
-              <span class="lb">New password</span>
-              <input class="inp" id="np-a" type="password" placeholder="••••••••">
+          <div class="sc" style="flex:1;overflow-y:auto;padding:22px 16px">
+            <div class="auth-back" data-back><span class="mi" style="font-size:20px">chevron_left</span></div>
+            <div class="h1" style="margin:20px 0 8px">Set new password</div>
+            <div class="sub" style="margin-bottom:20px;color:#3D4A5C">Choose a new password for your account.</div>
+            <!-- M1-8: the web's rule — 8+ characters, an upper, a lower, a number, a special character -->
+            <label class="fld" style="margin-bottom:8px">
+              <span class="auth-lb">New Password</span>
+              <span style="position:relative;display:block">
+                <input class="inp" id="np-a" type="password" placeholder="••••••••" style="padding-right:46px">
+                <span class="mi np-eye" data-for="np-a" style="position:absolute;right:13px;top:16px;font-size:20px;color:#8A97A8;cursor:pointer">visibility_off</span>
+              </span>
             </label>
-            <div style="display:flex;gap:5px;margin:-4px 0 8px">
-              <div class="np-seg" style="flex:1;height:4px;border-radius:2px;background:#EDF0F5"></div>
-              <div class="np-seg" style="flex:1;height:4px;border-radius:2px;background:#EDF0F5"></div>
-              <div class="np-seg" style="flex:1;height:4px;border-radius:2px;background:#EDF0F5"></div>
+            <div id="np-rules" style="display:flex;flex-wrap:wrap;margin-bottom:12px">
+              <span class="pw-chip" data-rule="len"><span class="mi" style="font-size:15px">cancel</span>8+characters</span><span class="pw-chip" data-rule="up"><span class="mi" style="font-size:15px">cancel</span>Uppercase</span><span class="pw-chip" data-rule="low"><span class="mi" style="font-size:15px">cancel</span>Lowercase</span><span class="pw-chip" data-rule="num"><span class="mi" style="font-size:15px">cancel</span>Number</span><span class="pw-chip" data-rule="sym"><span class="mi" style="font-size:15px">cancel</span>Special character</span>
             </div>
-            <div id="np-str" style="font:500 12.5px/1 Geist;color:#8A97A8;margin-bottom:18px">Strength &mdash; &nbsp;</div>
-            <label class="fld">
-              <span class="lb">Repeat password</span>
-              <input class="inp" id="np-b" type="password" placeholder="••••••••">
-              <span class="err" id="np-e">Passwords don&rsquo;t match yet.</span>
+            <label class="fld" style="margin-bottom:6px">
+              <span class="auth-lb">Confirm new password</span>
+              <span style="position:relative;display:block">
+                <input class="inp" id="np-b" type="password" placeholder="••••••••" style="padding-right:46px">
+                <span class="mi np-eye" data-for="np-b" style="position:absolute;right:13px;top:16px;font-size:20px;color:#8A97A8;cursor:pointer">visibility_off</span>
+              </span>
+              <span class="err" id="np-e">Passwords do not match</span>
+              <span id="np-ok" style="display:none;font:500 12.5px/1.35 Geist;color:#16A34A;margin-top:6px">Passwords match</span>
             </label>
-            <button class="btn" id="np-go" style="margin-top:8px"><span class="mi" style="font-size:19px">lock_reset</span>Save password</button>
+            <button class="btn" id="np-go" style="margin-top:14px">Save password</button>
           </div>
         </div>
 
