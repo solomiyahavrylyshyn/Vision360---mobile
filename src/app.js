@@ -8125,6 +8125,15 @@
     toast(p.name + ' — ' + txt + (p.over ? ' (place 3 added for him)' : ''), 'dashboard');
   };
   setTimeout(tileDemoLabel, 0);
+  /* Legal (04.12): Terms of Service and Privacy Policy are the web app's public
+     pages (/terms-of-service, /privacy-policy). The app opens them in a browser
+     view over the app (Chrome Custom Tab / Safari view) — one document for web and
+     app, changed without an app release. Without signal it says so. */
+  ACT.openLegal = function (el) {
+    var doc = el && el.dataset ? el.dataset.doc : 'terms';
+    if (typeof net !== 'undefined' && !net.online) { toast('Needs a connection — the document opens from the web', 'cloud_off'); return; }
+    go(doc === 'privacy' ? 'more-privacy' : 'more-terms', 'modal');
+  };
   ACT.demoKpiOff = function () {
     kpiOff = !kpiOff; remember('kpiOff', kpiOff); paintKPI();
     var n = byId('kpiOffLbl'); if (n) n.textContent = kpiOff ? 'Demo: role without KPIs · tap to undo' : 'Demo: role without KPIs';

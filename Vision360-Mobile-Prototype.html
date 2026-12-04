@@ -697,10 +697,10 @@ body[data-pb="1"] #est-catalog > div:last-child { display: none !important; }
           <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl" data-ttl>Legal</span></div>
           <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
             <div class="card" style="overflow:hidden;margin-bottom:12px">
-              <div class="rowi" data-go="more-terms" data-mode="push"><span class="mi">description</span><span class="t">Terms of Service<small>Draft &middot; the final text comes from legal</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-go="more-privacy" data-mode="push"><span class="mi">privacy_tip</span><span class="t">Privacy Policy<small>What the app collects and who sees it</small></span><span class="mi ch">chevron_right</span></div>
+              <div class="rowi" data-act="openLegal" data-doc="terms"><span class="mi">description</span><span class="t">Terms of Service<small>Opens the web page</small></span><span class="mi ch">open_in_new</span></div>
+              <div class="rowi" data-act="openLegal" data-doc="privacy"><span class="mi">privacy_tip</span><span class="t">Privacy Policy<small>Opens the web page</small></span><span class="mi ch">open_in_new</span></div>
             </div>
-            <div style="font:400 12px/1.5 Geist;color:#8A97A8">The same documents the web app shows.</div>
+            <div style="font:400 12px/1.5 Geist;color:#8A97A8">The web app's public pages, opened in a browser view over the app. One document for the web and the app, updated without an app release. Needs a connection.</div>
           </div>
         </div>
 
@@ -829,10 +829,10 @@ body[data-pb="1"] #est-catalog > div:last-child { display: none !important; }
         </div>
 
         <!-- ============ TERMS (M1-1) ============ -->
-        <div class="screen" id="more-terms" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">Terms of Service</span></div>
+        <div class="screen" id="more-terms" data-tabs="off">
+          <div class="hdr" style="gap:10px"><span data-back style="font:600 15px/1 Geist;color:#4A6FA5;cursor:pointer">Done</span><span style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:#EEF1F6;border-radius:8px;padding:7px 10px;font:500 12.5px/1 Geist;color:#546478;min-width:0"><span class="mi" style="font-size:14px;color:#16A34A">lock</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">vision360 web &middot; /terms-of-service</span></span><span class="mi" style="font-size:20px;color:#546478">ios_share</span></div>
           <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
-            <div style="font:400 12.5px/1.5 Geist;color:#8A97A8;margin-bottom:12px">The same document the web app shows. Draft &middot; the final text comes from legal.</div>
+            <div style="font:600 20px/1.25 Geist;color:#1A2332;margin:4px 0 12px">Terms of Service</div>
             <div class="card" style="padding:16px;font:400 14px/1.6 Geist;color:#1A2332">
               <div style="font:600 15px/1.3 Geist;margin-bottom:6px">1. Who the service is for</div>
               <div style="color:#546478;margin-bottom:14px">Vision 360 is used by home-service companies and the people they employ. Your account is created by your company and belongs to it.</div>
@@ -845,10 +845,10 @@ body[data-pb="1"] #est-catalog > div:last-child { display: none !important; }
         </div>
 
         <!-- ============ PRIVACY (M1-1, M11-2) ============ -->
-        <div class="screen" id="more-privacy" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">Privacy Policy</span></div>
+        <div class="screen" id="more-privacy" data-tabs="off">
+          <div class="hdr" style="gap:10px"><span data-back style="font:600 15px/1 Geist;color:#4A6FA5;cursor:pointer">Done</span><span style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:#EEF1F6;border-radius:8px;padding:7px 10px;font:500 12.5px/1 Geist;color:#546478;min-width:0"><span class="mi" style="font-size:14px;color:#16A34A">lock</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">vision360 web &middot; /privacy-policy</span></span><span class="mi" style="font-size:20px;color:#546478">ios_share</span></div>
           <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
-            <div style="font:400 12.5px/1.5 Geist;color:#8A97A8;margin-bottom:12px">The current version from the web app&rsquo;s <b style="font-weight:600;color:#546478">/privacy</b> page. Draft &middot; retention periods still to be filled in.</div>
+            <div style="font:600 20px/1.25 Geist;color:#1A2332;margin:4px 0 12px">Privacy Policy</div>
             <div style="font:600 12px/1 Geist;letter-spacing:.07em;color:#8A97A8;text-transform:uppercase;margin:4px 0 9px">What the app collects</div>
             <div class="card" style="overflow:hidden">
               <div class="rowi"><span class="mi">person</span><span class="t">Your account<small>Name, email, role and company</small></span></div>
@@ -11540,6 +11540,15 @@ body[data-pb="1"] #est-catalog > div:last-child { display: none !important; }
     toast(p.name + ' — ' + txt + (p.over ? ' (place 3 added for him)' : ''), 'dashboard');
   };
   setTimeout(tileDemoLabel, 0);
+  /* Legal (04.12): Terms of Service and Privacy Policy are the web app's public
+     pages (/terms-of-service, /privacy-policy). The app opens them in a browser
+     view over the app (Chrome Custom Tab / Safari view) — one document for web and
+     app, changed without an app release. Without signal it says so. */
+  ACT.openLegal = function (el) {
+    var doc = el && el.dataset ? el.dataset.doc : 'terms';
+    if (typeof net !== 'undefined' && !net.online) { toast('Needs a connection — the document opens from the web', 'cloud_off'); return; }
+    go(doc === 'privacy' ? 'more-privacy' : 'more-terms', 'modal');
+  };
   ACT.demoKpiOff = function () {
     kpiOff = !kpiOff; remember('kpiOff', kpiOff); paintKPI();
     var n = byId('kpiOffLbl'); if (n) n.textContent = kpiOff ? 'Demo: role without KPIs · tap to undo' : 'Demo: role without KPIs';
