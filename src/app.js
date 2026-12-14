@@ -15507,8 +15507,10 @@
      header on every job tab.
        Dispatched   En route · Start
        En route     "On the way · 12 min" · Start
-       In progress  the timer · Pause · Complete
-       Paused       "Paused · Lunch" · Resume
+       In progress  "Pause · 0:08" (the timer is on the button) · Complete
+       Paused       "Paused · Lunch" · a grey "Paused" button that resumes
+     (Nov 5 call, 30-31 min: the button says Pause with the timer; after a
+     pause it is grey and says Paused, a tap carries on.)
      The single Start / Complete button that sat in the header gives way to
      it; the kebab stays. */
   (function () {
@@ -15539,7 +15541,8 @@
     var KIND = {
       primary: BTN + 'background:#4A6FA5;color:#fff',
       green: BTN + 'background:#16A34A;color:#fff',
-      line: BTN + 'background:#fff;color:#4A6FA5;border:1px solid #C8D5E8'
+      line: BTN + 'background:#fff;color:#4A6FA5;border:1px solid #C8D5E8',
+      grey: BTN + 'background:#546478;color:#fff'
     };
     function btn(act, icon, label, kind) {
       return '<span data-tap="1" data-jsact="' + act + '" style="' + KIND[kind] + '"><span class="mif" style="font-size:18px">' + icon + '</span>' + label + '</span>';
@@ -15551,7 +15554,7 @@
       var j = JOBS[jobIdx] || {};
       var st = curStatus();
       var hide = !!viewPast || st === 'completed';
-      var txt = '', fg = '#4A6FA5', bg = '#EBF0F8', btns = '';
+      var txt = '', fg = '#4A6FA5', bg = '#EBF0F8', btns = '', timer = '';
       if (st === 'dispatched') {
         txt = j.reopened ? reopenTag(j) : 'Dispatched';
         if (j.reopened) { fg = '#B45309'; bg = '#FEF3E2'; }
@@ -15562,12 +15565,12 @@
         btns = btn('start', 'play_arrow', 'Start', 'primary');
       } else if (st === 'inprogress') {
         var w = clock.work + (clock.mode === 'work' && clock.since ? (Date.now() - clock.since) / 1000 : 0);
-        txt = '● ' + shortClock(w); fg = '#15803D'; bg = '#E8F6EE';
-        btns = btn('pause', 'pause', 'Pause', 'line') + (isHelper(j) ? '' : btn('complete', 'task_alt', 'Complete', 'green'));
+        txt = ''; timer = shortClock(w);
+        btns = btn('pause', 'pause', 'Pause · <span data-jstimer style="font-variant-numeric:tabular-nums"></span>', 'line') + (isHelper(j) ? '' : btn('complete', 'task_alt', 'Complete', 'green'));
       } else if (st === 'paused') {
         txt = j.pausedFrom === 'drive' ? 'Paused · on the way' : 'Paused' + (j.pauseReason ? ' · ' + j.pauseReason : '');
         fg = '#546478'; bg = '#EDF0F5';
-        btns = btn('start', 'play_arrow', 'Resume', 'primary');
+        btns = btn('start', 'play_arrow', 'Paused', 'grey');
       }
       var key = st + '|' + btns.length + '|' + hide;
       strips.forEach(function (s) {
@@ -15575,7 +15578,11 @@
         var c = s.children[0], bb = s.children[1];
         if (c.textContent !== txt) c.textContent = txt;
         c.style.color = fg; c.style.background = bg;
+        c.style.display = txt ? '' : 'none';
+        bb.style.marginLeft = txt ? '' : 'auto';
         if (bb.dataset.key !== key) { bb.innerHTML = btns; bb.dataset.key = key; }
+        var tm = bb.querySelector('[data-jstimer]');
+        if (tm && tm.textContent !== timer) tm.textContent = timer;
       });
       lastKey = key;
     }
