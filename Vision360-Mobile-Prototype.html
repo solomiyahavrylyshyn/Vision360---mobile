@@ -18976,6 +18976,11 @@ body[data-pb="1"] #est-catalog > div:last-child { display: none !important; }
       s.innerHTML = '<span data-jschip style="flex:0 1 auto;margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 13px/1 Geist;border-radius:6px;padding:8px 9px"></span><span data-jsbtns style="display:flex;gap:8px;flex:none"></span>';
       hdr.parentNode.insertBefore(s, hdr.nextSibling);
       s.addEventListener('click', function (ev) {
+        if (ev.target.closest('[data-jschip]')) {
+          var pj = JOBS[jobIdx] || {};
+          if (pj.paused && pj.pausedFrom !== 'drive') { ev.stopPropagation(); changePauseReason(); }
+          return;
+        }
         var b = ev.target.closest('[data-jsact]'); if (!b) return;
         ev.stopPropagation();
         var a = b.dataset.jsact;
@@ -19026,7 +19031,15 @@ body[data-pb="1"] #est-catalog > div:last-child { display: none !important; }
       strips.forEach(function (s) {
         s.style.display = hide ? 'none' : 'flex';
         var c = s.children[0], bb = s.children[1];
-        if (c.textContent !== txt) c.textContent = txt;
+        var canChange = st === 'paused' && j.pausedFrom !== 'drive';
+        var ck = txt + '|' + canChange;
+        if (c.dataset.ck !== ck) {
+          c.textContent = txt;
+          // Dec 14: a wrong tap on the reason is fixed here — the chip opens the reasons again
+          if (canChange) { var ic = document.createElement('span'); ic.className = 'mi'; ic.textContent = 'expand_more'; ic.setAttribute('style', 'font-size:16px;vertical-align:-3px;margin-left:2px'); c.appendChild(ic); }
+          c.dataset.ck = ck;
+        }
+        if (canChange) { c.dataset.tap = '1'; c.style.cursor = 'pointer'; } else { delete c.dataset.tap; c.style.cursor = ''; }
         c.style.color = fg; c.style.background = bg;
         c.style.display = txt ? '' : 'none';
         bb.style.marginLeft = txt ? '' : 'auto';
@@ -19036,6 +19049,51 @@ body[data-pb="1"] #est-catalog > div:last-child { display: none !important; }
       });
       lastKey = key;
     }
+    /* Dec 14: the reason is picked in one tap with no Save (Marek, Nov 5),
+       so a wrong tap is fixed afterwards: a tap on "Paused · Lunch" opens
+       the same list and the new reason replaces the old one. The pause
+       itself and its start time do not change. */
+    function changePauseReason() {
+      var j = JOBS[jobIdx]; if (!j || !j.paused) return;
+      var el = sheetEl('ov-pause'), b = $('[data-sheetbody]', el);
+      var cur = (j.pauseReason || '').replace(/^Other.*$/, 'Other');
+      b.innerHTML = '<div style="display:flex;justify-content:center;padding:0 0 10px"><div style="width:38px;height:4px;border-radius:2px;background:#DDE3EE"></div></div>' +
+        '<div style="font:600 18px/1.25 Geist">Change the reason</div>' +
+        '<div style="font:400 13.5px/1.45 Geist;color:#546478;margin:5px 0 8px">The job stays paused. The office sees the new reason.</div>' +
+        PAUSE_REASONS.map(function (r) {
+          return '<div data-tap="1" data-preason="' + r[1] + '" style="display:flex;align-items:center;gap:12px;padding:14px 2px;border-top:1px solid #EDF0F5;font:500 16px/1.2 Geist">' +
+            '<span class="mi" style="font-size:21px;color:#4A6FA5">' + r[0] + '</span><span style="flex:1">' + r[1] + '</span>' +
+            (r[1] === cur ? '<span class="mi" style="font-size:20px;color:#16A34A">check</span>' : '') + '</div>';
+        }).join('') +
+        '<div data-pother hidden style="padding:4px 0 2px"><textarea data-pnote class="inp" rows="2" placeholder="What is the pause for?" style="width:100%;height:auto;padding:11px 12px;font:400 15px/1.5 Geist;resize:none"></textarea>' +
+        '<div data-tap="1" data-pgo style="height:50px;display:flex;align-items:center;justify-content:center;margin-top:10px;border-radius:11px;background:#4A6FA5;color:#fff;font:600 16px/1 Geist">Save reason</div></div>' +
+        '<div data-back data-tap="1" style="height:44px;display:flex;align-items:center;justify-content:center;font:500 14.5px/1 Geist;color:#546478;margin-top:4px">Cancel</div>';
+      function apply(reason) {
+        closeOverlays(true);
+        if (reason === j.pauseReason) return;
+        j.pauseReason = reason; saveJobs();
+        queued('Job status', 'Pause reason: ' + reason);
+        paintJob(); paintJobState();
+        toast('Reason changed · ' + reason, 'pause_circle');
+      }
+      b.onclick = function (ev) {
+        var r = ev.target.closest('[data-preason]');
+        if (r && r.dataset.preason !== 'Other') { apply(r.dataset.preason); return; }
+        var other = $('[data-pother]', b);
+        if (r) { other.hidden = false; $('[data-pnote]', b).focus(); return; }
+        if (ev.target.closest('[data-pgo]')) {
+          var note = norm($('[data-pnote]', b).value);
+          apply(note ? 'Other — ' + note : 'Other');
+        }
+      };
+      go('ov-pause', 'overlay');
+    }
+    // the same on Home: the card's "Paused · Lunch" chip
+    document.addEventListener('click', function (ev) {
+      var hc = ev.target.closest && ev.target.closest('[data-statuschip]'); if (!hc) return;
+      var hj = JOBS[jobIdx] || {};
+      if (hj.paused && hj.pausedFrom !== 'drive') { ev.stopPropagation(); changePauseReason(); }
+    }, true);
     var p0 = paintStartButtons;
     paintStartButtons = function () { p0.apply(this, arguments); paintJobState(); };
     var j0 = paintJob;
