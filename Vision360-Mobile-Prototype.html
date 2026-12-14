@@ -18952,6 +18952,92 @@ body[data-pb="1"] #est-catalog > div:last-child { display: none !important; }
     ACT.start = function () { var j = JOBS[jobIdx]; if (j && j.pauseReason) { j.pauseReason = ''; saveJobs(); } return plainBegin.apply(this, arguments); };
   })();
 
+  /* Dec 14: the job's own header shows its status and the buttons that
+     status allows, the same as the card on Home — one strip under the
+     header on every job tab.
+       Dispatched   En route · Start
+       En route     "On the way · 12 min" · Start
+       In progress  the timer · Pause · Complete
+       Paused       "Paused · Lunch" · Resume
+     The single Start / Complete button that sat in the header gives way to
+     it; the kebab stays. */
+  (function () {
+    var strips = [];
+    var seen = [];
+    jobHeaderBtns.forEach(function (btn) {
+      var hdr = btn.parentElement;
+      if (!hdr || seen.indexOf(hdr) > -1) return;
+      seen.push(hdr);
+      var s = document.createElement('div');
+      s.dataset.jobstate = '1';
+      s.setAttribute('style', 'display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fff;border-bottom:1px solid #EDF0F5;flex:none');
+      s.innerHTML = '<span data-jschip style="flex:0 1 auto;margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 13px/1 Geist;border-radius:6px;padding:8px 9px"></span><span data-jsbtns style="display:flex;gap:8px;flex:none"></span>';
+      hdr.parentNode.insertBefore(s, hdr.nextSibling);
+      s.addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-jsact]'); if (!b) return;
+        ev.stopPropagation();
+        var a = b.dataset.jsact;
+        if (a === 'enroute') ACT.enroute();
+        else if (a === 'start') ACT.start();
+        else if (a === 'pause') ACT.pauseJob();
+        else if (a === 'complete') ACT.complete();
+        setTimeout(paintJobState, 60);
+      });
+      strips.push(s);
+    });
+    var BTN = 'height:44px;display:inline-flex;align-items:center;gap:5px;padding:0 13px;border-radius:10px;font:600 14.5px/1 Geist;cursor:pointer;white-space:nowrap;';
+    var KIND = {
+      primary: BTN + 'background:#4A6FA5;color:#fff',
+      green: BTN + 'background:#16A34A;color:#fff',
+      line: BTN + 'background:#fff;color:#4A6FA5;border:1px solid #C8D5E8'
+    };
+    function btn(act, icon, label, kind) {
+      return '<span data-tap="1" data-jsact="' + act + '" style="' + KIND[kind] + '"><span class="mif" style="font-size:18px">' + icon + '</span>' + label + '</span>';
+    }
+    var lastKey = '';
+    function paintJobState() {
+      // the old single button in the header is gone
+      jobHeaderBtns.forEach(function (b) { b.style.display = 'none'; });
+      var j = JOBS[jobIdx] || {};
+      var st = curStatus();
+      var hide = !!viewPast || st === 'completed';
+      var txt = '', fg = '#4A6FA5', bg = '#EBF0F8', btns = '';
+      if (st === 'dispatched') {
+        txt = j.reopened ? reopenTag(j) : 'Dispatched';
+        if (j.reopened) { fg = '#B45309'; bg = '#FEF3E2'; }
+        btns = btn('enroute', 'navigation', 'En route', 'line') + btn('start', 'play_arrow', 'Start', 'primary');
+      } else if (st === 'enroute') {
+        var d = clock.drive + (clock.mode === 'drive' && clock.since ? (Date.now() - clock.since) / 1000 : 0);
+        txt = 'On the way · ' + Math.max(1, Math.round(d / 60)) + ' min';
+        btns = btn('start', 'play_arrow', 'Start', 'primary');
+      } else if (st === 'inprogress') {
+        var w = clock.work + (clock.mode === 'work' && clock.since ? (Date.now() - clock.since) / 1000 : 0);
+        txt = '● ' + shortClock(w); fg = '#15803D'; bg = '#E8F6EE';
+        btns = btn('pause', 'pause', 'Pause', 'line') + (isHelper(j) ? '' : btn('complete', 'task_alt', 'Complete', 'green'));
+      } else if (st === 'paused') {
+        txt = j.pausedFrom === 'drive' ? 'Paused · on the way' : 'Paused' + (j.pauseReason ? ' · ' + j.pauseReason : '');
+        fg = '#546478'; bg = '#EDF0F5';
+        btns = btn('start', 'play_arrow', 'Resume', 'primary');
+      }
+      var key = st + '|' + btns.length + '|' + hide;
+      strips.forEach(function (s) {
+        s.style.display = hide ? 'none' : 'flex';
+        var c = s.children[0], bb = s.children[1];
+        if (c.textContent !== txt) c.textContent = txt;
+        c.style.color = fg; c.style.background = bg;
+        if (bb.dataset.key !== key) { bb.innerHTML = btns; bb.dataset.key = key; }
+      });
+      lastKey = key;
+    }
+    var p0 = paintStartButtons;
+    paintStartButtons = function () { p0.apply(this, arguments); paintJobState(); };
+    var j0 = paintJob;
+    paintJob = function () { j0.apply(this, arguments); paintJobState(); };
+    setInterval(paintJobState, 1000);
+    paintJobState();
+  })();
+
+
   /* Nov 5: a card payment ends with the customer signing the receipt with a
      finger, as on a card terminal. The signature goes on the invoice PDF. */
   var cardSig = recall('cardSig', '');
