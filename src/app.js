@@ -6902,7 +6902,7 @@
     return { acts: acts, photos: photos, total: acts + photos };
   }
   function updWords(q) {
-    return [q.acts ? q.acts + (q.acts === 1 ? ' action' : ' actions') : '', q.photos ? q.photos + (q.photos === 1 ? ' photo' : ' photos') : ''].filter(Boolean).join(' and ');
+    return [q.acts ? q.acts + (q.acts === 1 ? ' change' : ' changes') : '', q.photos ? q.photos + (q.photos === 1 ? ' photo' : ' photos') : ''].filter(Boolean).join(' and ');
   }
   function paintForceUpdate() {
     var home = byId('home'), strip = byId('updStrip');
@@ -12547,7 +12547,7 @@
   var soTimer = null;
   function soCounts() {
     var a = syncQ.length, ph = upPending + (typeof dpWaiting === 'function' ? dpWaiting() : 0);
-    return { a: a, ph: ph, text: (a ? a + (a === 1 ? ' action' : ' actions') : '') + (a && ph ? ' and ' : '') + (ph ? ph + (ph === 1 ? ' photo' : ' photos') : '') };
+    return { a: a, ph: ph, text: (a ? a + (a === 1 ? ' change' : ' changes') : '') + (a && ph ? ' and ' : '') + (ph ? ph + (ph === 1 ? ' photo' : ' photos') : '') };
   }
   byId('logout').addEventListener('click', function () {
     var n = typeof waitingTotal === 'function' ? waitingTotal() : 0;
