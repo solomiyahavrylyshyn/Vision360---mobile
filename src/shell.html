@@ -129,18 +129,18 @@
           <div class="sc" style="flex:1;overflow-y:auto;padding:22px 16px">
             <div class="auth-back" data-back><span class="mi" style="font-size:20px">chevron_left</span></div>
             <div class="h1" style="margin:20px 0 8px">Check your email</div>
-            <div class="sub" style="margin-bottom:20px;color:#3D4A5C">We sent a 6-digit code to <span id="otp-to">m.str&bull;&bull;&bull;@andservices.com</span></div>
+            <div class="sub" style="margin-bottom:20px;color:#3D4A5C">We sent a 6-digit code to <span id="otp-to">m***z@andservices.com</span></div>
             <div id="otpBoxes" style="display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-bottom:8px">
-              <input class="inp otp-d" maxlength="1" inputmode="numeric" style="text-align:center;font:500 18px/1 Geist;padding:0;height:48px">
-              <input class="inp otp-d" maxlength="1" inputmode="numeric" style="text-align:center;font:500 18px/1 Geist;padding:0;height:48px">
-              <input class="inp otp-d" maxlength="1" inputmode="numeric" style="text-align:center;font:500 18px/1 Geist;padding:0;height:48px">
-              <input class="inp otp-d" maxlength="1" inputmode="numeric" style="text-align:center;font:500 18px/1 Geist;padding:0;height:48px">
-              <input class="inp otp-d" maxlength="1" inputmode="numeric" style="text-align:center;font:500 18px/1 Geist;padding:0;height:48px">
-              <input class="inp otp-d" maxlength="1" inputmode="numeric" style="text-align:center;font:500 18px/1 Geist;padding:0;height:48px">
+              <input class="inp otp-d" maxlength="1" inputmode="numeric" placeholder="·" style="text-align:center;font:500 18px/1 Geist;padding:0;height:48px">
+              <input class="inp otp-d" maxlength="1" inputmode="numeric" placeholder="·" style="text-align:center;font:500 18px/1 Geist;padding:0;height:48px">
+              <input class="inp otp-d" maxlength="1" inputmode="numeric" placeholder="·" style="text-align:center;font:500 18px/1 Geist;padding:0;height:48px">
+              <input class="inp otp-d" maxlength="1" inputmode="numeric" placeholder="·" style="text-align:center;font:500 18px/1 Geist;padding:0;height:48px">
+              <input class="inp otp-d" maxlength="1" inputmode="numeric" placeholder="·" style="text-align:center;font:500 18px/1 Geist;padding:0;height:48px">
+              <input class="inp otp-d" maxlength="1" inputmode="numeric" placeholder="·" style="text-align:center;font:500 18px/1 Geist;padding:0;height:48px">
             </div>
             <span class="err" id="otp-e">Enter all six digits.</span>
-            <button class="btn" id="otp-go" style="margin-top:14px">Verify code</button>
-            <div style="text-align:center;margin-top:14px;font:400 13.5px/1 Geist;color:#3D4A5C">Didn&rsquo;t receive it? <span class="lnk" id="otp-rs">Resend in <span id="otp-t">0:29</span></span></div>
+            <button class="btn" id="otp-go" style="margin-top:14px" disabled>Verify code</button>
+            <div style="text-align:center;margin-top:14px;font:400 13.5px/1 Geist;color:#3D4A5C">Didn&rsquo;t receive it? <span class="lnk" id="otp-rs">Resend in <span id="otp-t">1:00</span></span></div>
             <div style="text-align:center;margin-top:22px"><span class="lnk" data-toast="Demo code: 4 8 2 9 1 3" style="color:#A9B4C2;font-size:12px">Demo: show the code</span></div>
           </div>
         </div>
@@ -160,7 +160,7 @@
               </span>
             </label>
             <div id="np-rules" style="display:flex;flex-wrap:wrap;margin-bottom:12px">
-              <span class="pw-chip" data-rule="len"><span class="mi" style="font-size:15px">cancel</span>8+characters</span><span class="pw-chip" data-rule="up"><span class="mi" style="font-size:15px">cancel</span>Uppercase</span><span class="pw-chip" data-rule="low"><span class="mi" style="font-size:15px">cancel</span>Lowercase</span><span class="pw-chip" data-rule="num"><span class="mi" style="font-size:15px">cancel</span>Number</span><span class="pw-chip" data-rule="sym"><span class="mi" style="font-size:15px">cancel</span>Special character</span>
+              <span class="pw-chip" data-rule="len"><span class="mi" style="font-size:15px">cancel</span>8+ characters</span><span class="pw-chip" data-rule="up"><span class="mi" style="font-size:15px">cancel</span>Uppercase</span><span class="pw-chip" data-rule="low"><span class="mi" style="font-size:15px">cancel</span>Lowercase</span><span class="pw-chip" data-rule="num"><span class="mi" style="font-size:15px">cancel</span>Number</span><span class="pw-chip" data-rule="sym"><span class="mi" style="font-size:15px">cancel</span>Special character</span>
             </div>
             <label class="fld" style="margin-bottom:6px">
               <span class="auth-lb">Confirm new password</span>
@@ -968,20 +968,16 @@
 
         <!-- ============ WORK TYPE FILTER (US-M03-5) ============ -->
         <div class="overlay" id="ov-worktype">
+          <!-- Figma 12.12 "work type": each option its own card, radio on the left -->
           <div style="position:absolute;inset:0;background:rgba(28,43,58,.42)"></div>
-          <div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(26,35,50,.22);padding-bottom:24px">
-            <div style="display:flex;justify-content:center;padding:10px 0 4px">
-              <div style="width:38px;height:4px;border-radius:2px;background:#DDE3EE"></div>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 18px 12px">
-              <span style="font:600 19px/1.2 Geist">Work type</span>
-              <span class="mi" style="font-size:22px;color:#546478">close</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:11px;padding:15px 18px;font:500 15.5px/1 Geist;border-top:1px solid #EDF0F5">All work types<span style="flex:1"></span><span class="mi" style="font-size:20px;color:#C8D5E8">radio_button_unchecked</span></div>
-            <div style="display:flex;align-items:center;gap:11px;padding:15px 18px;font:600 15.5px/1 Geist;background:#EBF0F8;border-top:1px solid #EDF0F5">Demand Service<span style="flex:1"></span><span class="mif" style="font-size:20px;color:#4A6FA5">radio_button_checked</span></div>
-            <div style="display:flex;align-items:center;gap:11px;padding:15px 18px;font:500 15.5px/1 Geist;border-top:1px solid #EDF0F5">Maintenance<span style="flex:1"></span><span class="mi" style="font-size:20px;color:#C8D5E8">radio_button_unchecked</span></div>
-            <div style="display:flex;align-items:center;gap:11px;padding:15px 18px;font:500 15.5px/1 Geist;border-top:1px solid #EDF0F5">Estimate<span style="flex:1"></span><span class="mi" style="font-size:20px;color:#C8D5E8">radio_button_unchecked</span></div>
-            <div style="display:flex;align-items:center;gap:11px;padding:15px 18px;font:500 15.5px/1 Geist;border-top:1px solid #EDF0F5">Install<span style="flex:1"></span><span class="mi" style="font-size:20px;color:#C8D5E8">radio_button_unchecked</span></div>
+          <div style="position:absolute;left:0;right:0;bottom:0;background:#F5F7FA;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(26,35,50,.22);padding:0 16px 26px">
+            <div style="display:flex;justify-content:center;padding:10px 0 0"><div style="width:38px;height:4px;border-radius:2px;background:#DDE3EE"></div></div>
+<div class="fg-sheethead"><span class="fg-sheettitle">Work type</span><span class="mi fg-x">close</span></div>
+            <div style="display:flex;align-items:center;gap:12px;height:46px;padding:0 13px;margin:0 0 8px;font:400 15px/1 Geist;color:#1A2332;background:#fff;border:1px solid #DDE3EE;border-radius:10px"><span class="mi" style="font-size:20px;color:#C8D5E8">radio_button_unchecked</span>All work types</div>
+            <div style="display:flex;align-items:center;gap:12px;height:46px;padding:0 13px;margin:0 0 8px;font:400 15px/1 Geist;color:#1A2332;background:#fff;border:1px solid #DDE3EE;border-radius:10px"><span class="mif" style="font-size:20px;color:#4A6FA5">radio_button_checked</span>Demand Service</div>
+            <div style="display:flex;align-items:center;gap:12px;height:46px;padding:0 13px;margin:0 0 8px;font:400 15px/1 Geist;color:#1A2332;background:#fff;border:1px solid #DDE3EE;border-radius:10px"><span class="mi" style="font-size:20px;color:#C8D5E8">radio_button_unchecked</span>Maintenance</div>
+            <div style="display:flex;align-items:center;gap:12px;height:46px;padding:0 13px;margin:0 0 8px;font:400 15px/1 Geist;color:#1A2332;background:#fff;border:1px solid #DDE3EE;border-radius:10px"><span class="mi" style="font-size:20px;color:#C8D5E8">radio_button_unchecked</span>Estimate</div>
+            <div style="display:flex;align-items:center;gap:12px;height:46px;padding:0 13px;margin:0 0 8px;font:400 15px/1 Geist;color:#1A2332;background:#fff;border:1px solid #DDE3EE;border-radius:10px"><span class="mi" style="font-size:20px;color:#C8D5E8">radio_button_unchecked</span>Install</div>
           </div>
         </div>
 

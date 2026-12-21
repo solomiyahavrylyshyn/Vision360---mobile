@@ -290,6 +290,7 @@
     return 'fin-empty';
   }
   function homeScreen() { return state.onsite ? 'home-active' : 'home'; }
+  var SHEET_PAGES = { photos: 1, files: 1, 'image-desc': 1 };
 
   /* ---------- router ---------- */
   var stack = [];
@@ -345,6 +346,7 @@
     if (isOv(id)) {
       if (topId() === id) return;
       if (id === 'ov-job-actions' && typeof paintJobActions === 'function') paintJobActions();
+      if (id === 'ov-period' && typeof paintPeriodRadios === 'function') paintPeriodRadios();
       stack.push({ id: id, mode: 'overlay' });
       el.classList.add('on', 'anim-inF');
       setTimeout(function () { el.classList.remove('anim-inF'); }, 250);
@@ -358,6 +360,8 @@
     var fromEl = fromId ? byId(fromId) : null;
 
     mode = mode || 'push';
+    // Figma 12.12: Photos, Files and Add photo are full-height sheets — they come up from the bottom
+    if (SHEET_PAGES[id] && mode === 'push') mode = 'modal';
     if (mode === 'tab' || mode === 'root') { stack = [{ id: id, mode: 'root' }]; animate(fromEl, el, 'fade'); }
     else if (mode === 'replace') {
       if (stack.length) stack[stack.length - 1] = { id: id, mode: stack[stack.length - 1].mode };
@@ -457,6 +461,7 @@
     var m = INFO[pid] || {};
     phone.setAttribute('data-tabs', m.tabs ? 'on' : 'off');
     phone.setAttribute('data-sb', m.sb ? 'dark' : 'light');
+    if (SHEET_PAGES[pid]) phone.setAttribute('data-sheetpage', '1'); else phone.removeAttribute('data-sheetpage');
     var t = TABOF[pid];
     if (t) tabOrigin = t; else t = tabOrigin;
     $$('.tab', byId('tabbar')).forEach(function (el) {
@@ -1472,11 +1477,26 @@
         toast('Photo added to the estimate · also in the job’s Before photos', 'add_a_photo');
         return;
       }
+      // Figma 12.12: with the Add photo form open, the shot joins the photos already on it
+      if (curPage() === 'image-desc' && !mediaEditing) {
+        closeOverlays(true);
+        mediaBatch = Math.max(0, mediaBatch) + 1;
+        paintMediaForm();
+        toast('Photo taken', 'photo_camera');
+        return;
+      }
       mediaBatch = 1;
       mediaEditing = false;
       closeOverlays(true);
       // M4-6 (#44): one type for the batch before anything is filed
       batchTypeStep('camera', function () { go('image-desc', 'modal'); }, function () { });
+    },
+    /* Figma 12.12 ("add photo (0-1)"): Add photo on the Photos sheet opens
+       the form empty — the photo is chosen from inside it. */
+    addPhoto: function () {
+      mediaEditing = false;
+      mediaBatch = 0;
+      batchTypeStep('form', function () { go('image-desc', 'modal'); }, function () { });
     },
     mediaDescribe: function () { mediaEditing = true; go('image-desc', 'modal'); },
     mediaMarkup: function () { toast('Draw opens the phone\'s photo editor · the drawing is saved as a new photo next to the original', 'gesture'); },
@@ -1499,6 +1519,13 @@
         toast(np + (np === 1 ? ' photo' : ' photos') + ' added to the estimate' + (vids ? ' · videos stay in the job’s Photos' : ''), 'add_a_photo');
         return;
       }
+      // Figma 12.12: picked from inside the Add photo form — back to it, with the pick added
+      if (!mediaEditing && stack.some(function (e) { return e.id === 'image-desc'; })) {
+        mediaBatch = Math.max(0, mediaBatch) + galPicked.length;
+        galClear(); back();
+        paintMediaForm();
+        return;
+      }
       mediaBatch = galPicked.length;
       mediaEditing = false;
       // M4-6 (#44): one type for the whole pick; Cancel adds none of it
@@ -1507,6 +1534,8 @@
     },
     mediaSaved: function () {
       var bound = pendingSlot;
+      // the form can be open with no photo on it yet: Save waits for one
+      if (!mediaEditing && mediaBatch < 1) { toast('Add a photo first', 'add_a_photo'); return; }
       var n = Math.max(1, mediaBatch);
       var wasEditing = mediaEditing;
       mediaEditing = false;
@@ -1546,7 +1575,9 @@
          the photo on it. Land where the photo now lives: on the slot it was
          shot for, on the photo being described, or on the list it just
          joined — where it is the first tile. */
-      if (bound || wasEditing) back(); else go('photos', 'replace');
+      // opened from the Photos sheet, the form closes back onto it
+      var pgs = stack.filter(function (e) { return !isOv(e.id); });
+      if (bound || wasEditing || (pgs.length > 1 && pgs[pgs.length - 2].id === 'photos')) back(); else go('photos', 'replace');
       // the install card is counting these photos, and neither back() nor a
       // replace runs its paint
       paintInstall();
@@ -1722,7 +1753,6 @@
   /* --- per-screen link tables --- */
   var LINKS = {
     'home': [
-      ['@close', 'act:dismissBanner'],
       ['@play_arrow^1', 'act:start'],
       ['@navigation^1', 'act:enroute'],
       ['@more_horiz^1', 'ov-job-actions'],
@@ -1733,9 +1763,7 @@
       ['@photo_library^1', 'photos'],
       ['@attach_file^1', 'files'],
       ['@history^1', 'cust-jobs'],
-      ['~Demand Service', 'ov-worktype'],
-      // US-M03-2: the notifications row leads to the work it's telling you about
-      ['@campaign^1', 'history']
+      ['~Demand Service', 'ov-worktype']
     ],
     // the card here is the one from Home, moved in while a job runs, so it
     // arrives already wired — only Quick add belongs to this screen
@@ -1749,7 +1777,6 @@
       ['@play_arrow^1', 'act:start']
     ],
     'photos': [
-      ['@add_a_photo', 'ov-media-source'],
       ['@add^1', 'ov-media-source'],
       ['@image^1', 'photo-detail', 'modal']
     ],
@@ -1966,8 +1993,7 @@
     'ov-note-tech': [],
     'ov-note-private': [],
     'files': [
-      ['@download', null],
-      ['@Choose file to upload', null]
+      ['@download', null]
     ],
     'ov-media-source': [
       ['@photo_library^1', 'act:pickGallery'],
@@ -4428,6 +4454,7 @@
     '<div style="position:absolute;inset:0;background:rgba(28,43,58,.40)" data-back></div>' +
     '<div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(26,35,50,.22);padding:0 16px 18px">' +
     '<div style="display:flex;justify-content:center;padding:10px 0 4px"><div style="width:38px;height:4px;border-radius:2px;background:#DDE3EE"></div></div>' +
+    '<div data-cficon class="fg-picon" style="display:none"><span class="mi"></span></div>' +
     '<div data-cftitle style="font:600 18px/1.25 Geist;padding:8px 0 8px"></div>' +
     '<div data-cftext style="font:400 14.5px/1.5 Geist;color:#546478;text-wrap:pretty;padding-bottom:16px"></div>' +
     '<div data-act="confirmOk" data-tap="1" style="height:52px;display:flex;align-items:center;justify-content:center;border-radius:11px;font:600 16px/1 Geist;color:#fff;background:#16A34A"></div>' +
@@ -4442,9 +4469,16 @@
     ok.textContent = o.ok || 'OK';
     // a sheet that only waits (Getting your location…) has just its Cancel
     toggleDisplay(ok, o.ok !== null);
-    ok.style.background = o.danger ? '#DC2626' : o.neutral ? '#546478' : '#16A34A';
+    ok.style.background = o.danger ? '#DC2626' : o.primary ? '#4A6FA5' : o.neutral ? '#546478' : '#16A34A';
     toggleDisplay(alt, !!o.alt);
     alt.textContent = o.alt || '';
+    // the design's sheets for permissions and location (Figma 12.12): an icon
+    // square on top, everything centred, a blue button and a text button
+    var ic = $('[data-cficon]', confirmEl);
+    ic.style.display = o.icon ? 'flex' : 'none';
+    $('.mi', ic).textContent = o.icon || '';
+    confirmEl.classList.toggle('fg-centred', !!o.icon);
+    alt.classList.toggle('fg-textbtn', !!o.altText);
     confirmCb = { ok: o.onOk || null, alt: o.onAlt || null, cancel: o.onCancel || null };
     go('ov-confirm', 'overlay');
   }
@@ -5087,7 +5121,23 @@
     else if (b.getFullYear() !== Y) txt += ', ' + b.getFullYear();
     return txt;
   }
+  /* Figma 12.12 ("pick date"): the ready-made periods are radios, Previous
+     too — the one in force is the one checked. A custom range checks none. */
+  function paintPeriodRadios() {
+    var root = byId('ov-period'); if (!root) return;
+    ['This', 'Last'].forEach(function (w) {
+      ['week', 'month', 'quarter', 'year'].forEach(function (k) {
+        var label = w + ' ' + k, row = sel(root, '~' + label)[0], ic = row && $('.mi,.mif', row);
+        if (!ic) return;
+        var on = period === label;
+        ic.textContent = on ? 'radio_button_checked' : 'radio_button_unchecked';
+        ic.className = on ? 'mif' : 'mi';
+        ic.style.color = on ? '#4A6FA5' : '#C8D5E8';
+      });
+    });
+  }
   function paintPeriod() {
+    paintPeriodRadios();
     if (periodRefs && periodRefs.qualifier) periodRefs.qualifier.textContent = '(' + periodDates(period) + ')';
     if (typeof paintKPI === 'function') paintKPI();
     tidyOverviewRow();
@@ -5190,7 +5240,10 @@
   })();
 
   ACT.pickPeriod = function (el) {
-    period = norm(el.textContent);
+    // the row's own words — the radio glyph beside them is text too
+    var own = '';
+    for (var i = 0; i < el.childNodes.length; i++) if (el.childNodes[i].nodeType === 3) own += el.childNodes[i].nodeValue;
+    period = norm(own) || norm(el.textContent);
     closeOverlays(false);
     paintPeriod();
     toast('Showing ' + period.toLowerCase(), 'event');
@@ -6062,7 +6115,8 @@
     };
   })();
 
-  seg('ov-period', ['~This week', '~This month', '~This quarter', '~This year'], 1, function () { setTimeout(back, 240); });
+  // Figma 12.12: all eight ready-made periods are radios painted from the period in force
+  // (paintPeriodRadios); each row picks through ACT.pickPeriod
   (function () {
     var p = pickState['ov-period-month']; if (!p) return;
     p.pick = 'May';
@@ -7719,16 +7773,19 @@
       '<span class="mi" style="font-size:22px;color:#546478">expand_more</span></div>';
     mediaTypeField = typeRow;
 
-    descLabel.remove();
-    descBox.setAttribute('style', FIELD + ';min-height:96px');
+    // Figma 12.12: the label above a white box. Its words are the 11.12 review's
+    // ("Image description (optional)"), the frames say "Description" / "Image description"
+    descLabel.className = 'fg-flabel';
+    descLabel.removeAttribute('style');
+    descLabel.textContent = 'Image description (optional)';
+    descBox.setAttribute('style', 'display:block;background:#fff;border:1px solid #DDE3EE;border-radius:8px;padding:10px 12px;min-height:112px');
     var dv = descBox.textContent;
-    descBox.innerHTML = '<div style="font:400 12px/1 Geist;color:#546478">Image description</div>' +
-      '<div data-descval style="font:400 16px/1.45 Geist;color:#1A2332;margin-top:5px"></div>';
+    descBox.innerHTML = '<div data-descval style="font:400 15px/1.45 Geist;color:#1A2332;min-height:88px"></div>';
     /* QA 16.11 (R-009.2, p.949): the description is optional — the field starts
        empty with a hint, and the board's "Image description goes here" is
        never saved as one */
     $('[data-descval]', descBox).textContent = '';
-    $('[data-descval]', descBox).dataset.ph = 'Optional — what the photo shows';
+    $('[data-descval]', descBox).dataset.ph = 'Describe what you shot';
     if (!byId('descPhCss')) {
       var css = document.createElement('style'); css.id = 'descPhCss';
       css.textContent = '[data-descval]:empty::before{content:attr(data-ph);color:#A9B4C2}';
@@ -7803,15 +7860,56 @@
        the moment there is only one to ask about: straight off the camera,
        a gallery pick of one, or a photo being described later. A batch of
        several is typed per photo afterwards, in the viewer. */
-    // a new batch was typed in its own step; the field is for changing one photo later
-    if (mediaTypeField) toggleDisplay(mediaTypeField, mediaEditing);
-    if (mediaHeading) {
-      mediaHeading.textContent = mediaEditing
-        ? 'Change image description'
-        : 'Describe what you shot';
+    /* Figma 12.12 ("add photo"): the type is the form's Category — three
+       radios, one answer for every photo on the form. The photos are tiles
+       with an X each and "Add more"; none yet, a dashed zone to add the
+       first. Save carries the count and waits for a photo. The "Apply
+       details to: All / Each" switch of the frames is not built (PM, 11.12). */
+    if (mediaTypeField) toggleDisplay(mediaTypeField, false);
+    if (mediaHeading) mediaHeading.hidden = true;
+    if (mediaCaption) mediaCaption.hidden = true;
+    var adding = !mediaEditing, cnt = adding ? Math.max(0, mediaBatch) : 1;
+    var ttl = $('[data-mediattl]', root); if (ttl) ttl.textContent = adding ? 'Add photo' : 'Image description';
+    var ph = $('[data-mediaphotos]', root);
+    if (ph) {
+      ph.hidden = !adding;
+      var hh = '<div class="fg-flabel">Photo</div>';
+      if (!cnt) {
+        hh += '<div class="fg-dropzone" data-tap="1" data-mediapick="1"><span class="fg-dropic"><span class="mi">file_upload</span></span>' +
+          '<div style="font:500 14.5px/1.3 Geist;color:#1A2332;margin-top:12px">Add your photo</div>' +
+          '<div style="font:400 12.5px/1.3 Geist;color:#546478;margin-top:4px">Choose from gallery or use camera</div></div>';
+      } else {
+        hh += '<div class="fg-thumbs">';
+        for (var ti = 0; ti < cnt; ti++) hh += '<div class="fg-thumb"><span class="mi">image</span>' + (pendingSlot ? '' : '<span class="mi fg-thumbx" data-tap="1" data-mediarm="1" role="button" aria-label="Remove photo">close</span>') + '</div>';
+        if (!pendingSlot) hh += '<div class="fg-thumb fg-addmore" data-tap="1" data-mediapick="1"><span class="mi">add_circle_outline</span>Add more</div>';
+        hh += '</div>';
+        if (cnt > 1) hh += '<div style="font:400 12.5px/1.4 Geist;color:#546478;margin:-8px 0 16px">One category and one description for all ' + cnt + ' photos. One photo can be changed later.</div>';
+      }
+      ph.innerHTML = hh;
     }
+    var cat = $('[data-mediacat]', root);
+    if (cat) {
+      cat.hidden = !!pendingSlot;                 // a Report Card slot names the photo itself
+      cat.innerHTML = '<div class="fg-flabel">Category</div>' + ['Before', 'After', 'Other'].map(function (t) {
+        var on = photoType === t;
+        return '<div class="fg-radio" data-tap="1" data-mediacatpick="' + t + '"><span class="' + (on ? 'mif' : 'mi') + '" style="font-size:20px;color:' + (on ? '#4A6FA5' : '#C8D5E8') + '">' +
+          (on ? 'radio_button_checked' : 'radio_button_unchecked') + '</span>' + t + '</div>';
+      }).join('');
+    }
+    var sv = $('[data-mediasave]', root);
+    if (sv) { sv.textContent = adding && cnt > 1 ? 'Save (' + cnt + ')' : 'Save'; sv.classList.toggle('fg-off', adding && cnt < 1); }
     paintPhotoType();
   }
+  (function () {
+    var root = byId('image-desc'); if (!root) return;
+    root.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (t.closest('[data-mediapick]')) { ev.stopPropagation(); go('ov-media-source', 'overlay'); return; }
+      if (t.closest('[data-mediarm]')) { ev.stopPropagation(); mediaBatch = Math.max(0, mediaBatch - 1); paintMediaForm(); return; }
+      var c = t.closest('[data-mediacatpick]');
+      if (c) { ev.stopPropagation(); photoType = c.dataset.mediacatpick; remember('photoType', photoType); paintMediaForm(); }
+    }, true);
+  })();
 
   /* The binding is stated on the description screen, so the tech sees what
      the photo will be filed against before saving it. */
@@ -9224,12 +9322,11 @@
      for the rest of the day. Collapse it and the choice sticks. */
   (function () {
     var root = byId('home'); if (!root) return;
-    var head = sel(root, 'Overview')[0];
+    var head = sel(root, '~Overview')[0];   // the period sits inside the heading, so only its own text names it
     var period = sel(root, 'Week')[0];
     var segRow = period && period.parentElement;
-    var grid = $$('div', root).filter(function (e) {
-      return /grid-template-columns:1fr 1fr/.test(e.getAttribute('style') || '');
-    })[0];
+    // by now the tiles' grid has been restyled through .style, so its attribute is re-spelled
+    var grid = $$('div', root).filter(function (e) { return e.style.gridTemplateColumns === '1fr 1fr'; })[0];
     if (!head || !segRow || !grid) { MISS.push('home :: overview collapse'); return; }
 
     head.style.display = 'flex';
@@ -9380,6 +9477,8 @@
       // under them, running or not. Nothing on screen changes position
       // because a job started.
       var before = onJob ? as.firstElementChild : home1st;
+      // the Next jobs heading sits inside its card now (Figma 12.12): the dashboard goes before that card
+      while (before && before.parentElement && before.parentElement !== target) before = before.parentElement;
       blocks.forEach(function (el) { target.insertBefore(el, before); });
     };
   })();
@@ -9546,7 +9645,7 @@
       var open = openJobs(), at = open.indexOf(jobIdx), live = !!state.onsite && jobIdx === runIdx;
       heading.textContent = live ? 'Current job' : 'Next jobs';
       pager.style.display = open.length > 1 ? 'flex' : 'none';
-      counter.textContent = (at + 1) + ' of ' + open.length;
+      counter.textContent = (at + 1) + '/' + open.length;   // Figma 12.12: a badge beside the heading
       prev.style.color = at > 0 ? '#4A6FA5' : '#A9B4C2';
       next.style.color = at < open.length - 1 ? '#4A6FA5' : '#A9B4C2';
       refs.name.textContent = j.name;
@@ -9763,7 +9862,8 @@
     chips.setAttribute('style', 'display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:0 15px 13px');
     var label = document.createElement('span');
     label.setAttribute('style', 'font:500 13px/1 Geist;color:#546478;flex:none');
-    label.textContent = 'Notes:';
+    label.textContent = 'Notes';
+    label.dataset.fhhead = '1';
     chips.insertBefore(label, chips.firstChild);
     // three note chips fit one line once the icons come off, and the words
     // already say what each is
@@ -9779,6 +9879,15 @@
       shelf.appendChild(c);
     });
     card.insertBefore(shelf, actions);
+    // Figma 12.12: the card's blocks are named for the stylesheet, and the
+    // three counts sit under their own heading
+    var histHead = document.createElement('div');
+    histHead.dataset.fhhead = '1';
+    histHead.textContent = 'Client History';
+    shelf.insertBefore(histHead, shelf.firstChild);
+    card.classList.add('fh-card'); info.classList.add('fh-info'); nameRow.classList.add('fh-namerow');
+    briefRow.classList.add('fh-brief'); addrRow.classList.add('fh-addr');
+    chips.classList.add('fh-notes'); shelf.classList.add('fh-hist'); actions.classList.add('fh-actions');
 
     // the label is a bare text node beside the icon, not a span of its own
     var start = sel(actions, '~Start')[0];
@@ -9786,10 +9895,11 @@
     // byIcon hands back the glyph; the button is the box around it
     var kebab = (byIcon(actions, 'more_horiz')[0] || {}).parentElement;
     if (!start || !enroute || !kebab) { MISS.push('home :: card actions'); return; }
-    var PRIMARY = 'flex:1;height:52px;display:flex;align-items:center;justify-content:center;gap:6px;' +
-      'background:#4A6FA5;color:#fff;border-radius:10px;font:600 15px/1 Geist';
-    var OUTLINE = 'flex:1;height:52px;display:flex;align-items:center;justify-content:center;gap:6px;' +
-      'background:#fff;border:1px solid #C8D5E8;color:#4A6FA5;border-radius:10px;font:600 15px/1 Geist';
+    // Figma 12.12: En route filled blue, the other two a light grey fill, no icons
+    var PRIMARY = 'flex:1;height:48px;display:flex;align-items:center;justify-content:center;gap:6px;' +
+      'background:#4A6FA5;color:#fff;border-radius:8px;font:500 16px/1 Geist';
+    var OUTLINE = 'flex:1;height:48px;display:flex;align-items:center;justify-content:center;gap:6px;' +
+      'background:#EEF1F6;border:1px solid #E3E8EF;color:#1A2332;border-radius:8px;font:500 16px/1 Geist';
     // the amber this app already uses for Driving, everywhere else it appears
     var DRIVING = 'flex:1;height:52px;display:flex;align-items:center;justify-content:center;gap:7px;' +
       'background:#D97706;color:#fff;border-radius:10px;font:600 16px/1 Geist;' +
@@ -9799,7 +9909,7 @@
     var si = $('.mi,.mif', start); if (si) si.className = 'mi';
 
     kebab.setAttribute('style', OUTLINE);
-    kebab.textContent = 'Job Details';
+    kebab.textContent = 'Details';
     kebab.dataset.go = 'job-general';
     kebab.removeAttribute('data-mode');
 
@@ -9854,7 +9964,7 @@
       } else {
         enroute.dataset.act = 'enroute';
         enroute.setAttribute('style', PRIMARY);
-        enroute.innerHTML = '<span class="mif" style="font-size:18px">navigation</span>En route';
+        enroute.innerHTML = 'En route';
       }
 
       start.dataset.cardbtn = '1';
@@ -9862,16 +9972,14 @@
       start.dataset.act = done ? 'complete' : heldHere ? 'enroute' : 'start';
       start.setAttribute('style', OUTLINE);
       if (heldHere) {                    // resuming is the first button; leaving for parts is this one
-        start.innerHTML = '<span class="mi" style="font-size:18px">navigation</span>En route';
+        start.innerHTML = 'En route';
         toggleDisplay(start, true);
         paintDriveTime(); paintClock();
         return;
       }
       // 'Complete' plus an icon is the widest this row ever gets: at 375px
       // the three buttons are 96px each, so the glyph gives back the slack
-      start.innerHTML = '<span class="mi" style="font-size:18px">' +
-        (done ? 'task_alt' : 'play_arrow') + '</span>' +
-        (done ? 'Complete' : 'Start');
+      start.innerHTML = done ? 'Complete' : 'Start';
       // X-3: a helper has no Complete — the lead closes the job
       toggleDisplay(start, !(done && isHelper(pj)));
 
@@ -11268,7 +11376,7 @@
     tech: {
       seg: "Technician's", title: "Technician's Notes",
       shared: false, readOnly: false, add: 'Add field note',
-      icon: 'visibility',
+      icon: 'info',
       banner: 'Field notes are visible to the office and may be printed on customer documents. Use an internal note for anything the customer must not see.'
     },
     private: {
@@ -11455,6 +11563,7 @@
     hide.forEach(function (e) { toggleDisplay(e, false); });
     card.appendChild(box);
     noteAddAside(card.parentElement, true, box);
+    noteSheetMode(card.parentElement, box, 'Edit ' + (kind === 'private' ? 'internal' : 'field') + ' note');
     var ta = $('textarea', box);
     setTimeout(function () { ta.focus(); }, 30);
     box.addEventListener('click', function (ev) {
@@ -11501,6 +11610,7 @@
     var editor = noteEditor(noteDrafts[kind] || '');
     box.appendChild(editor);
     noteAddAside(box, true, editor);
+    noteSheetMode(box, editor, NOTE_KINDS[kind].add);
     var ta = $('textarea', editor);
     if (focusDraft) {
       setTimeout(function () {
@@ -11520,7 +11630,8 @@
     function paintDraftMark() {
       var has = !!norm(ta.value);
       mark.style.display = has ? 'flex' : 'none';
-      if (cancelBtn) cancelBtn.textContent = has ? 'Discard' : 'Cancel';
+      // in the sheets the button keeps the design's word; the question still comes before a draft goes
+      if (cancelBtn) cancelBtn.textContent = has && !editor.closest('.overlay') ? 'Discard' : 'Cancel';
     }
     paintDraftMark();
     ta.addEventListener('input', function () { setDraft(kind, ta.value); paintDraftMark(); paintNoteSegment(); });
@@ -11571,8 +11682,25 @@
         if (spec.add && lbl && lbl.nodeType === 3) lbl.nodeValue = spec.add;
       }
       if (sf.count) sf.count.textContent = String(notes[k].length);
+      if (!$('[data-noteeditor]', sf.box)) noteSheetMode(sf.box, null);
     });
     paintNoteSegment();
+  }
+
+  /* Figma 12.12 ("add note"): in a notes sheet the editor is the whole
+     sheet — a way back, "Add field note", the X, the text filling the
+     sheet, Cancel and Save at the bottom. The list comes back when the
+     editor goes. The Notes tab keeps its editor in the list. */
+  function noteSheetMode(box, editor, title) {
+    var card = box && box.closest('.fg-notesheet'); if (!card) return;
+    var ttl = $('[data-notettl]', card);
+    card.classList.toggle('fg-editing', !!editor);
+    if (!editor) { if (ttl && ttl.dataset.t0) { ttl.textContent = ttl.dataset.t0; ttl.dataset.t0 = ''; } return; }
+    if (ttl) { if (!ttl.dataset.t0) ttl.dataset.t0 = ttl.textContent; ttl.textContent = title || ttl.dataset.t0; }
+    var save = $('[data-save]', editor), ta = $('textarea', editor);
+    if (save) save.textContent = 'Save';
+    function ready() { if (save) save.classList.toggle('fg-off', !norm(ta.value)); }
+    ta.addEventListener('input', ready); ready();
   }
 
   function noteAddAside(box, aside, editor) {
@@ -11655,10 +11783,12 @@
     var head = card.firstElementChild;
     if (!head) { MISS.push(sf.screen + ' :: note sheet'); return; }
 
+    // Figma 12.12 ("notes"): a full-height sheet on the page's grey, white cards in it
     card.setAttribute('style',
-      'position:absolute;left:0;right:0;bottom:0;max-height:86%;display:flex;' +
-      'flex-direction:column;background:#fff;border-radius:22px 22px 0 0;overflow:hidden;' +
+      'position:absolute;left:0;right:0;bottom:0;height:calc(100% - 46px);display:flex;' +
+      'flex-direction:column;background:#F5F7FA;border-radius:22px 22px 0 0;overflow:hidden;' +
       'box-shadow:0 -8px 30px rgba(26,35,50,.22)');
+    card.classList.add('fg-notesheet');
 
     /* The private sheet was amber three times over — its edge, its title bar
        and the banner under them. The banner is the one saying the thing, so
@@ -11680,16 +11810,31 @@
     });
 
     var grip = document.createElement('div');
-    grip.setAttribute('style', 'display:flex;justify-content:center;padding:10px 0 4px;flex:none');
+    grip.setAttribute('style', 'display:flex;justify-content:center;padding:10px 0 0;flex:none');
     grip.innerHTML = '<div style="width:38px;height:4px;border-radius:2px;background:#DDE3EE"></div>';
     card.insertBefore(grip, head);
-
-    // a way back on the left, where every other sheet in the app keeps one
+    /* Figma 12.12: the list has its title and the X only. The way back on
+       the left belongs to the editor ("add note") — it leaves the editor
+       as Cancel does, and the X closes the sheet. */
     var back = document.createElement('span');
     back.className = 'mi';
-    back.setAttribute('style', 'font-size:22px;color:#546478');
-    back.textContent = 'arrow_back';
+    back.dataset.noteback = '1'; back.dataset.tap = '1';
+    back.setAttribute('style', 'font-size:22px;color:#1A2332');
+    back.textContent = 'chevron_left';
     head.insertBefore(back, head.firstElementChild);
+    back.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var c = $('[data-noteeditor] [data-cancel]', sf.box); if (c) c.click();
+    }, true);
+    head.classList.add('fg-notehead');
+    var ttlEl = $$('span', head).filter(function (e) { return /flex:1/.test(e.getAttribute('style') || ''); })[0];
+    if (ttlEl) ttlEl.dataset.notettl = '1';
+    if (sf.count) sf.count.dataset.notecount = '1';
+    var listHead = document.createElement('div');
+    listHead.className = 'fg-noteh';
+    listHead.textContent = 'Notes';
+    sf.box.parentElement.insertBefore(listHead, sf.box);
+    if (sf.addBtn) sf.addBtn.classList.add('fg-noteadd');
     // the kind had an icon of its own next to it; the banner right below
     // already says who reads these, so the icon was only crowding the title
     var kindIcon = head.children[1];
@@ -12006,7 +12151,8 @@
     if (!net.online) { toast('Resetting a password needs a connection', 'cloud_off'); return; }
     // M1-8: the code goes to the work email, never by SMS (SMS is Pro)
     var at = em.value.trim().split('@');
-    var masked = at[0].slice(0, Math.min(5, Math.max(1, at[0].length - 2))) + '•••@' + at[1];
+    // the design: first letter, asterisks, last letter — h***h@gmail.com
+    var masked = at[0].charAt(0) + '***' + (at[0].length > 1 ? at[0].charAt(at[0].length - 1) : '') + '@' + at[1];
     var to = byId('otp-to'); if (to) to.textContent = masked;
     go('otp', 'push'); startOtpTimer(); toast('If this email has an account, we sent a code', 'mail');
   });
@@ -12024,7 +12170,7 @@
     }, 1000);
   }
   byId('otp-rs').addEventListener('click', function () {
-    if (/Resend code/.test(this.textContent)) { otpFails = 0; byId('otp-go').disabled = false; byId('otp-e').classList.remove('on'); startOtpTimer(); toast('New code emailed', 'mail'); }
+    if (/Resend code/.test(this.textContent)) { otpFails = 0; byId('otp-go').disabled = !digits.every(function (x) { return x.value; }); byId('otp-e').classList.remove('on'); startOtpTimer(); toast('New code emailed', 'mail'); }
   });
   var digits = $$('.otp-d'), otpFails = 0;
   digits.forEach(function (d, i) {
@@ -12057,7 +12203,7 @@
       var e = byId('otp-e');
       e.textContent = otpFails >= 5 ? 'Too many attempts — request a new code.' : 'That code is not right. Check the email and try again.';
       e.classList.add('on');
-      if (otpFails >= 5) byId('otp-go').disabled = true;
+      byId('otp-go').disabled = true;   // empty again: Verify waits for six digits (the design)
       return;
     }
     otpFails = 0;
@@ -13034,7 +13180,7 @@
      "Job (1) · Internal (5) · Field". */
   function paintNoteChips() {
     if (!jobCard || typeof notes === 'undefined' || !notes) return;
-    var label = $$('span', jobCard).filter(function (e) { return norm(e.textContent) === 'Notes:'; })[0];
+    var label = $$('span', jobCard).filter(function (e) { return norm(e.textContent) === 'Notes'; })[0];
     var box = label && label.parentElement; if (!box) return;
     var chips = $$(':scope > span', box).filter(function (e) { return e !== label && /^(Job|Field|Internal|Detailed|Technician|Private)/.test(norm(e.textContent)); });
     var KIND = { Job: 'detailed', Detailed: 'detailed', Field: 'tech', Technician: 'tech', Internal: 'private', Private: 'private' };
@@ -13119,7 +13265,7 @@
   (function () {
     var root = byId('files'); if (!root) return;
     var sc = $('.sc', root); if (!sc) return;
-    var upRow = $$(':scope > div', sc).filter(function (e) { return /Choose file to upload/.test(e.textContent); })[0];
+    var upRow = $('[data-fileup]', root);          // Figma 12.12: "Upload file" is the sheet's bottom button
     var count = $$('span span', root).filter(function (e) { return /^\d+$/.test(norm(e.textContent)); })[0];
     var office = $$(':scope > div', sc).filter(function (e) { return e !== upRow; });
     var mine = recall('myFiles', []);
@@ -13137,10 +13283,12 @@
         var r = office[0] ? office[0].cloneNode(true) : document.createElement('div');
         r.dataset.myfile = String(i); r.dataset.tap = '1'; r.dataset.fileopen = '1';
         var txt = r.children[1];
-        if (txt) { txt.children[0].textContent = f.name; txt.children[1].textContent = f.size + ' · ' + f.date + ' · by Marek Stroz'; }
+        if (txt) { txt.children[0].textContent = f.name; txt.children[1].textContent = f.size + ' • ' + f.date + ' • by Marek Stroz'; }
         var ic = r.lastElementChild;
-        if (ic && ic.classList.contains('mi')) { ic.textContent = 'delete_outline'; ic.dataset.fdel = '1'; ic.style.color = '#DC2626'; toggleDisplay(ic, !viewPast); }
-        sc.insertBefore(r, office[0] || upRow);
+        // Figma 12.12: his own file carries the "⋮" (it asks before deleting); the office's, a download
+        if (ic && ic.classList.contains('mi')) { ic.textContent = 'more_vert'; ic.dataset.fdel = '1'; ic.style.color = '#1A2332'; toggleDisplay(ic, !viewPast); }
+        var mi0 = r.children[0] && $('.mi', r.children[0]); if (mi0) { mi0.textContent = 'picture_as_pdf'; r.children[0].style.color = '#DC2626'; }
+        sc.insertBefore(r, office[0] || null);
       });
       if (count) count.textContent = String(office.length + mine.length);
       // a completed job's files are read: no upload
@@ -13307,39 +13455,29 @@
   ];
   function paintAnnouncements() {
     var root = byId('home'); if (!root) return;
-    var bar = $$('div', root).filter(function (e) { return /background:#1C2B3A/.test(e.getAttribute('style') || '') && $('.mi', e) && norm($('.mi', e).textContent) === 'campaign'; })[0];
+    // Figma 12.12: a light card inside the page margins, the two newest as one
+    // flowing text (two lines at most), a round "+N" for the rest, no close
+    var bar = byId('annBar');
     if (!bar) return;
-    var txt = bar.children[1]; if (!txt) return;
+    var txt = $('[data-anntxt]', bar), more = $('[data-annmore]', bar); if (!txt || !more) return;
     var list = ANNS.slice().sort(function (a, b) { return b.at - a.at; });
     toggleDisplay(bar, list.length > 0);
-    txt.innerHTML = '';
-    list.slice(0, 2).forEach(function (a) {
-      var l = document.createElement('div');
-      l.setAttribute('style', 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap');
-      l.textContent = a.text;
-      txt.appendChild(l);
-    });
-    if (list.length > 2) {
-      var more = document.createElement('span');
-      more.setAttribute('style', 'display:inline-block;margin-top:4px;font:600 12px/1 Geist;color:#9DB4D6;background:rgba(255,255,255,.1);border-radius:5px;padding:3px 6px');
-      more.textContent = '+' + (list.length - 2);
-      txt.appendChild(more);
-    }
-    txt.style.minWidth = '0';
-    txt.dataset.tap = '1'; txt.dataset.act = 'openAnnouncements';
+    txt.textContent = list.slice(0, 2).map(function (a) { return a.text; }).join('. ');
+    more.textContent = '+' + (list.length - 2);        // counts what the line does not show
+    more.style.display = list.length > 2 ? '' : 'none';
   }
   ACT.openAnnouncements = function () {
     var el = sheetEl('ov-anns'), b = $('[data-sheetbody]', el);
     var list = ANNS.slice().sort(function (a, c) { return c.at - a.at; });
-    b.innerHTML = '<div style="display:flex;justify-content:center;padding:0 0 10px"><div style="width:38px;height:4px;border-radius:2px;background:#DDE3EE"></div></div>' +
-      '<div style="font:600 18px/1.25 Geist;margin-bottom:4px">Announcements</div>' +
-      '<div style="font:400 12.5px/1.4 Geist;color:#8A97A8;margin-bottom:10px">From your company</div>' +
+    // Figma 12.12 ("announcements"): title + X, a divider, plain rows
+    b.style.background = '#F5F7FA'; b.style.padding = '10px 16px 22px';
+    b.innerHTML = '<div style="display:flex;justify-content:center"><div style="width:38px;height:4px;border-radius:2px;background:#DDE3EE"></div></div>' +
+      '<div class="fg-sheethead"><div class="fg-sheettitle">Announcements</div><span class="mi fg-x" data-back data-tap="1">close</span></div>' +
       list.map(function (a, i) {
-        return '<div style="display:flex;gap:10px;padding:12px 0;' + (i ? 'border-top:1px solid #EDF0F5' : '') + '"><span class="mi" style="font-size:19px;color:#4A6FA5">campaign</span>' +
-          '<div style="flex:1;min-width:0"><div data-anntext style="font:400 14.5px/1.45 Geist;color:#1A2332;word-break:break-word"></div>' +
-          '<div style="font:400 12px/1.3 Geist;color:#8A97A8;margin-top:3px">' + a.from + ' – ' + a.to + '</div></div></div>';
-      }).join('') +
-      '<div data-back data-tap="1" style="height:48px;display:flex;align-items:center;justify-content:center;margin-top:6px;border-radius:11px;background:#EDF0F5;font:600 15px/1 Geist;color:#1A2332">Close</div>';
+        return '<div style="padding:12px 0;' + (i ? 'border-top:1px solid #DDE3EE' : '') + '">' +
+          '<div data-anntext style="font:400 15px/1.45 Geist;color:#1A2332;word-break:break-word"></div>' +
+          '<div style="font:400 12.5px/1.3 Geist;color:#546478;margin-top:4px">' + a.from + ' – ' + a.to + '</div></div>';
+      }).join('');
     // as text — a link in it is not a link
     $$('[data-anntext]', b).forEach(function (e, i) { e.textContent = list[i].text; });
     go('ov-anns', 'overlay');
@@ -13354,23 +13492,45 @@
      still arrive with every sync. */
   var perms = recall('perms', {});
   var PERM_ASK = {
-    notif: { icon: 'notifications', title: 'Turn on notifications', why: 'So you hear when a job is added, moved or reopened. Jobs still arrive with every sync if you say no.', sys: 'Allow Vision 360 to send you notifications?' },
-    loc: { icon: 'location_on', title: 'Location while you use the app', why: 'To show the distance to the job and check you are at the address when you press Start. Never in the background.', sys: 'Allow Vision 360 to access this device’s location?', allow: 'While using the app' },
-    cam: { icon: 'photo_camera', title: 'Camera', why: 'To take job photos and videos. They go on the job — not in your phone’s gallery.', sys: 'Allow Vision 360 to take pictures and record video?', allow: 'While using the app' }
+    /* Figma 12.12 (frames "notifications", "location"): centred sheet, the
+       choice is made on our own sheet. Notification wording is the 11.12
+       review's, not the frame's ("Turn on notifications", "head out",
+       "Allow" / "Not now", the More → Settings line, the dispatched push). */
+    notif: { icon: 'notifications', title: 'Turn on notifications', why: 'Get notified when a job is dispatched to you, when it’s time to head out, and when a customer approves an estimate.', sys: 'Allow Vision360 to send you notifications?',
+      go: 'Allow', skip: 'Not now', later: 'You can turn them on later in More → Settings → Notifications.',
+      push: ['New job dispatched', '10512-J02 · Today 8:00 AM'] },
+    loc: { icon: 'location_on', title: 'Share your location', why: 'See job distance and confirm you’re on-site when you tap Start. No background tracking.', sys: 'Allow Vision360 to access this device’s location?', allow: 'While using the app',
+      go: 'Allow while using app', skip: 'Don’t allow', refuse: true },
+    cam: { icon: 'photo_camera', title: 'Camera', why: 'To take job photos and videos. They go on the job — not in your phone’s gallery.', sys: 'Allow Vision360 to take pictures and record video?', allow: 'While using the app',
+      go: 'Continue', skip: 'Not now' }
   };
   function askPerm(key, then) {
     if (perms[key]) { then(perms[key] === 'yes'); return; }
     var a = PERM_ASK[key], el = sheetEl('ov-perm-ask'), b = $('[data-sheetbody]', el);
-    b.innerHTML = '<div style="display:flex;justify-content:center;padding:0 0 10px"><div style="width:38px;height:4px;border-radius:2px;background:#DDE3EE"></div></div>' +
-      '<div style="width:48px;height:48px;border-radius:14px;background:#EBF0F8;display:flex;align-items:center;justify-content:center;margin:4px 0 12px"><span class="mi" style="font-size:26px;color:#4A6FA5">' + a.icon + '</span></div>' +
-      '<div style="font:600 18px/1.25 Geist">' + a.title + '</div>' +
-      '<div style="font:400 14px/1.5 Geist;color:#546478;margin:6px 0 16px">' + a.why + '</div>' +
-      '<div data-tap="1" data-pgo style="height:52px;display:flex;align-items:center;justify-content:center;border-radius:11px;background:#4A6FA5;color:#fff;font:600 16px/1 Geist">Continue</div>';
+    b.style.background = '#F5F7FA'; b.style.textAlign = 'center';
+    b.innerHTML = '<div style="display:flex;justify-content:center;padding:0 0 12px"><div style="width:38px;height:4px;border-radius:2px;background:#DDE3EE"></div></div>' +
+      '<div class="fg-picon"><span class="mi">' + a.icon + '</span></div>' +
+      '<div style="font:600 20px/1.25 Geist;letter-spacing:-.01em">' + a.title + '</div>' +
+      '<div style="font:400 15px/1.5 Geist;color:#3D4A5C;margin:6px 8px 0;text-wrap:pretty">' + a.why + '</div>' +
+      (a.push ? '<div class="fg-push"><div class="fg-push-c"><div style="display:flex;align-items:center;gap:8px"><span class="fg-push-ic"><span class="mi">visibility</span></span><span style="font:500 13.5px/1 Geist;color:#3D4A5C">Vision360</span></div>' +
+        '<div style="font:600 14.5px/1.3 Geist;margin-top:8px">' + a.push[0] + '</div><div style="font:400 12.5px/1.4 Geist;color:#546478;margin-top:2px">' + a.push[1] + '</div></div><div class="fg-push-u"></div></div>' : '') +
+      (a.later ? '<div style="font:400 12.5px/1.45 Geist;color:#8A97A8;margin:14px 8px 0">' + a.later + '</div>' : '') +
+      '<div data-tap="1" data-pgo style="height:52px;display:flex;align-items:center;justify-content:center;border-radius:11px;background:#4A6FA5;color:#fff;font:500 16px/1 Geist;margin-top:20px">' + a.go + '</div>' +
+      '<div data-tap="1" data-pskip style="height:48px;display:flex;align-items:center;justify-content:center;font:500 16px/1 Geist;color:#1A2332;margin-top:4px">' + a.skip + '</div>';
     b.onclick = function (ev) {
+      if (ev.target.closest('[data-pskip]')) {
+        closeOverlays(true);
+        // "Don't allow" on location is a refusal: Start stays blocked, with Open settings.
+        // "Not now" records nothing — the question comes back the next time it is needed.
+        if (a.refuse) { perms[key] = 'no'; remember('perms', perms); }
+        if (key !== 'cam') permRefused(key);
+        then(false);
+        return;
+      }
       if (!ev.target.closest('[data-pgo]')) return;
       closeOverlays(true);
       // the phone's own prompt
-      confirmSheet({ title: a.sys, text: 'Android · Vision 360', ok: a.allow || 'Allow', alt: 'Don’t allow', neutral: true,
+      confirmSheet({ title: a.sys, text: 'Android · Vision360', ok: a.allow || 'Allow', alt: 'Don’t allow', neutral: true,
         onOk: function () { perms[key] = 'yes'; remember('perms', perms); then(true); },
         onAlt: function () { perms[key] = 'no'; remember('perms', perms); permRefused(key); then(false); } });
     };
@@ -13378,7 +13538,7 @@
   }
   function permRefused(key) {
     if (key === 'notif') toast('No notifications — your jobs still arrive with every sync', 'notifications_off');
-    if (key === 'loc') confirmSheet({ title: 'Location is off', text: 'Start checks you are at the address. Turn location on for Vision 360 in the phone’s settings — or call the office to start the job for you.', ok: 'Open settings', alt: 'Call office', neutral: true,
+    if (key === 'loc') confirmSheet({ title: 'Location is off', text: 'Start checks you are at the address. Turn location on for Vision360 in the phone’s settings — or call the office to start the job for you.', ok: 'Open settings', alt: 'Call office', icon: 'location_on', primary: true, altText: true,
       onOk: function () { perms.loc = 'yes'; remember('perms', perms); toast('Back from settings · location on', 'location_on'); },
       onAlt: function () { toast('Calling (813) 555-0100', 'call'); } });
     if (key === 'cam') toast('Camera access is off — Open settings to turn it on; the gallery still works', 'no_photography');
@@ -14382,7 +14542,9 @@
     // the job card is moved around under its heading; the empty state stays after it
     var anchor = $$('*', sc).filter(function (e) { return !e.children.length && /^No jobs dispatched/.test(norm(e.textContent)); })[0];
     while (anchor && anchor.parentElement !== sc) anchor = anchor.parentElement;
-    if (anchor) { if (anchor.previousSibling !== upcomingBox) sc.insertBefore(upcomingBox, anchor); }
+    // the Next jobs card is one block now (Figma 12.12): Upcoming goes under it
+    if (anchor && anchor.classList.contains('fh-next')) { if (anchor.nextSibling !== upcomingBox) sc.insertBefore(upcomingBox, anchor.nextSibling); }
+    else if (anchor) { if (anchor.previousSibling !== upcomingBox) sc.insertBefore(upcomingBox, anchor); }
     else if (!upcomingBox.parentElement) sc.appendChild(upcomingBox);
     toggleDisplay(upcomingBox, warrantyTech);
     var n = byId('warrantyNote');
@@ -14529,7 +14691,7 @@
       var miles = jobAwayMiles();
       var far = miles < 0.2 ? Math.round(miles * 5280) + ' ft' : (Math.round(miles * 10) / 10) + ' miles';
       confirmSheet({ title: 'You’re ' + far + ' from the address. Start works within ' + START_RADIUS_FT + ' ft.',
-        text: (j.addr || '') + '.' + keeps, ok: 'Open in Maps', alt: null,
+        text: (j.addr || '') + '.' + keeps, ok: 'Open in Maps', alt: null, icon: 'location_on', primary: true,
         onOk: function () { openMaps(j.addr); } });
     }, noFix ? 30000 : 1400);
   }
@@ -15763,6 +15925,84 @@
     // "keep me signed in" means exactly that — no login every morning
     setTimeout(function () { go(recall('signedIn', false) ? homeScreen() : 'login', 'replace'); }, 1600);
   }
+  /* =========================================================
+     Figma "mobile app" page, 12.12 — Home in the designer's layout.
+
+     Overview and Next jobs are each one white card; the job card reads
+     time and status, name, the call, address and phone, Notes, Client
+     History, then the three buttons. Nothing here is rebuilt: the nodes
+     the rest of this file holds keep their place and their handlers —
+     they are named for the stylesheet (app.css, ".fh-…"), and the few
+     things a stylesheet cannot know (which Overview block is first and
+     last on screen, a chip's word and its count) are written as
+     attributes each time Home is repainted.
+     ========================================================= */
+  (function () {
+    var home = byId('home'), active = byId('home-active');
+    if (!home || !jobCard) return;
+    var hs = $('.sc', home);
+    var title = sel(home, '~Overview')[0], headRow = title && title.parentElement;
+    var week = sel(home, 'Week')[0], segRow = week && week.parentElement;
+    var grid = $$('div', home).filter(function (e) { return e.style.gridTemplateColumns === '1fr 1fr'; })[0];
+    if (title) title.classList.add('fh-ovtitle');
+    if (headRow) headRow.classList.add('fh-ovhead');
+    if (segRow) segRow.classList.add('fh-seg');
+    if (grid) grid.classList.add('fh-grid');
+
+    // Next jobs: the heading, the job and its empty / loading states in one card
+    var heading = sel(home, 'Next jobs')[0] || sel(home, 'Current job')[0] || sel(home, 'Nothing left today')[0];
+    var nextHead = heading && heading.parentElement;
+    if (nextHead && hs && nextHead.parentElement === hs) {
+      nextHead.classList.add('fh-nexthead');
+      var wrap = document.createElement('div');
+      wrap.className = 'fh-next';
+      hs.insertBefore(wrap, nextHead);
+      var stop = $('[data-homeempty]', hs), n = nextHead;
+      while (n) {
+        var nx = n.nextSibling;
+        if (n !== upcomingBox) wrap.appendChild(n);
+        if (n === stop) break;
+        n = nx;
+      }
+    } else MISS.push('home :: next jobs card');
+
+    var CHIPS = '[data-go="ov-note-detailed"],[data-go="ov-note-tech"],[data-go="ov-note-private"],[data-go="cust-jobs"],[data-go="photos"],[data-go="files"]';
+    function setAttr(el, k, v) { if (el.getAttribute(k) !== v) el.setAttribute(k, v); }
+    function pass() {
+      // which Overview block opens the card and which closes it
+      if (headRow && grid && headRow.parentElement === grid.parentElement) {
+        var segs = [], e = headRow;
+        while (e) { segs.push(e); if (e === grid) break; e = e.nextElementSibling; }
+        if (e === grid) {
+          var vis = segs.filter(function (s) { return s.style.display !== 'none' && !s.hidden; });
+          segs.forEach(function (s) {
+            s.classList.add('fh-ov');
+            var pos = ((s === vis[0] ? 'first ' : '') + (s === vis[vis.length - 1] ? 'last' : '')).trim() || 'mid';
+            setAttr(s, 'data-fpos', pos);
+          });
+        }
+      }
+      // "Job 2" / "5 Jobs" → the word, then the count in a round badge
+      $$(CHIPS, jobCard).forEach(function (c) {
+        if (c.parentElement && !/fh-(notes|hist)/.test(c.parentElement.className)) return;
+        var t = norm(c.textContent), label = t, count = '';
+        var a = /^(\d+)\s+(.+)$/.exec(t), b = /^(.+?)\s+(\d+)$/.exec(t);
+        if (a) { count = a[1]; label = a[2]; } else if (b) { label = b[1]; count = b[2]; }
+        if (/^Jobs?$/.test(label) && a) label = 'Jobs';
+        c.classList.add('fh-chip');
+        setAttr(c, 'data-fl', label); setAttr(c, 'data-fc', count);
+      });
+    }
+    var mo = new MutationObserver(function () { run(); });
+    var OPTS = { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'hidden'] };
+    function run() {
+      mo.disconnect();
+      try { pass(); } catch (err) { console.warn('[proto] figma home', err); }
+      mo.observe(home, OPTS); if (active) mo.observe(active, OPTS);
+    }
+    run();
+  })();
+
   boot();
 
   if (MISS.length) console.warn('[proto] unmatched selectors (' + MISS.length + '):\n' + MISS.join('\n'));
