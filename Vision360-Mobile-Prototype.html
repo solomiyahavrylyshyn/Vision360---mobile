@@ -1046,6 +1046,143 @@ div.fe-kvh{margin-bottom:6px!important}
 #est-customer>div:last-child>div{height:48px!important;border-radius:8px!important;font:500 16px/1 Geist!important}
 .fe-invcard>div:nth-child(2) .mif:not([style*="color"]){color:var(--ok)}
 .fe-cust [data-planln],.fe-cust [data-disc]{background:none!important}
+
+/* ===== Figma "mobile app" page, 12.12 — the job's Forms tab and the AC Report Card ===== */
+/* Forms: a card per form, the status as a pill above the name (6352:83065) */
+.ff-list{flex:1;min-height:0;overflow-y:auto;padding:16px 16px 20px}
+.ff-card{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 8px 12px 12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(26,35,50,.05)}
+.ff-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.ff-pill{font:500 12px/16px Geist;padding:2px 8px;border-radius:100px;background:var(--line2);color:var(--muted);white-space:nowrap}
+.ff-pill[data-tone="brand"]{background:var(--pale);color:var(--brand)}
+.ff-pill[data-tone="ok"]{background:#E7F6EC;color:#15803D}
+.ff-pill[data-tone="warn"]{background:#FEF3E2;color:#B45309}
+.ff-name{font:600 16px/22px Geist;color:var(--ink)}
+.ff-sub{font:400 12.5px/1.35 Geist;color:var(--dim)}
+.ff-chev{flex:none;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--ink)}
+.ff-add{display:flex;align-items:center;justify-content:center;gap:7px;height:48px;border:1px dashed var(--edge);border-radius:8px;color:var(--brand);font:500 15px/1 Geist}
+.ff-add>.mi{font-size:19px}
+
+/* the Report Card: a screen of its own (6352:101887) */
+#rc-card{background:var(--bg)}
+.fr-page{flex:1;min-height:0;overflow-y:auto;padding:16px 16px 20px;display:flex;flex-direction:column;gap:12px}
+.fr-legend{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+.fr-key{display:flex;align-items:center;gap:6px;flex:none}
+.fr-keyic{width:20px;height:20px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;background:var(--ok)}
+.fr-keyic[data-r="1"]{background:var(--warn)}
+.fr-keyic[data-r="2"]{background:var(--bad)}
+.fr-key>span:last-child{font:400 12px/16px Geist;color:var(--ink);white-space:nowrap}
+.fr-secs{display:flex;flex-direction:column;gap:8px}
+.fr-sec{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 12px 14px}
+.fr-sechead{display:flex;align-items:center;gap:12px;cursor:pointer}
+.fr-sechead:active{opacity:1}
+.fr-secmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.fr-secline{display:flex;align-items:center;gap:5px;min-height:24px}
+.fr-sectitle{font:600 16px/24px Geist;color:var(--ink);white-space:nowrap}
+.fr-range{font:600 16px/24px Geist;color:var(--muted);white-space:nowrap}
+.fr-badge{margin-left:auto;flex:none;min-width:16px;height:16px;border-radius:100px;padding:0 4px;background:var(--warn);color:#fff;font:500 12px/16px Geist;text-align:center}
+.fr-badge[data-tone="bad"]{background:var(--bad)}
+.fr-bar{display:flex;gap:4px;height:5px}
+.fr-bar>i{display:block;height:5px;min-width:5px;border-radius:100px;background:var(--line)}
+.fr-bar>i[data-r="0"]{background:var(--ok)}
+.fr-bar>i[data-r="1"]{background:var(--warn)}
+.fr-bar>i[data-r="2"]{background:var(--bad)}
+.fr-chev{flex:none;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--ink);border-radius:8px}
+.fr-panel{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.fr-body{display:flex;flex-direction:column;gap:8px}
+.fr-group{font:600 12px/16px Geist;color:var(--muted);text-transform:uppercase;margin-top:4px}
+.fr-latest{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;font:400 12.5px/18px Geist;color:var(--muted);flex:none}
+.fr-latest>[data-rclatest]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-latest>.mi{font-size:18px;color:var(--brand);flex:none}
+.fr-latest>.mi:last-child{color:var(--dim)}
+.fr-foot{padding-top:12px}
+#phone[data-readonly] .fr-foot{display:none}
+
+/* an item: number in a round badge, its title, the control under it */
+.fr-item{position:relative;display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px}
+.fr-item.fr-inline{flex-direction:row;align-items:center;min-height:48px}
+.fr-ihead{display:flex;align-items:center;gap:8px;min-height:20px}
+.fr-num{flex:none;min-width:16px;height:16px;padding:0 2px;border-radius:100px;background:var(--pale);color:var(--ink);font:500 12px/16px Geist;text-align:center}
+.fr-ititle{flex:1;min-width:0;font:500 14px/20px Geist;color:var(--ink)}
+.fr-row{display:flex;gap:8px;align-items:flex-end}
+.fr-field{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.fr-flabel{font:400 12px/16px Geist;color:var(--muted)}
+.fr-help{font:400 12px/16px Geist;color:var(--muted);padding:0 16px;margin-top:-4px}
+.fr-item .fj-inp{font-size:14px;padding:0 16px}
+.fr-select{position:relative;flex:none;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;height:48px;padding:0 8px 0 16px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 2px rgba(26,35,50,.05);cursor:pointer}
+.fr-row>.fr-select{flex:1}
+.fr-row.fr-x3>.fr-select{padding:0 2px 0 10px;gap:2px}
+.fr-row.fr-x3{gap:6px}
+.fr-select:active{opacity:1}
+.fr-select>[data-rcval]{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 14px/20px Geist!important;color:var(--ink)!important}
+.fr-select[data-has="0"]>[data-rcval]{color:#8A97A8!important}
+/* width / height / q-ty: once picked, the box still says which of the three it is */
+.fr-select[data-has="1"]>[data-dim]::before{content:attr(data-dim) "  ";font-size:12px;color:var(--dim)}
+[data-dim] .fr-select{padding:0 6px 0 12px}
+.fr-selchev{flex:none;font-size:18px;color:var(--muted)}
+.fr-pct{flex:none;font:500 12px/16px Geist;padding:2px 8px;border-radius:6px;background:var(--pale);color:var(--brand)}
+.fr-pct[data-tone="warn"]{background:#FEF3E2;color:#B45309}
+
+/* Good / Attention / Immediate: the pick is tinted and outlined (6352:102256); 44px to the touch */
+.fr-rate{display:flex;gap:8px;align-items:stretch}
+.fr-rbtn{flex:1;min-width:0;height:44px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 2px rgba(26,35,50,.05);font:500 14px/20px Geist;color:var(--ink);cursor:pointer}
+.fr-rbtn.on[data-r="0"]{background:rgba(22,163,74,.1);border-color:rgba(22,163,74,.5);color:var(--ok)}
+.fr-rbtn.on[data-r="1"]{background:rgba(217,119,6,.1);border-color:rgba(217,119,6,.5);color:var(--warn)}
+.fr-rbtn.on[data-r="2"]{background:rgba(220,38,38,.1);border-color:var(--bad);color:var(--bad)}
+
+/* a slot camera: the frame's square button, with the slot's label and a taken state */
+.fr-cam{position:relative;flex:none;width:48px;height:48px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 2px rgba(26,35,50,.05)}
+.fr-rate>.fr-cam{width:44px;height:44px}
+.fr-cam.sm{width:44px;height:40px}
+.fr-cam>.mi,.fr-cam>.mif{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:7px 0 0!important;margin:0!important;font-size:18px!important;color:var(--ink)!important;cursor:pointer}
+.fr-cam.sm>.mi,.fr-cam.sm>.mif{padding-top:5px!important;font-size:17px!important}
+.fr-cam>.fr-slot{position:absolute;left:0;right:0;bottom:5px;text-align:center;font:600 9.5px/1 Geist;color:var(--muted)!important;background:none!important;pointer-events:none;white-space:nowrap}
+.fr-cam.sm>.fr-slot{bottom:4px}
+.fr-cam.on{background:rgba(22,163,74,.1);border-color:rgba(22,163,74,.5)}
+.fr-cam.on>.mi,.fr-cam.on>.mif{color:var(--ok)!important}
+.fr-cam.on>.fr-slot{color:#15803D!important}
+
+/* Furnace | Condenser | Refrigerant: the active one filled (6357:102908) */
+.fr-seg{display:flex;gap:0!important;margin:0!important;padding:4px!important;background:#EEF1F6!important;border-radius:8px!important}
+.fr-seg>div{flex:1;text-align:center;padding:10px 0!important;border-radius:8px!important;font:500 14px/20px Geist!important;color:var(--muted)!important;background:none!important;box-shadow:none!important}
+.fr-seg>div[style*="background:#fff"]{background:var(--brand)!important;color:#fff!important;box-shadow:0 1px 3px rgba(26,35,50,.22)!important}
+
+/* 28–33 and the like: a list with the rating as a pill; a tap opens the three buttons */
+.fr-list{gap:0;padding:2px 8px}
+.fr-lrow{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.fr-lrow:active{opacity:1}
+.fr-list>.fr-lrow+.fr-lrow,.fr-list>.fr-lrate+.fr-lrow{border-top:1px solid var(--line2)}
+.fr-pill{flex:none;font:500 12px/16px Geist;padding:2px 8px;border-radius:6px;background:var(--line2);color:var(--muted)}
+.fr-pill[data-r="0"]{background:rgba(22,163,74,.12);color:var(--ok)}
+.fr-pill[data-r="1"]{background:rgba(217,119,6,.12);color:var(--warn)}
+.fr-pill[data-r="2"]{background:rgba(220,38,38,.12);color:var(--bad)}
+.fr-edit{flex:none;font-size:18px;color:var(--dim)}
+.fr-lrate{padding:0 0 8px}
+.fr-split{display:flex;flex-direction:column;gap:8px}
+.fr-switch{flex:none}
+.fr-check{flex:none;font-size:24px!important}
+.fr-check.mif{color:var(--brand)!important}
+.fr-photos{gap:0}
+.fr-prow{display:flex;align-items:center;gap:8px;padding:6px 0 0;margin-top:6px;border-top:1px solid var(--line2)}
+.fr-pname{flex:1;min-width:0;font:400 14px/20px Geist;color:var(--ink)}
+.fr-summary{display:flex;gap:8px;align-items:flex-start;background:var(--pale);border:1px solid var(--edge);border-radius:8px;padding:10px 12px;font:400 13px/18px Geist;color:#2E4E7E}
+.fr-summary>.mi{font-size:18px;color:var(--brand);flex:none}
+
+/* waiver, notes, signatures */
+.fr-waiver{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;font:400 14px/20px Geist;color:var(--ink);text-wrap:pretty;box-shadow:0 1px 2px rgba(26,35,50,.05)}
+.fr-notes{display:flex;flex-direction:column;gap:8px}
+.fr-note{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;box-shadow:0 1px 2px rgba(26,35,50,.05)}
+.fr-note>div:first-child{font:400 14px/20px Geist;color:var(--ink);text-wrap:pretty}
+.fr-note>div:last-child{font:400 12px/16px Geist;color:var(--muted);margin-top:6px}
+.fr-ihead>.fj-plus{margin:-2px 0}
+.fr-sig{height:130px;border:1px solid var(--line);border-radius:8px;background-color:#EEF3FA;background-repeat:no-repeat;background-position:center;background-size:100% 100%}
+.fr-sig .sigph{display:none}
+.fr-sig.signed{background-color:#fff;border-color:var(--edge)}
+.fr-sigrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}
+.fr-sigrow>span:first-child{flex:1;min-width:0;font:400 13px/18px Geist;color:var(--muted)}
+.fr-sigrow+.fr-help{padding:0;margin-top:-2px}
+.fr-clear{flex:none;display:flex;align-items:center;gap:6px;padding:6px 0;font:500 14px/20px Geist;color:var(--brand);cursor:pointer}
+.fr-clear>.mi{font-size:16px}
+.fr-clear.off{opacity:.45}
 </style>
 </head>
 <body>
@@ -2638,11 +2775,11 @@ div.fe-kvh{margin-bottom:6px!important}
 <div class="sc" style="flex:1;overflow-y:auto;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px">
     <div style="background:#fff;border:1px solid #DDE3EE;border-radius:12px;padding:13px 14px">
       <div style="display:flex;gap:9px;align-items:baseline"><span style="font:600 12px/1 Geist;color:#8A97A8;min-width:16px">1</span><span style="flex:1;font:500 15px/1.3 Geist">The thermostat setting</span></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;height:48px;margin-top:10px;padding:0 13px;background:#F8FAFD;border:1px solid #DDE3EE;border-radius:9px"><span style="font:600 15px/1 Geist">74 F</span><span class="mi" style="font-size:20px;color:#546478">expand_more</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;height:48px;margin-top:10px;padding:0 13px;background:#F8FAFD;border:1px solid #DDE3EE;border-radius:9px"><span style="font:600 15px/1 Geist">74F</span><span class="mi" style="font-size:20px;color:#546478">expand_more</span></div>
     </div>
     <div style="background:#fff;border:1px solid #DDE3EE;border-radius:12px;padding:13px 14px">
       <div style="display:flex;gap:9px;align-items:baseline"><span style="font:600 12px/1 Geist;color:#8A97A8;min-width:16px">2</span><span style="flex:1;font:500 15px/1.3 Geist">The average electric bill</span></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;height:48px;margin-top:10px;padding:0 13px;background:#F8FAFD;border:1px solid #DDE3EE;border-radius:9px"><span style="font:600 15px/1 Geist">~ $325</span><span class="mi" style="font-size:20px;color:#546478">expand_more</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;height:48px;margin-top:10px;padding:0 13px;background:#F8FAFD;border:1px solid #DDE3EE;border-radius:9px"><span style="font:600 15px/1 Geist">$150</span><span class="mi" style="font-size:20px;color:#546478">expand_more</span></div>
     </div>
     <div style="background:#fff;border:1px solid #DDE3EE;border-radius:12px;padding:13px 14px">
       <div style="display:flex;gap:9px;align-items:baseline"><span style="font:600 12px/1 Geist;color:#8A97A8;min-width:16px">3</span><span style="flex:1;font:500 15px/1.3 Geist">The house sq ft.</span></div>
@@ -2654,7 +2791,7 @@ div.fe-kvh{margin-bottom:6px!important}
     </div>
     <div style="background:#fff;border:1px solid #DDE3EE;border-radius:12px;padding:13px 14px">
       <div style="display:flex;gap:9px;align-items:baseline"><span style="font:600 12px/1 Geist;color:#8A97A8;min-width:16px">5</span><span style="flex:1;font:500 15px/1.3 Geist">Health Concerns</span></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;height:48px;margin-top:10px;padding:0 13px;background:#F8FAFD;border:1px solid #DDE3EE;border-radius:9px"><span style="font:400 15px/1 Geist;color:#A9B4C2">Pick concern</span><span class="mi" style="font-size:20px;color:#546478">expand_more</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;height:48px;margin-top:10px;padding:0 13px;background:#F8FAFD;border:1px solid #DDE3EE;border-radius:9px"><span style="font:600 15px/1 Geist">Asthma</span><span class="mi" style="font-size:20px;color:#546478">expand_more</span></div>
     </div>
     <div style="font:600 12px/1 Geist;letter-spacing:.07em;color:#8A97A8;text-transform:uppercase;margin:10px 0 0">Comfort Analysis · thermostat</div>
     <div style="background:#fff;border:1px solid #DDE3EE;border-radius:12px;padding:13px 14px">
@@ -2696,11 +2833,11 @@ div.fe-kvh{margin-bottom:6px!important}
       <div style="background:#fff;border:1px solid #DDE3EE;border-radius:12px;overflow:hidden">
         <div style="padding:12px 14px;border-bottom:1px solid #EDF0F5">
           <div style="display:flex;gap:8px;font:500 14px/1.3 Geist;margin-bottom:8px"><span style="color:#8A97A8;font-weight:600;font-size:12px">1</span>The thermostat setting</div>
-          <div style="display:flex;align-items:center;gap:9px"><span style="font:500 13.5px/1 Geist;color:#8A97A8;text-decoration:line-through">72 F</span><span class="mi" style="font-size:16px;color:#A9B4C2">arrow_forward</span><span style="font:600 13.5px/1 Geist;color:#16A34A">74 F</span></div>
+          <div style="display:flex;align-items:center;gap:9px"><span style="font:500 13.5px/1 Geist;color:#8A97A8;text-decoration:line-through">72F</span><span class="mi" style="font-size:16px;color:#A9B4C2">arrow_forward</span><span style="font:600 13.5px/1 Geist;color:#16A34A">74F</span></div>
         </div>
         <div style="padding:12px 14px;border-bottom:1px solid #EDF0F5">
           <div style="display:flex;gap:8px;font:500 14px/1.3 Geist;margin-bottom:8px"><span style="color:#8A97A8;font-weight:600;font-size:12px">2</span>The average electric bill</div>
-          <div style="display:flex;align-items:center;gap:9px"><span style="font:500 13.5px/1 Geist;color:#8A97A8;text-decoration:line-through">~ $310</span><span class="mi" style="font-size:16px;color:#A9B4C2">arrow_forward</span><span style="font:600 13.5px/1 Geist;color:#16A34A">~ $325</span></div>
+          <div style="display:flex;align-items:center;gap:9px"><span style="font:500 13.5px/1 Geist;color:#8A97A8;text-decoration:line-through">$310</span><span class="mi" style="font-size:16px;color:#A9B4C2">arrow_forward</span><span style="font:600 13.5px/1 Geist;color:#16A34A">$325</span></div>
         </div>
         <div style="padding:12px 14px">
           <div style="display:flex;gap:8px;font:500 14px/1.3 Geist;margin-bottom:8px"><span style="color:#8A97A8;font-weight:600;font-size:12px">5</span>Health Concerns</div>
@@ -2717,11 +2854,11 @@ div.fe-kvh{margin-bottom:6px!important}
       <div style="background:#fff;border:1px solid #DDE3EE;border-radius:12px;overflow:hidden">
         <div style="padding:12px 14px;border-bottom:1px solid #EDF0F5">
           <div style="display:flex;gap:8px;font:500 14px/1.3 Geist;margin-bottom:8px"><span style="color:#8A97A8;font-weight:600;font-size:12px">1</span>The thermostat setting</div>
-          <div style="display:flex;align-items:center;gap:9px"><span style="font:500 13.5px/1 Geist;color:#8A97A8;text-decoration:line-through">76 F</span><span class="mi" style="font-size:16px;color:#A9B4C2">arrow_forward</span><span style="font:600 13.5px/1 Geist;color:#16A34A">72 F</span></div>
+          <div style="display:flex;align-items:center;gap:9px"><span style="font:500 13.5px/1 Geist;color:#8A97A8;text-decoration:line-through">76F</span><span class="mi" style="font-size:16px;color:#A9B4C2">arrow_forward</span><span style="font:600 13.5px/1 Geist;color:#16A34A">72F</span></div>
         </div>
         <div style="padding:12px 14px;border-bottom:1px solid #EDF0F5">
           <div style="display:flex;gap:8px;font:500 14px/1.3 Geist;margin-bottom:8px"><span style="color:#8A97A8;font-weight:600;font-size:12px">2</span>The average electric bill</div>
-          <div style="display:flex;align-items:center;gap:9px"><span style="font:500 13.5px/1 Geist;color:#8A97A8;text-decoration:line-through">~ $290</span><span class="mi" style="font-size:16px;color:#A9B4C2">arrow_forward</span><span style="font:600 13.5px/1 Geist;color:#16A34A">~ $310</span></div>
+          <div style="display:flex;align-items:center;gap:9px"><span style="font:500 13.5px/1 Geist;color:#8A97A8;text-decoration:line-through">$290</span><span class="mi" style="font-size:16px;color:#A9B4C2">arrow_forward</span><span style="font:600 13.5px/1 Geist;color:#16A34A">$310</span></div>
         </div>
         <div style="padding:12px 14px;border-bottom:1px solid #EDF0F5">
           <div style="display:flex;gap:8px;font:500 14px/1.3 Geist;margin-bottom:8px"><span style="color:#8A97A8;font-weight:600;font-size:12px">8</span>Wi-Fi Capability</div>
@@ -4445,12 +4582,6 @@ div.fe-kvh{margin-bottom:6px!important}
   var jobHeaderBtns = [];
 
   var RATING = ['Good', 'Attention', 'Immediate'];   // the Report Card's three-state control
-  var RC_GROUPS = {                                   // overview badges: design baseline + what the tech changes
-    // M5-12 (#68): household fields are dropdowns, not ratings — nothing to flag
-    'Household Analysis': { base: 0, screens: ['rc-section'] },
-    'Comfort Analysis': { base: 2, screens: ['rc-comfort'] },
-    'System Analysis': { base: 4, screens: ['rc-furnace', 'rc-condenser', 'rc-refrigerant'] }
-  };
 
   /* Lift overlays out of the scrolling viewport into the phone itself, so a
      bottom sheet dims and covers the status bar and tab bar too. */
@@ -4658,7 +4789,8 @@ div.fe-kvh{margin-bottom:6px!important}
     if (pid === 'est-customer' && typeof paintBillTo === 'function') paintBillTo();
     if (pid === 'photos' && typeof rebuildPhotoGrid === 'function') rebuildPhotoGrid();
     // QA 16.11 (W-16): back from a template, the Forms list says what it is now
-    if (pid === 'rc-overview' && typeof formsBox !== 'undefined' && formsBox && formsBox.style.display !== 'none') formsList(true);
+    if (pid === 'rc-overview' && typeof formsBox !== 'undefined' && formsBox) formsList(true);
+    if (pid === 'rc-card' && typeof rcPaint === 'function') rcPaint();
     if (pid === 'est-catalog' && typeof paintCatalogAdded === 'function') setTimeout(paintCatalogAdded, 0);
     if ((pid === 'home' || pid === 'home-active' || pid === 'job-general') && typeof syncPhotoCounts === 'function' && typeof mediaBlk !== 'undefined' && mediaBlk) syncPhotoCounts();
     if (pid === 'cust-jobs' && typeof paintCustHead === 'function' && typeof JOBS !== 'undefined') paintCustHead(JOBS[jobIdx]);
@@ -5605,15 +5737,12 @@ div.fe-kvh{margin-bottom:6px!important}
         : 'Nothing added', 'playlist_add');
     },
 
-    rcSave: function (el) {
-      var scr = el.closest('.screen');
-      if (JOBS[jobIdx]) { JOBS[jobIdx].rcFilled = true; saveJobs(); }   // M8-1: no Report Card hint once it is filled
-      if (scr) hideSaveBar(scr.id);
-      queued('Report Card');
-      // the sections open where they are now, so saving one is not a way out
-      if (!scr || scr.id !== 'rc-overview') back();
-      toast(net.online ? 'Report Card saved' : 'Report Card saved locally — will sync');
+    // Figma 12.12: one Save under the card; with nothing changed it is off
+    rcSave: function () {
+      if (!rcSt().dirty) { toast('Nothing to save — no changes yet', 'info'); return; }
+      rcDoSave();
     },
+    rcBack: function () { rcLeave(); },
     present: function () {
       custPicked = false;
       // QA 16.11 (R-007.5, p.748): several options open in landscape, one option in portrait
@@ -5782,8 +5911,10 @@ div.fe-kvh{margin-bottom:6px!important}
         return;
       }
       if (bound) {
+        var slotWas = !!filledSlots[bound.slot];
         markSlotFilled(bound);
         pendingSlot = null;
+        if (typeof rcLogChange === 'function') { rcLogChange(bound.cam, '', bound.slot + (slotWas ? ' photo replaced' : ' photo added')); showSaveBar(); }
       }
       addMediaThumbs(n);
       // the batch was typed in its own step, so every photo of it carries it
@@ -5836,7 +5967,7 @@ div.fe-kvh{margin-bottom:6px!important}
         if (invNeeded(hj) && !(jp0 && jp0.prepaid)) hints.push(['This job needs an invoice', function () { go(finScreen(), 'push'); }]);
         else if (!invNeeded(hj) && hj.type !== 'Install' && invoiceTotal() > 0) hints.push(['Items for ' + fmt(invoiceTotal()) + ' are not invoiced', function () { go(finScreen(), 'push'); }]);
       }
-      if (!hj.rcFilled) hints.push(['AC Report Card not filled in', function () { formsList(false); go('rc-overview', 'push'); }]);
+      if (!hj.rcFilled) hints.push(['AC Report Card not filled in', function () { rcOpen(); }]);
       if (itNeedsHint(hj)) hints.push(['Sold install — the install template is not submitted', function () { itOpen(itOffered(hj)[0]); }]);
       function completeNow() {
         var no = jobNo(hj);
@@ -8376,14 +8507,15 @@ div.fe-kvh{margin-bottom:6px!important}
       '<span class="mi" style="font-size:20px;color:#546478">expand_more</span></div>';
   }
   function rcSizeRow(n) {
+    // Figma 12.12 (6352:102256): three selects in a row, the name of each inside it
     return '<div style="display:flex;gap:7px;margin-top:11px">' + ['W', 'H', 'Qty'].map(function (p) {
-      return '<div style="flex:1;min-width:0"><div style="font:500 11px/1 Geist;color:#8A97A8;margin-bottom:5px">' + p + '</div>' +
-        rcPickBox('size' + n + ':' + p, p === 'Qty' ? '1' : '—', ';height:46px;margin-top:0;padding:0 10px') + '</div>';
+      return '<div style="flex:1;min-width:0" data-dim="' + p + '">' +
+        rcPickBox('size' + n + ':' + p, { W: 'width', H: 'height', Qty: 'q-ty' }[p], ';height:46px;margin-top:0;padding:0 10px') + '</div>';
     }).join('') + '</div>';
   }
   var RC_OPTIONS = {
-    'The thermostat setting': ['68 F', '70 F', '72 F', '74 F', '76 F', '78 F'],
-    'The average electric bill': ['~ $150', '~ $200', '~ $250', '~ $325', '~ $400', '~ $500+'],
+    'The thermostat setting': ['68F', '70F', '72F', '74F', '76F', '78F'],
+    'The average electric bill': ['$150', '$200', '$250', '$325', '$400', '$500+'],
     'The house sq ft.': ['1200', '1500', '1800', '2100', '2400', '2800', '3200+'],
     'A room difficult to cool?': ['None', 'Bedroom 1', 'Bedroom 2', 'Living room', 'Kitchen', 'Office'],
     'Health Concerns': ['None', 'Allergies', 'Asthma', 'Dust sensitivity', 'Humidity / mould', 'Odours'],
@@ -8401,6 +8533,7 @@ div.fe-kvh{margin-bottom:6px!important}
     options.forEach(function (o, i) { drop.panel.appendChild(pickRow(i, i === 0, o, '', 'rco')); });
     function paint() {
       var v = rcValues[key];
+      box.dataset.has = v !== undefined ? '1' : '0';
       if (val) {
         if (v !== undefined) { val.textContent = options[v]; val.style.color = '#1A2332'; val.style.fontWeight = '600'; }
         paintTicks(drop.panel, 'rco', v === undefined ? -1 : v);
@@ -8414,9 +8547,13 @@ div.fe-kvh{margin-bottom:6px!important}
     drop.panel.addEventListener('click', function (ev) {
       var r = ev.target.closest('[data-rco]'); if (!r) return;
       ev.stopPropagation();
+      var was = rcValues[key];
+      if (was === +r.dataset.rco) { drop.close(); return; }
       rcValues[key] = +r.dataset.rco; remember('rcValues', rcValues);
       paint();
       drop.close();
+      rcLogChange(box, was === undefined ? '' : options[was], options[rcValues[key]]);
+      paintRcBadges();
       showSaveBar('rc-section');
     }, true);
     paint();
@@ -8464,16 +8601,7 @@ div.fe-kvh{margin-bottom:6px!important}
     var lbl = $$('div', hsc).filter(function (e) { return !e.children.length && /^Comfort Analysis/.test(norm(e.textContent)); })[0];
     if (lbl) lbl.remove();
     var c8 = drawn(8), c12 = drawn(12);
-    if (c12) {
-      // its three empty boxes become W × H and a quantity
-      var boxes = $$('div', c12).filter(function (e) { return /height:46px/.test(e.getAttribute('style') || '') && !e.children.length; });
-      boxes.forEach(function (b, i) {
-        var p = ['W', 'H', 'Qty'][i];
-        b.setAttribute('style', PICK_ST + ';height:46px;padding:0 10px');
-        b.innerHTML = '<span data-rcval style="font:400 15px/1 Geist;color:#A9B4C2">' + (p === 'Qty' ? '1' : '—') + '</span><span class="mi" style="font-size:20px;color:#546478">expand_more</span>';
-        b.dataset.rcpick = 'size1:' + p; b.dataset.tap = '1';
-      });
-    }
+    if (c12) { c12.remove(); c12 = null; }   // built below, the same as 13
 
     sc.appendChild(label('Thermostat'));
     sc.appendChild(c8 || card(rcTitle(8, 'Wi-Fi Capability', ['P1']) + rcRating(true)));
@@ -8484,15 +8612,15 @@ div.fe-kvh{margin-bottom:6px!important}
       '<div style="display:flex;gap:7px;align-items:flex-end"><div style="flex:1;min-width:0">' + rcPickBox('filterLoc', 'Pick location') + '</div>' +
       '<div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px dashed #C8D5E8;color:#4A6FA5;border-radius:9px">' +
       '<span class="mi" data-tap="1" data-go="ov-media-source" style="font-size:19px">photo_camera</span></div></div>'));
-    sc.appendChild(c12 || card(rcTitle(12, 'Filter size 1') + rcSizeRow(1)));
-    sc.appendChild(card(rcTitle(13, 'Filter size 2') + rcSizeRow(2)));
+    sc.appendChild(c12 || card(rcTitle(12, 'Filter Size 1') + rcSizeRow(1)));
+    sc.appendChild(card(rcTitle(13, 'Filter Size 2') + rcSizeRow(2)));
     sc.appendChild(card(rcTitle(14, 'Filter Condition') + rcRating(false)));
     sc.appendChild(card(rcTitle(15, 'Ductwork Condition', ['P3']) + rcRating(true)));
     sc.appendChild(card(rcTitle(16, 'Ductwork Cleanliness') + rcRating(false)));
     // M5-12 (#70): "Attic Insulation [P4]" with an R-value input; "[R38?]" leaves the label
     sc.appendChild(card(rcTitle(17, 'Attic Insulation', ['P4']) +
-      '<div style="display:flex;align-items:center;gap:8px;margin-top:10px"><input class="inp" inputmode="decimal" placeholder="R-value" style="width:120px;height:44px;padding:0 12px;border:1px solid #DDE3EE;border-radius:9px;font:400 15px/1 Geist">' +
-      '<span style="font:400 12.5px/1.3 Geist;color:#8A97A8">R-38 recommended</span></div>' + rcRating(true)));
+      '<input class="fj-inp" data-rcnum="17:R-value" inputmode="decimal" placeholder="R-value">' +
+      '<div class="fr-help">R-38 recommended</div>' + rcRating(true)));
     sc.appendChild(card(rcTitle(18, 'UV Location') + rcPickBox('uvLoc', 'Pick location') + rcRating(false)));
     sc.appendChild(card(rcTitle(19, 'UV Bulb') + rcRating(false)));
 
@@ -8646,9 +8774,9 @@ div.fe-kvh{margin-bottom:6px!important}
     if (typeof paintCard === 'function') paintCard();
     toast(jobNo(j) + ' was reopened by Helen Smith · ' + j.reopenReason, 'lock_open');
   };
-  var VIEW_ACTS = { jobGeneral: 1, jobNotes: 1, jobRC: 1, jobEst: 1, jobFin: 1, histReopen: 1, reopenRequest: 1, histDetails: 1, openApproved: 1 };
+  var VIEW_ACTS = { rcBack: 1, jobGeneral: 1, jobNotes: 1, jobRC: 1, jobEst: 1, jobFin: 1, histReopen: 1, reopenRequest: 1, histDetails: 1, openApproved: 1 };
   var VIEW_GO = { BACK: 1, 'ov-note-detailed': 1, 'ov-note-tech': 1, 'ov-note-private': 1, photos: 1, 'photo-detail': 1,
-    'est-preview': 1, 'est-approved': 1, 'job-general': 1, 'job-notes': 1, 'rc-overview': 1, 'cust-jobs': 1, files: 1 };
+    'est-preview': 1, 'est-approved': 1, 'job-general': 1, 'job-notes': 1, 'rc-overview': 1, 'rc-card': 1, 'rc-changes': 1, 'cust-jobs': 1, files: 1 };
   function viewGuard(ev) {
     if (!viewPast) return;
     var scr = ev.target.closest('.screen,.overlay');
@@ -11776,6 +11904,7 @@ div.fe-kvh{margin-bottom:6px!important}
     binding.chip.textContent = binding.slot + ' ✓';
     binding.cam.className = 'mif';
     binding.cam.style.color = '#16A34A';
+    var camBtn = binding.cam.closest('.fr-cam'); if (camBtn) camBtn.classList.add('on');
     remember('slots', filledSlots);
   }
 
@@ -14310,22 +14439,16 @@ div.fe-kvh{margin-bottom:6px!important}
      something actually changed
      ========================================================= */
   var RC_SCREENS = ['rc-section', 'rc-furnace', 'rc-condenser', 'rc-refrigerant', 'rc-tech'];
-  var saveBars = {};
-  function hideSaveBar(id) { toggleDisplay(saveBars[id], false); }
-  function showSaveBar(id) { toggleDisplay(saveBars[id] || saveBars['rc-section'], true); }
+  /* Figma 12.12: the dark "You made changes" bar is one Save button under
+     the card. Every edit calls showSaveBar(), which now marks the card as
+     changed; the button is off until then. */
+  function hideSaveBar() { }
+  function showSaveBar() { if (typeof rcSetDirty === 'function') rcSetDirty(true); }
   RC_SCREENS.forEach(function (id) {
     var root = byId(id); if (!root) return;
     var label = sel(root, 'You made changes to Report Card')[0];
     if (!label) { MISS.push(id + ' :: save bar'); return; }
-    var bar = label.parentElement;
-    saveBars[id] = bar;
-    toggleDisplay(bar, false);
-    // any edit inside the screen brings it back
-    root.addEventListener('click', function (ev) {
-      var t = ev.target;
-      if (bar.contains(t)) return;
-      if (t.closest('[data-seg]') || t.closest('.mi, .mif') || t.dataset.tap) showSaveBar(id);
-    }, true);
+    label.parentElement.style.display = 'none';
   });
 
   /* =========================================================
@@ -14458,30 +14581,17 @@ div.fe-kvh{margin-bottom:6px!important}
   // Report Card waiver (49–50) and the technician's own signature (54)
   /* Confirm & order used to fire on an unsigned sheet. The signature is the
      order — without it there is nothing to hold the customer to. */
+  var rcPads = {};
   (function () {
     var root = byId('rc-customer'); if (!root) return;
-    var dateEl = sel(root, 'Date: Oct 7, 2026')[0];
-    var saveBtn = sel(root, 'Save waiver')[0];
-    var pad = signaturePad('rc-customer', 'Customer signs here', function () {
-      if (dateEl) dateEl.textContent = 'Date: ' + stamp().split(',').slice(0, 2).join(',');
-      if (saveBtn) { saveBtn.style.background = '#4A6FA5'; saveBtn.style.color = '#fff'; }
-    });
-    var clear = sel(root, '@refresh^1')[0];
-    if (clear && pad) {
-      clear.dataset.tap = '1';
-      clear.addEventListener('click', function (ev) {
-        ev.stopPropagation(); pad.clear();
-        if (saveBtn) { saveBtn.style.background = '#EDF0F5'; saveBtn.style.color = '#A9B4C2'; }
-      }, true);
-    }
+    rcPads.custDate = sel(root, 'Date: Oct 7, 2026')[0];
+    rcPads.custClear = sel(root, '@refresh^1')[0];
+    rcPads.cust = signaturePad('rc-customer', 'Customer signs here', function () { rcSigned('cust'); });
   })();
   (function () {
     var root = byId('rc-tech'); if (!root) return;
-    var by = sel(root, 'Marek Stroz · Oct 7, 2026, 4:32 PM')[0];
-    signaturePad('rc-tech', 'Signed', function () {
-      if (by) by.textContent = 'Marek Stroz · ' + stamp();
-      showSaveBar('rc-tech');
-    });
+    rcPads.techBy = sel(root, 'Marek Stroz · Oct 7, 2026, 4:32 PM')[0];
+    rcPads.tech = signaturePad('rc-tech', 'Signed', function () { rcSigned('tech'); });
   })();
 
   /* The line saying when the Report Card last changed is the thing you
@@ -14521,27 +14631,24 @@ div.fe-kvh{margin-bottom:6px!important}
     var row = card && card.parentElement;
     if (!row || row.children.length !== 3) { MISS.push('rc-overview :: rating key'); return; }
 
+    // Figma 12.12 (6352:101887): a tick, a warning triangle, an octagon with "!"
     var KEY = [
-      ['check', '#16A34A', 'Good'],
-      ['warning', '#D97706', 'Needs Attention'],
-      ['error', '#DC2626', 'Needs Immediate Action']
+      ['check', 'Good'],
+      ['warning_amber', 'Needs Attention'],
+      ['report', 'Needs Immediate Action']
     ];
     $$(':scope > div', row).forEach(function (chip, i) {
       var spec = KEY[i];
       var dot = chip.children[0], label = chip.children[1];
       if (!dot || !label) { MISS.push('rc-overview :: key ' + i); return; }
-      chip.setAttribute('style', 'display:flex;align-items:center;gap:6px;flex:none');
-      dot.className = 'mif';
-      dot.setAttribute('style', 'width:20px;height:20px;border-radius:6px;flex:none;' +
-        'display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;' +
-        'background:' + spec[1]);
+      chip.removeAttribute('style'); chip.className = 'fr-key';
+      dot.removeAttribute('style'); dot.className = 'mi fr-keyic';
+      dot.dataset.r = String(i);
       dot.textContent = spec[0];
-      label.setAttribute('style', 'font:500 12.5px/1.2 Geist;color:#546478;white-space:nowrap');
-      label.textContent = spec[2];
+      label.removeAttribute('style');
+      label.textContent = spec[1];
     });
-
-    row.setAttribute('style', 'display:flex;align-items:center;gap:16px;flex-wrap:wrap;' +
-      'row-gap:9px;margin:2px 2px 18px');
+    row.removeAttribute('style'); row.className = 'fr-legend';
   })();
 
   /* =========================================================
@@ -14664,29 +14771,17 @@ div.fe-kvh{margin-bottom:6px!important}
         me.panel.hidden = !opening;
         me.chev.textContent = opening ? 'expand_less' : 'expand_more';
         if (opening) {
+          // scrollIntoView also moves the phone itself when the list is too
+          // short to bring the card to the top; only the list scrolls
           setTimeout(function () {
-            me.card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+            var box = me.card.closest('.sc'); if (!box) return;
+            var d = me.card.getBoundingClientRect().top - box.getBoundingClientRect().top - 12;
+            box.scrollTo({ top: box.scrollTop + d, behavior: 'smooth' });
           }, 20);
         }
       }, true);
     });
 
-    /* The "You made changes" bar belonged to each section screen. There is
-       one screen now, so there is one bar — and only an edit inside an open
-       section raises it, not the tap that opened the section. */
-    var bar = saveBars['rc-section'];
-    if (bar) {
-      root.appendChild(bar);
-      toggleDisplay(bar, false);
-      RC_SCREENS.concat(['rc-overview']).forEach(function (id) { saveBars[id] = bar; });
-      root.addEventListener('click', function (ev) {
-        var t = ev.target;
-        if (bar.contains(t) || !t.closest('[data-rcpanel]')) return;
-        if (t.closest('[data-seg]') || t.closest('.mi, .mif') || t.dataset.tap) {
-          showSaveBar('rc-overview');
-        }
-      }, true);
-    }
   })();
 
   /* =========================================================
@@ -16321,75 +16416,46 @@ div.fe-kvh{margin-bottom:6px!important}
       return e.children.length >= 3 && RATING.every(function (l, i) { return norm(e.children[i].textContent) === l; });
     });
     var picks = rcPicks();
-    // The two looks are fixed, not read off the DOM: reading them at wire time
-    // breaks the moment a row has already been painted (a second pass, or a
-    // restore) — the "inactive" sample is then an active cell, and every row
-    // comes out inverted.
-    var RATE_BASE = 'flex:1;height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px;';
-    var RATE_OFF = RATE_BASE + 'background:#fff;border:1px solid #DDE3EE;color:#546478;font:500 13px/1 Geist';
-    var RATE_ON = { 0: '#16A34A', 1: '#D97706', 2: '#DC2626' };
+    // Figma 12.12 (6352:102256): the picked button is tinted and outlined, not
+    // solid — the look is in app.css (".fr-rbtn"), the pick is written on the row
     rows.forEach(function (row, idx) {
       if (row.dataset.rated) return;            // never wire the same row twice
       row.dataset.rated = '1';
       var key = screenId + ':' + idx;
       var kids = Array.prototype.slice.call(row.children, 0, 3);
+      // the board's own pick: the one cell it drew filled
+      var drawn = -1;
+      kids.forEach(function (k, j) { if (!/background:#fff/.test(k.getAttribute('style') || '')) drawn = j; });
+      row.removeAttribute('style'); row.classList.add('fr-rate');
       function paint(i) {
+        row.dataset.rate = String(i);
         kids.forEach(function (k, j) {
-          k.setAttribute('style', j === i
-            ? RATE_BASE + 'background:' + RATE_ON[i] + ';color:#fff;font:600 13px/1 Geist'
-            : RATE_OFF);
+          k.removeAttribute('style');
+          k.className = 'fr-rbtn' + (j === i ? ' on' : '');
+          k.dataset.r = String(j);
+          k.setAttribute('role', 'button'); k.setAttribute('aria-pressed', j === i ? 'true' : 'false');
         });
       }
       kids.forEach(function (k, i) {
         k.dataset.tap = '1'; k.dataset.seg = '1';
         k.addEventListener('click', function (ev) {
           ev.stopPropagation();
+          var was = +row.dataset.rate;
+          if (was === i) return;
           paint(i);
           picks[key] = i;
           remember('rcPicks', picks);
+          rcLogChange(row, was < 0 ? '' : RATING[was], RATING[i], i);
           paintRcBadges();
           if (typeof showSaveBar === 'function') showSaveBar(screenId);
         }, true);
       });
-      if (picks[key] !== undefined) paint(picks[key]);      // restored from the last session
+      paint(picks[key] !== undefined ? picks[key] : drawn);      // restored from the last session, else as drawn
     });
   }
 
-  /* Badges start from the design's own numbers and move by what the tech
-     changed; red if anything in the group is Immediate. */
-  function paintRcBadges() {
-    var root = byId('rc-overview'); if (!root) return;
-    var picks = rcPicks(), touched = false;
-    Object.keys(RC_GROUPS).forEach(function (title) {
-      var g = RC_GROUPS[title], extra = 0, red = false;
-      Object.keys(picks).forEach(function (k) {
-        var scr = k.split(':')[0];
-        if (g.screens.indexOf(scr) < 0) return;
-        touched = true;
-        if (picks[k] > 0) extra++;
-        if (picks[k] === 2) red = true;
-      });
-      // find the badge once and keep it: writing to .style re-serialises the
-      // attribute ("border-radius: 13px"), so matching it again would fail
-      if (!g.badge) {
-        var t = sel(root, title)[0]; if (!t) return;
-        g.badge = $$('span', t.parentElement).filter(function (s) {
-          return /border-radius:\s*13px/.test(s.getAttribute('style') || '');
-        })[0];
-      }
-      var badge = g.badge;
-      if (!badge) return;
-      badge.textContent = String(g.base + extra);
-      // a section with nothing flagged shows no badge
-      badge.style.display = g.base + extra ? '' : 'none';
-      badge.style.background = red ? '#FDECEC' : '#FEF3E2';
-      badge.style.color = red ? '#DC2626' : '#D97706';
-    });
-    if (touched) {
-      var lc = $$('span', root).filter(function (s) { return /^Latest change:/.test(norm(s.textContent)); })[0];
-      if (lc) lc.textContent = 'Latest change: ' + stamp() + ' (Marek Stroz)';
-    }
-  }
+  /* paintRcBadges() — the section badges and bars — is counted from the
+     answers now; it lives with the Report Card's Figma pass at the end. */
 
   /* =========================================================
      Auto-wiring: back arrows, close buttons, overlay scrims
@@ -18167,22 +18233,15 @@ div.fe-kvh{margin-bottom:6px!important}
     var kids = [].slice.call(root.children);
     var strip = kids.filter(function (k) { return /General/.test(k.textContent) && /Finance/.test(k.textContent) && k.children.length >= 5; })[0];
     if (!strip) { MISS.push('rc-overview :: forms'); return; }
+    // the card itself (the "Latest change" line and the sections): rcFigma() makes it a screen of its own
     rcParts = kids.slice(kids.indexOf(strip) + 1);
     formsBox = document.createElement('div');
-    formsBox.className = 'sc';
-    formsBox.setAttribute('style', 'flex:1;overflow-y:auto;padding:16px 16px 20px');
+    formsBox.className = 'sc ff-list';
     root.insertBefore(formsBox, strip.nextSibling);
-    var backRow = document.createElement('div');
-    backRow.dataset.tap = '1';
-    backRow.setAttribute('style', 'display:flex;align-items:center;gap:6px;padding:10px 16px 0;font:600 14px/1 Geist;color:#4A6FA5;flex:none');
-    backRow.innerHTML = '<span class="mi" style="font-size:20px">chevron_left</span>Forms';
-    root.insertBefore(backRow, formsBox.nextSibling);
-    rcParts.unshift(backRow);
-    backRow.addEventListener('click', function (ev) { ev.stopPropagation(); formsList(true); });
     formsBox.addEventListener('click', function (ev) {
       var r = ev.target.closest('[data-form]'); if (!r) return;
       ev.stopPropagation();
-      if (r.dataset.form === 'rc') formsList(false);
+      if (r.dataset.form === 'rc') rcOpen();
       else if (r.dataset.form === 'plumbing' || r.dataset.form === 'electrical')
         toast('Shown for the industries — only the AC Report Card is built in this demo', 'info');
       else if (r.dataset.form === 'linked') itOpenLinked();
@@ -18529,28 +18588,32 @@ div.fe-kvh{margin-bottom:6px!important}
     toast(t.name + ' updated from the estimate · the office is told', 'mark_email_read');
   };
 
+  /* Figma 12.12 (6352:83065): a form is a card with its status as a pill
+     above the name and a chevron; no leading icon. formsList(false) used to
+     show the Report Card inside the job page — it opens its screen now. */
   function formsList(on) {
     if (!formsBox) return;
+    if (on === false) { rcOpen(); return; }
     var j = JOBS[jobIdx] || {};
-    var row = function (key, name, sub, icon) {
-      return '<div data-tap="1" data-form="' + key + '" style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #DDE3EE;border-radius:12px;padding:14px;margin-bottom:10px">' +
-        '<span class="mi" style="font-size:22px;color:#4A6FA5">' + icon + '</span><div style="flex:1;min-width:0"><div style="font:600 15.5px/1.25 Geist">' + name + '</div>' +
-        '<div style="font:400 12.5px/1.35 Geist;color:#8A97A8;margin-top:3px">' + sub + '</div></div><span class="mi" style="font-size:20px;color:#A9B4C2">chevron_right</span></div>';
+    var row = function (key, name, pill, tone, sub) {
+      return '<div data-tap="1" data-form="' + key + '" class="ff-card" role="button"><div class="ff-main">' +
+        '<span class="ff-pill" data-tone="' + (tone || '') + '">' + pill + '</span><div class="ff-name">' + name + '</div>' +
+        (sub ? '<div class="ff-sub">' + sub + '</div>' : '') + '</div><span class="mi ff-chev">chevron_right</span></div>';
     };
-    var offered = itOffered(j), its = itList(j);
-    formsBox.innerHTML = row('rc', 'AC Report Card', j.rcFilled ? 'Latest change: today (Marek Stroz)' : 'Not started', 'assignment') +
-      (j.type === 'Install' && j.sold ? row('linked', IT_LINKED.name + ' · from ' + IT_LINKED.from, 'Read-only · submitted ' + IT_LINKED.submittedAt.split(',').slice(0, 2).join(',') + ' by ' + IT_LINKED.seller, 'handyman') : '') +
-      its.map(function (n) { return row('it:' + n, n, itSubLine(j.installTpls && j.installTpls[n], offered.indexOf(n) >= 0), 'handyman'); }).join('') +
+    // an install template's line starts with its status: that part is the pill
+    var itRow = function (key, name, line) {
+      var m = /^(Not started|Submitted|In progress)(?: · | )?(.*)$/.exec(line);
+      if (!m) return row(key, name, /^Read-only/.test(line) ? 'Submitted' : 'Not started', /^Read-only/.test(line) ? 'ok' : '', line);
+      return row(key, name, m[1], m[1] === 'Submitted' ? 'ok' : m[1] === 'In progress' ? 'brand' : '', m[2]);
+    };
+    var offered = itOffered(j), its = itList(j), st = rcStatus(j);
+    formsBox.innerHTML = row('rc', 'AC Report Card', st[0], st[1], st[2]) +
+      (j.type === 'Install' && j.sold ? itRow('linked', IT_LINKED.name + ' · from ' + IT_LINKED.from, 'Read-only · submitted ' + IT_LINKED.submittedAt.split(',').slice(0, 2).join(',') + ' by ' + IT_LINKED.seller) : '') +
+      its.map(function (n) { return itRow('it:' + n, n, itSubLine(j.installTpls && j.installTpls[n], offered.indexOf(n) >= 0)); }).join('') +
       // QA 16.11 (R-010.1, p.1089, 1105): one industry per company in the first release —
       // the AC job shows the AC card, not placeholders for plumbing and electrical
-      (viewPast || j.done || j.type === 'Install' ? '' : '<div data-tap="1" data-form="itadd" style="display:flex;align-items:center;justify-content:center;gap:7px;height:48px;border:1px dashed #C8D5E8;border-radius:12px;color:#4A6FA5;font:600 14.5px/1 Geist"><span class="mi" style="font-size:19px">add</span>Add an install template</div>');
-    var ws = $('[data-wsigner]'); if (ws) ws.value = j.name || '';   // the waiver's signer is this job's customer
-    formsBox.style.display = on ? '' : 'none';
-    var bars = Object.keys(saveBars).map(function (k) { return saveBars[k]; });
-    rcParts.forEach(function (e) {
-      if (bars.indexOf(e) > -1) { if (on) e.style.display = 'none'; return; }   // QA 16.11: shown only after a change
-      e.style.display = on ? 'none' : '';
-    });
+      (viewPast || j.done || j.type === 'Install' ? '' : '<div data-tap="1" data-form="itadd" class="ff-add" role="button"><span class="mi">add</span>Add an install template</div>');
+    var ws = $('[data-wsigner]'); if (ws && !rcSig.cust) ws.value = j.name || '';   // the waiver's signer is this job's customer
   }
 
   ACT.toggleLocation = function () {
@@ -20574,6 +20637,9 @@ div.fe-kvh{margin-bottom:6px!important}
 
   function boot() {
     mvpTrim();
+    // Figma 12.12: Forms and the AC Report Card (after mvpTrim: it works on what mvpTrim leaves).
+    // A slip in it must not keep the app from starting.
+    try { rcFigma(); } catch (e) { MISS.push('rc-card :: ' + e.message); console.error(e); }
     renderExpenses();
     paintDraftAction();
     stack = [{ id: 'splash', mode: 'root' }];
@@ -21097,6 +21163,687 @@ div.fe-kvh{margin-bottom:6px!important}
     var t = tabOrigin;
     go(t && t !== 'home' && byId(t) ? t : homeScreen(), 'tab');
   }, true);
+
+  /* =========================================================
+     Figma "mobile app" page, 12.12 — the job's Forms tab and the AC Report
+     Card (frames 6352:83065, 6352:101887, 6352:102071, 6352:102256,
+     6357:102908, 6357:103760, 6357:104030).
+
+     Forms is a list of cards, the status as a pill above the name. The
+     Report Card opens as a screen of its own — a back chevron and "AC
+     Report Card", no job header or tabs — with the key, five sections that
+     fold open, and one Save under them.
+
+     As in the passes before, nothing is rebuilt: the section bodies are the
+     nodes the rest of this file wired (ratings, pickers, slot cameras,
+     switches, signature pads); they are named for the stylesheet (app.css,
+     ".fr-…" and ".ff-…") and re-seated where the frame puts them.
+
+     Where the frames themselves are wrong the prototype keeps its own
+     answer: all 54 items with their numbers and titles (the frames skip 6,
+     7 and 16, call 49 "Location" and leave 54 unnamed), Condenser and
+     Refrigerant in the look of the drawn Furnace, items 28–33 editable,
+     badges and bars counted from the answers, photo slots with their label
+     and a taken state, the change history, a Save that is off until
+     something changed, and signatures that stay signed.
+     ========================================================= */
+  var rcLog = recall('rcLog', []);       // what changed since the last Save — the next entry of the change history
+  var rcSig = recall('rcSig', {});       // { cust: { at, name, img }, tech: { at, img } }
+  var RC_SEED_LATEST = 'Oct 7, 2026, 9:09 AM';
+  var RC_ME = 'Marek Stroz';
+
+  function rcKey() { return 'j' + jobIdx; }
+  function rcSt() { var all = recall('rcState', {}); return all[rcKey()] || {}; }
+  function rcSetSt(patch) {
+    var all = recall('rcState', {}), s = all[rcKey()] || {};
+    Object.keys(patch).forEach(function (k) { s[k] = patch[k]; });
+    all[rcKey()] = s;
+    remember('rcState', all);
+  }
+  function rcPaintSave() {
+    var b = $('#rc-card [data-act="rcSave"]'); if (!b) return;
+    var dirty = !!rcSt().dirty;
+    b.classList.toggle('fg-off', !dirty);
+    b.setAttribute('aria-disabled', dirty ? 'false' : 'true');
+  }
+  function rcSetDirty(on) {
+    if (!!rcSt().dirty !== !!on) rcSetSt({ dirty: !!on });
+    rcPaintSave();
+  }
+  function rcDateOnly(at) { return String(at || '').split(',').slice(0, 2).join(','); }
+
+  /* which item a control belongs to: its number and its title */
+  function rcItemOf(el) {
+    var prow = el.closest('.fr-prow');
+    if (prow) return { n: '', t: 'Photos · ' + norm(($('.fr-pname', prow) || prow).textContent) };
+    var row = el.closest('.fr-lrow') || el.closest('.fr-item');
+    if (row && row.classList.contains('fr-lrate')) row = row.previousElementSibling;
+    var n = row && $('.fr-num', row), t = row && $('.fr-ititle', row);
+    return { n: n ? norm(n.textContent) : '', t: t ? norm(t.textContent) : 'Report Card' };
+  }
+  function rcLogChange(el, from, to, tone, label) {
+    var it = rcItemOf(el);
+    var key = it.n + '|' + it.t + '|' + (label || '');
+    var hit = rcLog.filter(function (r) { return r.key === key; })[0];
+    if (hit) {
+      hit.to = to || ''; hit.tone = tone;
+      if (hit.from === hit.to) rcLog.splice(rcLog.indexOf(hit), 1);   // put back as it was: not a change
+    } else {
+      rcLog.push({ key: key, n: it.n, t: it.t + (label ? ' · ' + label : ''), from: from || '', to: to || '', tone: tone });
+    }
+    remember('rcLog', rcLog);
+  }
+
+  /* the card's status on the Forms list — only "Not started" is drawn */
+  function rcStatus(j) {
+    // a finished visit opened from History is read, not edited: no draft state of the current job on it
+    if (viewPast) return j.rcFilled ? ['Completed', 'ok', ''] : ['Not started', '', ''];
+    var st = rcSt();
+    var sub = j.rcFilled && st.savedAt ? 'Latest change: ' + st.savedAt + ' (' + RC_ME + ')' : j.rcFilled ? 'Latest change: today (' + RC_ME + ')' : '';
+    if (st.dirty) return ['Unsaved changes', 'warn', sub];
+    if (!j.rcFilled) return ['Not started', '', ''];
+    if (st.signed) return ['Completed', 'ok', sub];
+    return ['In progress', 'brand', sub];
+  }
+
+  function rcOpen() { go('rc-card', 'push'); }
+
+  /* Leaving with changes that were not saved asks first. The answers are on
+     the phone either way (a draft), so "Leave without saving" loses nothing
+     and the card says "Unsaved changes" on the Forms list. */
+  function rcLeave() {
+    if (viewPast || !rcSt().dirty) { back(); return; }
+    confirmSheet({
+      title: 'Save changes to the Report Card?',
+      text: 'You made changes that are not saved yet. If you leave without saving, they stay on this phone as a draft.',
+      ok: 'Save', primary: true, alt: 'Leave without saving',
+      onOk: function () { rcDoSave(); back(); },
+      onAlt: function () { back(); }
+    });
+  }
+
+  function rcSigBox(who) {
+    var el = who === 'cust' ? rcPads.custDate : rcPads.techBy;
+    var card = el && el.closest('.fr-item');
+    return card ? $('.sigwrap', card) : null;
+  }
+  function rcDoSave() {
+    var j = JOBS[jobIdx], at = stamp();
+    if (j) { j.rcFilled = true; saveJobs(); }       // M8-1: no Report Card hint once it is filled
+    ['cust', 'tech'].forEach(function (w) {
+      var pad = rcPads[w], box = rcSigBox(w), cv = box && $('canvas', box);
+      if (!rcSig[w] || !pad || !pad.isSigned() || !cv) return;
+      try { rcSig[w].img = cv.toDataURL('image/png'); } catch (e) { }
+    });
+    remember('rcSig', rcSig);
+    var hist = recall('rcHistory', []);
+    hist.unshift({
+      at: at, by: RC_ME,
+      rows: rcLog.length ? rcLog.map(function (r) { return { n: r.n, t: r.t, from: r.from, to: r.to, tone: r.tone }; })
+        : [{ n: '', t: 'Report Card', from: '', to: 'Saved' }]
+    });
+    remember('rcHistory', hist);
+    rcLog = []; remember('rcLog', rcLog);
+    rcSetSt({ dirty: false, savedAt: at, signed: !!rcSig.tech, waiver: !!rcSig.cust });
+    rcPaintHistory();
+    rcPaint();
+    queued('Report Card');
+    toast(net.online ? 'Report Card saved' : 'Report Card saved locally — will sync');
+  }
+
+  /* the entries saved on this phone go above the board's own two */
+  function rcPaintHistory() {
+    var root = byId('rc-changes'), sc = root && $('.sc', root); if (!sc) return;
+    $$('[data-rchist]', sc).forEach(function (e) { e.remove(); });
+    var TONE = { 0: '#16A34A', 1: '#D97706', 2: '#DC2626' };
+    var first = sc.firstChild;
+    recall('rcHistory', []).forEach(function (h) {
+      var g = document.createElement('div');
+      g.dataset.rchist = '1';
+      g.innerHTML = '<div style="display:flex;align-items:center;gap:9px;margin-bottom:9px"><span style="font:600 14px/1 Geist"></span>' +
+        '<span style="font:600 11.5px/1 Geist;color:#4A6FA5;background:#EBF0F8;border-radius:5px;padding:4px 7px"></span></div>' +
+        '<div style="font:400 12.5px/1 Geist;color:#8A97A8;margin-bottom:9px"></div>' +
+        '<div style="background:#fff;border:1px solid #DDE3EE;border-radius:12px;overflow:hidden"></div>';
+      g.children[0].children[0].textContent = h.at;
+      g.children[0].children[1].textContent = h.rows.length + (h.rows.length === 1 ? ' change' : ' changes');
+      g.children[1].textContent = 'by ' + h.by;
+      h.rows.forEach(function (r, i) {
+        var row = document.createElement('div');
+        row.setAttribute('style', 'padding:12px 14px' + (i < h.rows.length - 1 ? ';border-bottom:1px solid #EDF0F5' : ''));
+        row.innerHTML = '<div style="display:flex;gap:8px;font:500 14px/1.3 Geist;margin-bottom:8px"><span style="color:#8A97A8;font-weight:600;font-size:12px"></span><span></span></div>' +
+          '<div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap"><span style="font:500 13.5px/1.3 Geist;color:#8A97A8;text-decoration:line-through"></span>' +
+          '<span class="mi" style="font-size:16px;color:#A9B4C2">arrow_forward</span><span style="font:600 13.5px/1.3 Geist"></span></div>';
+        row.children[0].children[0].textContent = r.n;
+        row.children[0].children[1].textContent = r.t;
+        var was = row.children[1].children[0], now = row.children[1].children[2];
+        was.textContent = r.from || '—';
+        if (!r.from) was.style.textDecoration = 'none';
+        now.textContent = r.to || '—';
+        now.style.color = !r.to ? '#8A97A8' : TONE[r.tone] || '#16A34A';
+        g.lastElementChild.appendChild(row);
+      });
+      sc.insertBefore(g, first);
+    });
+  }
+
+  /* Section badges and bars, counted from the answers. A rated section:
+     green / orange / red by its Good / Attention / Immediate picks, grey for
+     what is not rated yet; the badge is how many are flagged, red when any
+     is Immediate. Household has only dropdowns, so its bar is how much of
+     it is answered and it has no badge. */
+  function paintRcBadges() {
+    var scr = byId('rc-card'); if (!scr) return;
+    $$('.fr-sec', scr).forEach(function (sec) {
+      var bar = $('.fr-bar', sec), badge = $('.fr-badge', sec);
+      if (!bar) return;
+      var c = [0, 0, 0], rest = 0;
+      var rated = $$('[data-rate]', sec);
+      if (rated.length) {
+        rated.forEach(function (r) { var v = +r.dataset.rate; if (v >= 0 && v <= 2) c[v]++; else rest++; });
+      } else {
+        $$('[data-has]', sec).forEach(function (b) { if (b.dataset.has === '1') c[0]++; else rest++; });
+      }
+      bar.innerHTML = c.map(function (n, i) { return n ? '<i data-r="' + i + '" style="flex:' + n + '"></i>' : ''; }).join('') +
+        (rest ? '<i style="flex:' + rest + '"></i>' : '');
+      if (badge) {
+        var flagged = rated.length ? c[1] + c[2] : 0;
+        badge.hidden = !flagged;
+        badge.textContent = String(flagged);
+        badge.dataset.tone = c[2] ? 'bad' : 'warn';
+        badge.setAttribute('aria-label', flagged + ' flagged');
+      }
+      var sum = $('[data-rcsummary]', sec);
+      if (sum) {
+        sum.textContent = 'System Analysis — ' + c[0] + ' good, ' + c[1] + (c[1] === 1 ? ' needs' : ' need') + ' attention, ' +
+          c[2] + (c[2] === 1 ? ' needs' : ' need') + ' immediate action' + (rest ? ', ' + rest + ' not rated yet' : '') + '.';
+      }
+    });
+  }
+
+  function rcPaintSig(who) {
+    var box = rcSigBox(who); if (!box) return;
+    var s = rcSig[who], pad = rcPads[who];
+    var live = !!(pad && pad.isSigned());
+    box.classList.toggle('signed', !!s);
+    box.style.backgroundImage = s && s.img && !live ? 'url(' + s.img + ')' : '';
+    if (who === 'cust' && rcPads.custDate) rcPads.custDate.textContent = 'Date: ' + rcDateOnly(s ? s.at : stamp());
+    if (who === 'tech' && rcPads.techBy) rcPads.techBy.textContent = RC_ME + ', ' + (s ? s.at : rcDateOnly(stamp()));
+    var clear = who === 'cust' ? rcPads.custClear : rcPads.techClear;
+    if (clear) clear.classList.toggle('off', !s);
+  }
+  function rcSigned(who) {
+    var signer = $('[data-wsigner]');
+    rcSig[who] = { at: stamp(), name: who === 'cust' ? (signer && signer.value.trim()) || '' : RC_ME, img: '' };
+    remember('rcSig', rcSig);
+    rcPaintSig(who);
+    var box = rcSigBox(who);
+    if (box) rcLogChange(box, '', who === 'cust' ? 'signed' + (rcSig.cust.name ? ' by ' + rcSig.cust.name : '') : 'signed by ' + RC_ME);
+    showSaveBar();
+  }
+  function rcClearSig(who) {
+    if (!rcSig[who]) return;
+    var pad = rcPads[who]; if (pad) pad.clear();
+    delete rcSig[who];
+    remember('rcSig', rcSig);
+    rcPaintSig(who);
+    var box = rcSigBox(who);
+    if (box) rcLogChange(box, 'signed', 'cleared', 2);
+    showSaveBar();
+  }
+
+  /* 53 Tech notes is the job's own technician notes (the sheet "+" opens) */
+  function rcPaintNotes() {
+    var box = $('#rc-card [data-rcnotes]'); if (!box) return;
+    var list = (typeof notes !== 'undefined' && notes && notes.tech) || [];
+    box.innerHTML = '';
+    list.forEach(function (n) {
+      var d = document.createElement('div');
+      d.className = 'fr-note';
+      d.innerHTML = '<div></div><div></div>';
+      d.children[0].textContent = n.text;
+      d.children[1].textContent = [n.stamp, n.author].filter(Boolean).join(' · ');
+      box.appendChild(d);
+    });
+    if (!list.length) {
+      var none = document.createElement('div');
+      none.className = 'fr-help'; none.style.padding = '0';
+      none.textContent = 'No technician notes yet';
+      box.appendChild(none);
+    }
+  }
+
+  /* every time the card comes on screen */
+  function rcPaint() {
+    var scr = byId('rc-card'); if (!scr) return;
+    var hist = recall('rcHistory', []);
+    var latest = $('[data-rclatest]', scr);
+    if (latest) latest.textContent = 'Latest change: ' + (hist[0] ? hist[0].at : RC_SEED_LATEST) + ' (' + RC_ME + ')';
+    rcPaintNotes();
+    rcPaintSig('cust'); rcPaintSig('tech');
+    paintRcBadges();
+    rcPaintSave();
+  }
+
+  function rcFigma() {
+    var ov = byId('rc-overview');
+    if (!ov || byId('rc-card') || !formsBox) return;
+    var page = rcParts.filter(function (e) { return e.classList.contains('sc'); })[0];
+    var strip = rcParts.filter(function (e) { return /^Latest change:/.test(norm(e.textContent)); })[0];
+    if (!page) { MISS.push('rc-card :: body'); return; }
+    function mk(cls, html) { var d = document.createElement('div'); d.className = cls; if (html) d.innerHTML = html; return d; }
+    function bare(e, cls) { e.removeAttribute('style'); if (cls !== undefined) e.className = cls; return e; }
+    function styleOf(e) { return e.getAttribute('style') || ''; }
+
+    /* ---- the screen: back chevron, "AC Report Card", the card, Save ---- */
+    var scr = document.createElement('div');
+    scr.className = 'screen'; scr.id = 'rc-card';
+    scr.setAttribute('data-tabs', 'off');
+    scr.innerHTML = '<div class="hdr fm-hdr"><span class="back mi" data-tap="1" data-act="rcBack" role="button" aria-label="Back">chevron_left</span>' +
+      '<span class="ttl">AC Report Card</span></div>';
+    bare(page, 'sc fr-page');
+    scr.appendChild(page);
+    var foot = mk('fg-sheetfoot fr-foot', '<div class="fg-primary fg-off" data-act="rcSave" data-tap="1" role="button">Save</div>');
+    scr.appendChild(foot);
+    ov.parentElement.insertBefore(scr, ov.nextSibling);
+    INFO['rc-card'] = { id: 'rc-card', title: 'AC Report Card', section: 'job', tabs: false, overlay: false };
+
+    // the list of sections; the change history goes under it
+    var secs = page.children[1];
+    if (secs) bare(secs, 'fr-secs');
+    if (strip) {
+      bare(strip, 'fr-latest');
+      strip.innerHTML = '<span class="mi">history</span><span data-rclatest style="flex:1"></span><span class="mi">chevron_right</span>';
+      strip.dataset.tap = '1'; strip.dataset.go = 'rc-changes';
+      strip.setAttribute('role', 'button');
+      page.appendChild(strip);
+    }
+    (function () {
+      var h = byId('rc-changes'), hdr = h && h.firstElementChild; if (!hdr) return;
+      var bk = byIcon(hdr, 'arrow_back')[0], tt = $$('span', hdr).filter(function (e) { return !e.classList.contains('mi'); })[0];
+      if (!bk || !tt) return;
+      bare(hdr, 'hdr fm-hdr'); bare(bk, 'back mi'); bk.textContent = 'chevron_left'; bare(tt, 'ttl');
+    })();
+
+    /* ---- Household keeps 6 and 7 (the frame stops at 5) ---- */
+    (function () {
+      var five = $$('[data-rcpanel] span', page).filter(function (e) { return norm(e.textContent) === 'Health Concerns'; })[0];
+      var card5 = five && five.closest('div[style*="border-radius:12px"]');
+      if (!card5) { MISS.push('rc-card :: item 5'); return; }
+      var after = card5;
+      [[6, 'Other Concern 1'], [7, 'Other Concern 2']].forEach(function (it) {
+        var d = document.createElement('div');
+        d.setAttribute('style', CARD_ST);
+        d.innerHTML = rcTitle(it[0], it[1]) + rcPickBox('hh' + it[0], 'Pick concern');
+        after.parentElement.insertBefore(d, after.nextSibling);
+        after = d;
+        var box = $('[data-rcpick]', d);
+        rcPicker(box, 'hh:' + it[0], RC_OPTIONS['Health Concerns']);
+      });
+    })();
+
+    /* ---- sections: "Title (range)" with its bar under it, badge, chevron ---- */
+    var RANGE = { 'Household Analysis': '(1-7)', 'Comfort Analysis': '(8-19)', 'System Analysis': '(20-48)', 'Customer Section': '(49-50)', 'Technician Section': '(51-54)' };
+    $$('[data-rcpanel]', page).forEach(function (panel) {
+      var card = panel.parentElement, head = card.firstElementChild;
+      var old = [].slice.call(head.children);
+      var title = old[0], range = old[1], chev = old[old.length - 1], badge = old.length === 4 ? old[2] : null;
+      var name = norm(title.textContent);
+      var bar = head.nextElementSibling !== panel ? head.nextElementSibling : null;
+      bare(card, 'fr-sec'); card.dataset.sec = name;
+      bare(head, 'fr-sechead');
+      head.setAttribute('role', 'button');
+      var main = mk('fr-secmain'), line = mk('fr-secline');
+      bare(title, 'fr-sectitle'); bare(range, 'fr-range');
+      range.textContent = RANGE[name] || '';
+      line.appendChild(title); line.appendChild(range);
+      if (badge) { bare(badge, 'fr-badge'); badge.hidden = true; line.appendChild(badge); }
+      main.appendChild(line);
+      if (bar) { bare(bar, 'fr-bar'); bar.innerHTML = ''; main.appendChild(bar); }
+      head.insertBefore(main, chev);
+      bare(chev, 'mi fr-chev');
+      bare(panel, 'fr-panel');
+      [].slice.call(panel.children).forEach(function (b) {
+        if ($('[data-seg]', b) && b.children.length === 3 && !b.querySelector('[data-rated]')) { b.classList.add('fr-seg'); return; }
+        var wasHidden = b.hidden;
+        bare(b, 'fr-body'); b.hidden = wasHidden;
+      });
+    });
+
+    /* ---- items ---- */
+    var BRANDS = ['Daikin', 'Rheem', 'Carrier', 'Trane', 'Goodman', 'Bryant'];
+    var YEARS = ['2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018', '2017', '2016', '2015', '2012', '2010', 'Older'];
+    var PLACES = ['Closet', 'Garage', 'Attic', 'Hall'];
+    var picks = rcPicks();
+
+    function numOf(card) { var n = $('.fr-num', card); return n ? norm(n.textContent) : ''; }
+
+    /* a number someone can type: kept, logged, and a change of the card */
+    function numField(inp, key, label) {
+      if (rcValues[key] !== undefined) inp.value = rcValues[key];
+      inp.dataset.was = inp.value;
+      inp.addEventListener('input', function () { showSaveBar(); pct(inp.closest('.fr-item')); });
+      inp.addEventListener('change', function () {
+        rcValues[key] = inp.value; remember('rcValues', rcValues);
+        rcLogChange(inp, inp.dataset.was, inp.value, undefined, label);
+        showSaveBar();
+      });
+    }
+    /* rated against actual: the "110%" box of the board, for every R / A pair */
+    function pct(card) {
+      if (!card) return;
+      var chip = $('.fr-pct', card), r = $('[data-numlabel="R"]', card), a = $('[data-numlabel="A"]', card);
+      if (!chip || !r || !a) return;
+      var rv = parseFloat(r.value), av = parseFloat(a.value);
+      var ok = isFinite(rv) && isFinite(av) && rv > 0;
+      chip.hidden = !ok;
+      if (!ok) return;
+      var p = Math.round(av / rv * 100);
+      chip.textContent = p + '%';
+      chip.dataset.tone = Math.abs(p - 100) > 6 ? 'warn' : '';
+    }
+    /* a slot camera: the square button of the frame, with the slot's label in it */
+    function camButton(cam, chip, host, small) {
+      var wrap = cam.parentElement;
+      var own = !!wrap && wrap.children.length === 1 && /width:4[48]px/.test(styleOf(wrap));
+      if (own) bare(wrap, 'fr-cam');
+      else { wrap = mk('fr-cam'); wrap.appendChild(cam); }
+      bare(cam);
+      cam.setAttribute('role', 'button');
+      if (chip) {
+        bare(chip); chip.classList.add('fr-slot'); wrap.appendChild(chip);
+        cam.setAttribute('aria-label', 'Photo ' + norm(chip.textContent).replace(' ✓', ''));
+        if (/✓/.test(chip.textContent)) wrap.classList.add('on');
+      }
+      if (small) wrap.classList.add('sm');
+      if (!own && host) host.appendChild(wrap);
+      return wrap;
+    }
+    /* a slot the board labelled but gave no binding (or no camera at all) */
+    function bindSlot(cam, chip, item) {
+      var binding = { slot: norm(chip.textContent), item: item, chip: chip, cam: cam };
+      if (filledSlots[binding.slot]) markSlotFilled(binding);
+      cam.addEventListener('click', function () { pendingSlot = binding; }, true);
+    }
+    function slotChip(text) {
+      var c = document.createElement('span');
+      c.textContent = text;
+      return c;
+    }
+    /* items 28–33, 37, 38, 41–44: the frame draws the rating as a pill with
+       nothing to set it. A tap on the row opens the same three buttons. */
+    function pillRow(row, pill) {
+      var n = numOf(row), key = 'pill:' + n;
+      var drawn = RATING.indexOf(norm(pill.textContent));
+      bare(pill, 'fr-pill');
+      var edit = document.createElement('span');
+      edit.className = 'mi fr-edit'; edit.textContent = 'expand_more';
+      row.appendChild(edit);
+      row.dataset.tap = '1';
+      row.setAttribute('role', 'button');
+      var editor = mk('fr-rate fr-lrate');
+      editor.hidden = true;
+      RATING.forEach(function (l, i) {
+        var b = mk('fr-rbtn'); b.textContent = l; b.dataset.r = String(i); b.dataset.tap = '1';
+        b.setAttribute('role', 'button');
+        if (i) b.setAttribute('aria-label', i === 1 ? 'Needs Attention' : 'Needs Immediate Action');
+        editor.appendChild(b);
+      });
+      row.parentElement.insertBefore(editor, row.nextSibling);
+      function paint(v) {
+        row.dataset.rate = String(v);
+        pill.dataset.r = String(v);
+        pill.textContent = v < 0 ? 'Not rated' : RATING[v];
+        [].forEach.call(editor.children, function (b, i) { b.classList.toggle('on', i === v); });
+      }
+      function fold(open) { editor.hidden = !open; edit.textContent = open ? 'expand_less' : 'expand_more'; }
+      row.addEventListener('click', function (ev) {
+        if (ev.target.closest('.fr-cam')) return;
+        ev.stopPropagation();
+        fold(editor.hidden);
+      }, true);
+      editor.addEventListener('click', function (ev) {
+        var b = ev.target.closest('.fr-rbtn'); if (!b) return;
+        ev.stopPropagation();
+        var v = +b.dataset.r, was = +row.dataset.rate;
+        fold(false);
+        if (v === was) return;
+        paint(v);
+        picks[key] = v; remember('rcPicks', picks);
+        rcLogChange(row, was < 0 ? '' : RATING[was], RATING[v], v);
+        paintRcBadges();
+        showSaveBar();
+      });
+      paint(picks[key] !== undefined ? picks[key] : drawn);
+    }
+
+    function tidyCard(card) {
+      var st = styleOf(card);
+      var isList = /overflow:\s*hidden/.test(st);
+      var hasSwitch = !!$('[data-on]', card);
+      bare(card, isList ? (hasSwitch ? 'fr-split' : 'fr-item fr-list') : 'fr-item');
+
+      // number badge, title, the row they sit in
+      $$('span', card).forEach(function (s) {
+        if (s.children.length || !/^\d+$/.test(norm(s.textContent)) || !/min-width/.test(styleOf(s))) return;
+        var t = s.nextElementSibling, row = s.parentElement;
+        bare(s, 'fr-num');
+        if (t) bare(t, 'fr-ititle');
+        if (row === card) { card.classList.add('fr-inline'); return; }
+        bare(row, isList ? (hasSwitch ? 'fr-item fr-inline' : 'fr-lrow') : 'fr-ihead');
+      });
+      var n = numOf(card), head = $('.fr-ihead', card);
+      var title = head ? norm(($('.fr-ititle', head) || head).textContent) : '';
+
+      // value rows: selects, number fields
+      [].slice.call(card.children).forEach(function (row) {
+        if (row === head || row.tagName !== 'DIV' || row.classList.contains('fr-lrow')) return;
+        var kids = [].slice.call(row.children);
+        var fields = kids.filter(function (k) { return k.children.length === 2 && !k.children[0].children.length && /height:46px/.test(styleOf(k.children[1])) && !byIcon(k, 'expand_more').length; });
+        if (fields.length && fields.length === kids.length) {
+          bare(row, 'fr-row');
+          fields.forEach(function (f) {
+            var lab = f.children[0], box = f.children[1];
+            var label = norm(lab.textContent), text = norm(box.textContent), real = /font:600/.test(styleOf(box));
+            if (n === '22' && label === 'R') label = 'RA';          // Figma 6357:102908: RA / SA, as on item 23
+            bare(f, 'fr-field'); bare(lab, 'fr-flabel'); lab.textContent = label;
+            var inp = document.createElement('input');
+            inp.className = 'fj-inp'; inp.setAttribute('inputmode', 'decimal');
+            inp.placeholder = real ? '-' : text === '—' ? '-' : text;
+            if (real) inp.value = text;
+            inp.dataset.numlabel = label;
+            inp.setAttribute('aria-label', title + ' ' + label);
+            f.replaceChild(inp, box);
+            numField(inp, 'num:' + n + ':' + label, label);
+          });
+          if ($('[data-numlabel="R"]', row) && $('[data-numlabel="A"]', row) && head) {
+            var chip = $$('span', head).filter(function (e) { return /^\d+%$/.test(norm(e.textContent)); })[0];
+            if (!chip) { chip = document.createElement('span'); head.appendChild(chip); }
+            bare(chip, 'fr-pct');
+            pct(card);
+          }
+        }
+      });
+      // every box with a chevron is a select; the ones the board only drew become real lists
+      byIcon(card, 'expand_more').forEach(function (ic) {
+        var box = ic.parentElement;
+        if (!box || box.classList.contains('fr-lrow') || box === card || ic.classList.contains('fr-edit')) return;
+        var val = $('span', box);
+        var wired = !!box.dataset.rcpick || !!val.dataset.rcval;
+        var dim = box.parentElement.dataset.dim;
+        bare(box, 'fr-select'); bare(ic, 'mi fr-selchev');
+        var holder = box.parentElement;
+        if (holder !== card) {
+          // a select in a row of its own, or one of several side by side (with a camera at the end)
+          if (holder.parentElement !== card) { bare(holder, 'fr-field'); holder = holder.parentElement; }
+          bare(holder, 'fr-row');
+        }
+        if (dim) val.dataset.dim = dim;
+        if (!wired) {
+          var idx = [].indexOf.call(box.parentElement.children, box);
+          var opts = title === 'Brand' ? (idx === 0 ? BRANDS : YEARS) : title === 'Location' ? PLACES : null;
+          if (!opts) return;
+          var was = norm(val.textContent), key = 'sys:' + n + ':' + idx;
+          val.dataset.rcval = '1';
+          if (rcValues[key] === undefined && opts.indexOf(was) > -1) rcValues[key] = opts.indexOf(was);
+          box.dataset.tap = '1';
+          rcPicker(box, key, opts);
+        }
+        val.removeAttribute('style');
+        if (box.dataset.has === undefined) box.dataset.has = '1';
+      });
+      // 34: the heat pump / straight cool box is a choice too
+      $$('div', card).forEach(function (d) {
+        if (d.children.length || norm(d.textContent) !== 'HP' || !/flex:\.8/.test(styleOf(d))) return;
+        bare(d, 'fr-select'); d.style.flex = '0 0 60px';
+        d.parentElement.classList.add('fr-x3');           // three selects and a camera in 314px
+        d.innerHTML = '<span data-rcval>HP</span><span class="mi fr-selchev">expand_more</span>';
+        d.dataset.tap = '1';
+        if (rcValues['sys:34:type'] === undefined) rcValues['sys:34:type'] = 0;
+        rcPicker(d, 'sys:34:type', ['HP', 'SC']);
+        $('[data-rcval]', d).removeAttribute('style');
+      });
+      $$('[data-rcnum]', card).forEach(function (inp) { numField(inp, 'num:' + inp.dataset.rcnum, ''); });
+
+      // slot labels and cameras
+      var chips = $$('span', card).filter(function (e) { return !e.children.length && /^P\d+(\s*,\s*\d+)*( ✓)?$/.test(norm(e.textContent)); });
+      byIcon(card, 'photo_camera').forEach(function (cam) {
+        var chip = chips.shift() || null;
+        if (!chip && n === '39') {                 // the board gave P11 a camera and no label
+          chip = slotChip('P11');
+          bindSlot(cam, chip, '39 · Fan Cap μF');
+        }
+        var host = cam.parentElement === head ? ($('.fr-row', card) || card) : null;
+        camButton(cam, chip, host);
+      });
+      // a label with no camera (41 · P12): the row gets one
+      chips.forEach(function (chip) {
+        var row = chip.closest('.fr-lrow'); if (!row) return;
+        var cam = document.createElement('span');
+        cam.className = 'mi'; cam.textContent = 'photo_camera';
+        cam.dataset.tap = '1'; cam.dataset.go = 'ov-media-source';
+        var pill0 = row.lastElementChild;
+        var wrap = camButton(cam, chip, null, true);
+        row.insertBefore(wrap, pill0);
+        bindSlot(cam, chip, numOf(row) + ' · ' + norm($('.fr-ititle', row).textContent));
+      });
+
+      // the read-only rating pills become editable rows
+      $$('.fr-lrow', card).forEach(function (row) {
+        var pill = row.lastElementChild;
+        if (pill && RATING.indexOf(norm(pill.textContent)) > -1) pillRow(row, pill);
+      });
+
+      // switches (51, 52) and the tick of 48
+      $$('[data-on]', card).forEach(function (sw) {
+        sw.classList.add('fr-switch');
+        sw.setAttribute('role', 'switch');
+        sw.addEventListener('click', function () {
+          var on = sw.dataset.on === '1';
+          rcLogChange(sw, on ? 'No' : 'Yes', on ? 'Yes' : 'No');
+          showSaveBar();
+        }, true);     // capture: the switch's own handler stops the click there
+      });
+      byIcon(card, 'check_box').concat(byIcon(card, 'check_box_outline_blank')).forEach(function (cb) {
+        cb.classList.add('fr-check');
+        cb.setAttribute('role', 'checkbox');
+        cb.addEventListener('click', function () {
+          var on = norm(cb.textContent) === 'check_box';
+          rcLogChange(cb, on ? 'No' : 'Yes', on ? 'Yes' : 'No');
+          showSaveBar();
+        }, true);
+      });
+    }
+
+    $$('.fr-body', page).forEach(function (body) {
+      [].slice.call(body.children).forEach(function (el) {
+        var st = styleOf(el);
+        if (el.dataset.rcphotos) {
+          // P15–P17: a card of rows, each with its own slot camera
+          bare(el, 'fr-item fr-photos');
+          var ttl = el.firstElementChild;
+          bare(ttl, 'fr-ihead'); ttl.innerHTML = '<span class="fr-ititle">Photos</span>';
+          [].slice.call(el.children).slice(1).forEach(function (r) {
+            var chip = r.children[0], nm = r.children[1], cam = r.children[2];
+            bare(r, 'fr-prow'); bare(nm, 'fr-pname');
+            camButton(cam, chip, r);
+          });
+          return;
+        }
+        if (/text-transform:uppercase/.test(st)) { bare(el, 'fr-group'); return; }
+        if (byIcon(el, 'task_alt').length) {
+          bare(el, 'fr-summary');
+          var txt = el.lastElementChild; bare(txt); txt.dataset.rcsummary = '1';
+          return;
+        }
+        if (/border-radius:\s*12px/.test(st)) tidyCard(el);
+      });
+    });
+
+    /* ---- 49–50: the waiver and the customer's signature ---- */
+    (function () {
+      var wv = $$('.fr-item div', page).filter(function (d) { return !d.children.length && /I understand the severity/.test(d.textContent); })[0];
+      if (wv) bare(wv, 'fr-waiver');
+      var inp = $('[data-wsigner]', page);
+      if (inp) {
+        var lab = inp.parentElement;
+        bare(lab, 'fr-field'); bare(lab.firstElementChild, 'fr-flabel');
+        bare(inp, 'fj-inp');
+        inp.dataset.was = inp.value;
+        inp.addEventListener('input', function () { showSaveBar(); });
+        inp.addEventListener('change', function () { rcLogChange(inp, inp.dataset.was, inp.value, undefined, 'Signer name'); inp.dataset.was = inp.value; });
+      }
+      var date = rcPads.custDate, clear = rcPads.custClear;
+      if (!date || !clear) { MISS.push('rc-card :: customer signature'); return; }
+      bare(date.parentElement, 'fr-sigrow'); bare(date);
+      bare(clear, 'fr-clear');
+      clear.innerHTML = '<span class="mi">close</span>Clear signature';
+      clear.dataset.tap = '1'; clear.setAttribute('role', 'button');
+      clear.addEventListener('click', function (ev) { ev.stopPropagation(); rcClearSig('cust'); }, true);
+      var box = rcSigBox('cust'); if (box) { bare(box, 'sigwrap fr-sig'); box.setAttribute('aria-label', 'Customer signature'); }
+    })();
+
+    /* ---- 51–54: toggles, notes with "+" in the head, the technician's own signature ---- */
+    (function () {
+      var tn = $$('.fr-ititle', page).filter(function (e) { return norm(e.textContent) === 'Tech notes'; })[0];
+      var card = tn && tn.closest('.fr-item');
+      if (card) {
+        var head = $('.fr-ihead', card);
+        $$('span', head).forEach(function (s) { if (s !== tn && !s.classList.contains('fr-num')) s.remove(); });   // the count chip
+        var add = sel(card, '@add^1')[0];
+        if (add) add.remove();
+        var plus = document.createElement('span');
+        plus.className = 'fj-plus'; plus.dataset.tap = '1'; plus.dataset.go = 'ov-note-tech';
+        plus.setAttribute('role', 'button'); plus.setAttribute('aria-label', "Add technician's note");
+        plus.innerHTML = '<span class="mi">add_circle_outline</span>';
+        head.appendChild(plus);
+        var list = [].slice.call(card.children).filter(function (c) { return c !== head; })[0];
+        if (!list) { list = document.createElement('div'); card.appendChild(list); }
+        bare(list, 'fr-notes'); list.dataset.rcnotes = '1';
+      } else MISS.push('rc-card :: tech notes');
+
+      var by = rcPads.techBy;
+      if (!by) { MISS.push('rc-card :: tech signature'); return; }
+      var row = mk('fr-sigrow');
+      by.parentElement.insertBefore(row, by);
+      var cap = document.createElement('span');
+      row.appendChild(cap);
+      by.remove(); rcPads.techBy = cap;
+      var clear = document.createElement('span');
+      clear.className = 'fr-clear'; clear.dataset.tap = '1'; clear.setAttribute('role', 'button');
+      clear.innerHTML = '<span class="mi">close</span>Clear signature';
+      clear.addEventListener('click', function (ev) { ev.stopPropagation(); rcClearSig('tech'); }, true);
+      row.appendChild(clear);
+      rcPads.techClear = clear;
+      var helper = $('[data-techsigner]', page); if (helper) bare(helper, 'fr-help');
+      var box = rcSigBox('tech'); if (box) { bare(box, 'sigwrap fr-sig'); box.setAttribute('aria-label', 'Technician signature'); }
+    })();
+
+    // a signature that was drawn and never saved did not survive the reload
+    ['cust', 'tech'].forEach(function (w) { if (rcSig[w] && !rcSig[w].img) delete rcSig[w]; });
+
+    rcPaintHistory();
+    rcPaint();
+  }
 
   boot();
 
