@@ -290,7 +290,7 @@
     return 'fin-empty';
   }
   function homeScreen() { return state.onsite ? 'home-active' : 'home'; }
-  var SHEET_PAGES = { photos: 1, files: 1, 'image-desc': 1, 'cust-jobs': 1, 'est-catalog': 1, 'est-custom-item': 1, 'hist-filters': 1 };
+  var SHEET_PAGES = { photos: 1, files: 1, 'image-desc': 1, 'cust-jobs': 1, 'est-catalog': 1, 'est-custom-item': 1, 'hist-filters': 1, 'est-new-option': 1 };
 
   /* ---------- router ---------- */
   var stack = [];
@@ -2591,18 +2591,12 @@
   function paintDeposit() {
     if (!depDrop) return;
     $$('[data-deppct]', depDrop.panel).forEach(function (c) {
-      var on = +c.dataset.deppct === depositPct;
-      c.setAttribute('style', 'flex:1;text-align:center;border-radius:9px;padding:11px 0;' +
-        'font:600 13px/1 Geist;' + (on
-          ? 'background:#4A6FA5;color:#fff'
-          : 'background:#fff;border:1px solid #C8D5E8;color:#4A6FA5'));
+      c.removeAttribute('style');
+      c.className = 'fe-chip' + (+c.dataset.deppct === depositPct ? ' on' : '');
     });
     $$('[data-dep]', depDrop.panel).forEach(function (c) {
-      var on = depositPct === 0 && +c.dataset.dep === deposit;
-      c.setAttribute('style', 'flex:1;text-align:center;border-radius:9px;padding:11px 0;' +
-        'font:600 13px/1 Geist;' + (on
-          ? 'background:#4A6FA5;color:#fff'
-          : 'background:#fff;border:1px solid #C8D5E8;color:#4A6FA5'));
+      c.removeAttribute('style');
+      c.className = 'fe-chip' + (depositPct === 0 && +c.dataset.dep === deposit ? ' on' : '');
     });
     var hint = $('[data-dephint]', depDrop.panel);
     if (hint) hint.textContent = depositHint();
@@ -2610,15 +2604,18 @@
     if (inp && document.activeElement !== inp) {
       inp.value = deposit ? deposit.toFixed(2) : '';
     }
+    // the read-only estimate shows the deposit as a value beside the title
+    var val = $('#est-draft [data-depval]');
+    if (val) val.textContent = depositPct > 0 ? depositPct + '%' : deposit ? fmt(deposit) : 'None';
   }
 
   // the row keeps its data-act; it opens the list
   ACT.deposit = function () {
     if (!depDrop) return;
-    depDrop.toggle();
+    depDrop.panel.hidden = false;
     paintDeposit();
     var inp = $('[data-depinput]', depDrop.panel);
-    if (inp && !depDrop.panel.hidden) setTimeout(function () { inp.focus(); }, 30);
+    if (inp) setTimeout(function () { inp.focus(); }, 30);
   };
 
   /* =========================================================
@@ -3405,21 +3402,19 @@
   var FLAB = 'font:400 11.5px/1 Geist;color:#8A97A8;margin-bottom:5px';
   var FVAL = 'font:500 15px/1 Geist;color:#1A2332';
 
+  /* Figma 12.12 ("take payment"): every field under its own label. */
   function fieldHtml(fd) {
     var key = pay.method + '|' + fd.l;
+    var lab = '<div class="fj-lb">' + fd.l + (fd.req ? ' <b>*</b>' : '') + '</div>';
     if (fd.k === 'date') {
       var days = pay.dates[key] || 0;
-      return '<div data-pdatebox="' + key + '" data-tap="1" style="' + FBOX + 'flex:1;min-width:0;height:52px;' +
-        'display:flex;align-items:center;justify-content:space-between;gap:8px">' +
-        '<div><div style="' + FLAB + '">' + fd.l + '</div><div data-pdateval style="' + FVAL + '">' + dayLabel(days) + '</div></div>' +
-        '<span class="mi" style="font-size:20px;color:#546478">event</span></div>';
+      return '<div style="flex:1;min-width:0">' + lab + '<div data-pdatebox="' + key + '" data-tap="1" class="fj-select">' +
+        '<span data-pdateval data-selval>' + dayLabel(days) + '</span><span class="mi">event</span></div></div>';
     }
     var mode = fd.k === 'num' ? 'numeric' : fd.k === 'amount' ? 'decimal' : 'text';
     var v = pay.values[key] || '';
-    return '<div style="flex:1;min-width:0;position:relative">' +
-      (fd.k === 'amount' ? '<span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);font:500 15px/1 Geist;color:#8A97A8">$</span>' : '') +
-      '<input data-pkey="' + key + '" class="inp" inputmode="' + mode + '" placeholder="' + fd.l + (fd.req ? ' (required)' : '') + '" value="' + v.replace(/"/g, '&quot;') + '" ' +
-      'style="' + FBOX + 'width:100%;min-width:0;outline:none;' + FVAL + (fd.k === 'amount' ? ';padding-left:28px' : '') + '"></div>';   // QA 16.11: the missing ';' put the $ over the hint
+    return '<div style="flex:1;min-width:0">' + lab + '<div' + (fd.k === 'amount' ? ' class="fe-money"><span>$</span>' : '>') +
+      '<input data-pkey="' + key + '" class="fj-inp" inputmode="' + mode + '" placeholder="' + (fd.k === 'amount' ? '0.00' : '') + '" value="' + v.replace(/"/g, '&quot;') + '"></div></div>';
   }
 
   /* The invoice flow walks like the estimate's: one screen per state, one
@@ -3444,39 +3439,31 @@
     screen.className = 'screen';
     screen.id = 'pay-step';
     screen.dataset.tabs = 'off';
+    /* Figma 12.12 ("take payment"): a thin back chevron and the title; one
+       card with the invoice, its balance and the fields, each under its own
+       label; the sums in a second card; one blue button held at the bottom. */
     screen.innerHTML =
-      '<div style="display:flex;align-items:center;gap:12px;padding:13px 16px;background:#fff;border-bottom:1px solid #DDE3EE;flex:none">' +
-      '<span class="mi" style="font-size:24px;padding:6px;margin:-6px" data-tap="1" data-back="1">arrow_back</span>' +
-      '<span style="flex:1;font:600 18px/1.2 Geist">Take payment</span></div>' +
-      '<div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">' +
-      '<div><div style="font:600 12px/1 Geist;letter-spacing:.07em;color:#8A97A8;text-transform:uppercase">Invoice</div>' +
-      '<div data-payinv style="font:600 16px/1.2 Geist;margin-top:5px"></div></div>' +
-      '<div style="text-align:right"><div style="font:400 12.5px/1 Geist;color:#546478">Balance</div>' +
-      '<div data-payinvdue style="font:700 20px/1 Geist;letter-spacing:-.01em;color:#1C2B3A;margin-top:4px"></div></div></div>' +
-      '<div style="font:500 12.5px/1 Geist;color:#546478;margin-bottom:7px">Amount</div>' +
-      '<div style="display:flex;align-items:center;gap:8px;height:50px;padding:0 13px;margin-bottom:12px;background:#fff;border:1.5px solid #4A6FA5;border-radius:10px">' +
-      '<span style="font:600 17px/1 Geist;color:#8A97A8">$</span>' +
-      '<input data-payamt class="inp" inputmode="decimal" style="flex:1;height:auto;border:0;padding:0;background:transparent;font:600 17px/1 Geist"></div>' +
-      '<div data-paypanel></div></div>' +
-      '<div style="padding:14px 16px;background:#fff;border-top:1px solid #DDE3EE;flex:none">' +
-      '<div data-act="payInline" data-tap="1" style="height:54px;display:flex;align-items:center;justify-content:center;gap:8px;' +
-      'background:#16A34A;color:#fff;border-radius:11px;font:600 16px/1 Geist"><span class="mif" style="font-size:20px">check_circle</span>' +
-      '<span data-paybtn></span></div></div>';
+      '<div class="hdr fm-hdr"><span class="back mi" data-tap="1" data-back="1">chevron_left</span><span class="ttl">Take payment</span></div>' +
+      '<div class="sc fe-paysc"><div data-paypanel></div></div>' +
+      '<div class="fg-sheetfoot fe-payfoot"><div data-act="payInline" data-tap="1" class="fg-primary"><span data-paybtn></span></div></div>';
     viewport.appendChild(screen);
     INFO['pay-step'] = { id: 'pay-step', title: 'Take payment', section: 'app', tabs: false, overlay: false };
 
     var panel = $('[data-paypanel]', screen);
     panel.innerHTML =
-      '<div data-paymethod data-tap="1" style="' + FBOX + 'height:52px;display:flex;align-items:center;justify-content:space-between;gap:8px">' +
-      '<div><div style="' + FLAB + '">Payment method</div><div data-paymname style="' + FVAL + '"></div></div>' +
-      '<span class="mi" style="font-size:22px;color:#546478">expand_more</span></div>' +
-      '<div data-payfields></div>' +
-      '<div data-paychange style="display:none;justify-content:space-between;padding:10px 2px 0;font:400 13.5px/1 Geist;color:#546478"><span>Change due</span><span data-paychangeval style="font:600 13.5px/1 Geist;color:#1A2332">$0.00</span></div>' +
-      '<div style="margin-top:16px;background:#fff;border:1px solid #DDE3EE;border-radius:12px;overflow:hidden">' +
-      '<div style="display:flex;justify-content:space-between;padding:13px 14px;border-bottom:1px solid #EDF0F5;font:400 14.5px/1 Geist;color:#546478"><span>Total</span><span data-paytotal style="font:600 14.5px/1 Geist;color:#1A2332"></span></div>' +
-      '<div style="display:flex;justify-content:space-between;padding:13px 14px;border-bottom:1px solid #EDF0F5;font:400 14.5px/1 Geist;color:#546478"><span>Paid</span><span data-paydown style="font:600 14.5px/1 Geist;color:#1A2332"></span></div>' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;padding:14px;background:#EBF0F8"><span style="font:600 15px/1 Geist">Balance</span><span data-paydue style="font:700 22px/1 Geist;letter-spacing:-.01em;color:#1C2B3A"></span></div></div>';
+      '<div class="fe-card fe-paycard">' +
+      '<div class="fe-payhead"><div><div class="fe-cap">Invoice</div><div data-payinv class="fe-payno"></div></div>' +
+      '<div style="text-align:right"><div class="fe-caplite">Balance</div><div data-payinvdue class="fe-payno"></div></div></div>' +
+      '<div class="fj-lb">Amount</div>' +
+      '<div class="fe-money"><span>$</span><input data-payamt class="fj-inp" inputmode="decimal"></div>' +
+      '<div class="fj-lb">Payment method</div>' +
+      '<div data-paymethod data-tap="1" class="fj-select"><span data-paymname data-selval></span><span class="mi">expand_more</span></div>' +
+      '<div data-payfields></div></div>' +
+      '<div class="fe-card fe-sum">' +
+      '<div><span>Total</span><b data-paytotal></b></div>' +
+      '<div data-paychange style="display:none"><span>Change due</span><b data-paychangeval>$0.00</b></div>' +
+      '<div><span>Paid</span><b data-paydown></b></div>' +
+      '<div class="fe-sumtotal"><span>Balance</span><b data-paydue></b></div></div>';
 
     var P = { id: 'pay-step', root: screen, panel: panel, rendered: '' };
     payPanels.push(P);
@@ -3484,6 +3471,7 @@
     // the method is a list under its field
     var box = $('[data-paymethod]', panel);
     var drop = dropdown(box);
+    drop.panel.classList.add('fj-selpanel');
     drop.panel.dataset.maxh = '320px';
     PAY_METHODS.forEach(function (m, i) { drop.panel.appendChild(pickRow(i, i === 0, m.name, '', 'paym')); });
     P.drop = drop;
@@ -3516,9 +3504,9 @@
     var area = $('[data-payfields]', P.panel);
     var pk = m.id + '|Payer';
     if (pay.values[pk] === undefined && payerDefault()) pay.values[pk] = payerDefault();
-    area.innerHTML = (m.id === 'card' ? cardPanelHtml() : '') + [[{ l: 'Payer' }]].concat(m.fields).map(function (row) {
-      return '<div style="display:flex;gap:10px;margin-top:10px">' + row.map(fieldHtml).join('') + '</div>';
-    }).join('') + dlSlotHtml(m);
+    area.innerHTML = [[{ l: 'Payer' }]].concat(m.fields).map(function (row) {
+      return '<div style="display:flex;gap:12px">' + row.map(fieldHtml).join('') + '</div>';
+    }).join('') + (m.id === 'card' ? cardPanelHtml() : '') + dlSlotHtml(m);
     // a date field is a list of the days around today
     $$('[data-pdatebox]', area).forEach(function (box) {
       var key = box.dataset.pdatebox;
@@ -3555,8 +3543,9 @@
   function paintPayChange() {
     payPanels.forEach(function (P) {
       var line = $('[data-paychange]', P.panel); if (!line) return;
-      var show = pay.method === 'cash' && cashReceived() > 0;
-      line.style.display = show ? 'flex' : 'none';
+      // Figma 12.12: a row of the sums, there for cash whether or not anything is typed yet
+      var show = pay.method === 'cash';
+      line.style.display = show ? '' : 'none';
       $('[data-paychangeval]', P.panel).textContent = fmt(Math.max(0, cashReceived() - (payAmount || 0)));
     });
   }
@@ -3575,6 +3564,8 @@
       var amt = $('[data-payamt]', P.root);
       if (amt && document.activeElement !== amt) amt.value = due ? due.toFixed(2) : '';
       if (P.drop) paintTicks(P.drop.panel, 'paym', PAY_METHODS.indexOf(m));
+      // the form is first drawn before the job is known: the payer is filled once it is
+      if (pay.values[m.id + '|Payer'] === undefined && payerDefault()) P.rendered = '';
       if (P.rendered !== m.id) renderPayFields(P);
       $('[data-paydown]', P.panel).textContent = fmt(down);
       $('[data-paytotal]', P.panel).textContent = fmt(total);
@@ -3646,19 +3637,15 @@
   function cardPanelHtml() {
     // the panel is first drawn at build time, before the network state exists
     var online = typeof net === 'undefined' ? navigator.onLine !== false : net.online;
-    return '<div style="display:flex;align-items:flex-start;gap:10px;margin-top:10px;padding:12px 13px;background:#F5F7FA;border:1px solid #DDE3EE;border-radius:10px">' +
-      '<span class="mi" style="font-size:20px;color:#4A6FA5;margin-top:1px">lock</span>' +
-      '<div style="font:400 12.5px/1.45 Geist;color:#546478">The customer enters the card on Stripe’s secure form. ' +
+    return '<div class="fe-paynote"><span class="mi">lock</span>' +
+      '<div>The customer enters the card on Stripe’s secure form. ' +
       'Card details never go into Vision 360.</div></div>' +
       (online ? '' :
-        '<div style="display:flex;align-items:flex-start;gap:9px;margin-top:10px;padding:12px 13px;background:#FEF3E2;border:1px solid #F3D9AE;border-radius:10px">' +
-        '<span class="mi" style="font-size:18px;color:#D97706;margin-top:1px">cloud_off</span>' +
-        '<div style="font:400 12.5px/1.45 Geist;color:#7A5B12">No connection — card payments and the payment link are unavailable. ' +
+        '<div class="fe-paynote warn"><span class="mi">cloud_off</span>' +
+        '<div>No connection — card payments and the payment link are unavailable. ' +
         'Take cash or a check now, or wait for signal.</div></div>') +
-      '<div data-act="payLink" data-tap="1" style="height:48px;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;' +
-      'background:#fff;border:1px solid #C8D5E8;color:#4A6FA5;border-radius:10px;font:600 14.5px/1 Geist' + (online ? '' : ';opacity:.45') + '">' +
-      '<span class="mi" style="font-size:19px">link</span>Send payment link</div>' +
-      '<div style="font:400 12px/1.4 Geist;color:#8A97A8;margin-top:6px;text-align:center">Emails the customer the pay page for the whole balance</div>';
+      '<div data-act="payLink" data-tap="1" class="fe-outbtn' + (online ? '' : ' off') + '" style="margin-top:12px">Send payment link</div>' +
+      '<div class="fe-payhint">Emails the customer the pay page for the whole balance</div>';
   }
   function openStripeSheet() {
     var sh = byId('ov-stripe'); if (!sh) return;
@@ -3803,21 +3790,22 @@
        payment all belong to the invoice, and appear once there is one. */
     var sc = $$('.sc', fin)[1]; if (!sc) return;
     toggleDisplay(sc, false);
+    /* Figma 12.12 ("finance"): a small disc with a document, the title, the
+       line of help, the "Invoice needed" row as a card across the page, and
+       the button held at the bottom with no icon. */
     var empty = document.createElement('div');
-    empty.setAttribute('style', 'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 34px;text-align:center');
+    empty.className = 'fe-empty';
     empty.innerHTML =
-      '<div style="width:82px;height:82px;border-radius:41px;background:#EBF0F8;border:1px solid #C8D5E8;display:flex;align-items:center;justify-content:center;margin-bottom:20px">' +
-      '<span class="mi" style="font-size:38px;color:#4A6FA5">receipt_long</span></div>' +
-      '<div style="font:600 21px/1.25 Geist;letter-spacing:-.01em;margin-bottom:9px">No invoice yet</div>' +
-      '<div data-finhelp style="font:400 15px/1.55 Geist;color:#546478;text-wrap:pretty">Create the invoice for this job. Items, the approved estimate and payment are added to it.</div>' +
+      '<div class="fe-emptyic"><span class="mi">description</span></div>' +
+      '<div class="fe-emptyt">No invoice yet</div>' +
+      '<div data-finhelp class="fe-emptys">Create the invoice for this job. Items, the approved estimate and payment are added to it.</div>' +
       // M7-1 / M7-1b / M7-4 (#87): not every job is invoiced
-      '<div data-invneed data-tap="1" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;margin-top:22px;padding:13px 14px;background:#fff;border:1px solid #DDE3EE;border-radius:11px;text-align:left">' +
-      '<div style="flex:1;min-width:0"><div data-invneedt style="font:600 14.5px/1.25 Geist">Invoice needed</div><div data-invneeds style="font:400 12.5px/1.35 Geist;color:#8A97A8;margin-top:3px"></div></div><span data-invneedsw style="flex:none"></span></div>';
+      '<div data-invneed data-tap="1" class="fe-card fe-swrow">' +
+      '<div style="flex:1;min-width:0"><div data-invneedt class="fe-swt">Invoice needed</div><div data-invneeds class="fe-sws"></div></div><span data-invneedsw style="flex:none"></span></div>';
     var foot = document.createElement('div');
-    foot.setAttribute('style', 'padding:14px 16px 16px;background:#fff;border-top:1px solid #DDE3EE;flex:none');
+    foot.className = 'fg-sheetfoot fe-foot';
     foot.dataset.finfoot = '1';
-    foot.innerHTML = '<div data-act="createInvoice" data-tap="1" style="height:54px;display:flex;align-items:center;justify-content:center;gap:8px;background:#4A6FA5;color:#fff;border-radius:11px;font:600 16px/1 Geist">' +
-      '<span class="mi" style="font-size:21px">add</span><span data-createlbl>Create invoice</span></div>';
+    foot.innerHTML = '<div data-act="createInvoice" data-tap="1" class="fg-primary"><span data-createlbl>Create invoice</span></div>';
     $('[data-invneed]', empty).addEventListener('click', function (ev) {
       ev.stopPropagation();
       var j = JOBS[jobIdx]; if (!j) return;
@@ -3842,9 +3830,7 @@
   var invAttachEst = recall('invAttachEst', true);
   var attachRows = [];
   function switchHtml(on) {
-    return '<span data-swtrack style="display:block;width:46px;height:28px;border-radius:14px;position:relative;flex:none;transition:background .15s;background:' +
-      (on ? '#4A6FA5' : '#DDE3EE') + '"><span data-swknob style="position:absolute;top:3px;width:22px;height:22px;border-radius:11px;background:#fff;' +
-      'box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .15s;left:' + (on ? '21px' : '3px') + '"></span></span>';
+    return '<span data-swtrack class="fe-sw" style="background:' + (on ? '#4A6FA5' : '#DDE3EE') + '"><span data-swknob style="left:' + (on ? '15px' : '3px') + '"></span></span>';
   }
   (function () {
     ['inv-sent'].forEach(function (id) {
@@ -3855,10 +3841,10 @@
       if (!card) { MISS.push(id + ' :: approved card'); return; }
       var row = document.createElement('div');
       row.dataset.tap = '1'; row.dataset.act = 'attachEst';
-      row.setAttribute('style', 'display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #DDE3EE;border-radius:12px;padding:13px 14px');
-      row.innerHTML = '<span class="mi" style="font-size:22px;color:#4A6FA5">attach_file</span>' +
-        '<div style="flex:1;min-width:0"><div style="font:600 15px/1.2 Geist">Attach approved estimate</div>' +
-        '<div data-attachsub style="font:400 12.5px/1.35 Geist;color:#8A97A8;margin-top:4px"></div></div>' + switchHtml(true);
+      // Figma 12.12 ("invoice"): one row, the title and the switch; the line under it shows only when it has something to say
+      row.className = 'fe-card fe-swrow fe-attach';
+      row.innerHTML = '<div style="flex:1;min-width:0"><div class="fe-h">Attach approved estimate</div>' +
+        '<div data-attachsub class="fe-sws"></div></div>' + switchHtml(true);
       card.parentElement.insertBefore(row, card);
       attachRows.push({ id: id, row: row, card: card });
     });
@@ -3875,10 +3861,13 @@
       var on = has && invAttachEst;
       A.row.style.opacity = (has && state.inv !== 'sent') ? '' : '.55';
       track.style.background = on ? '#4A6FA5' : '#DDE3EE';
-      knob.style.left = on ? '21px' : '3px';
+      knob.style.left = on ? '15px' : '3px';
+      var other = has && frozenOption() && frozenOption() !== j.sold.option;
       $('[data-attachsub]', A.row).textContent = has
-        ? (frozenOption() && frozenOption() !== j.sold.option ? frozenOption() + ' is on this invoice · ' + j.sold.option + ' signed since' : j.sold.option + ' · ' + fmt(j.sold.total) + (estSignedAt ? ' · signed ' + estSignedAt : ''))
+        ? (other ? frozenOption() + ' is on this invoice · ' + j.sold.option + ' signed since' : j.sold.option + ' · ' + fmt(j.sold.total) + (estSignedAt ? ' · signed ' + estSignedAt : ''))
         : 'No approved estimate on this job yet';
+      // which option and when is on the "Approved estimate" row right under it
+      $('[data-attachsub]', A.row).hidden = !!(has && !other);
       toggleDisplay(A.card, !!on);
     });
     paintApprovedCard();
@@ -3933,12 +3922,12 @@
     });
 
     var items = document.createElement('div');
-    items.setAttribute('style', 'background:#fff;border:1px solid #DDE3EE;border-radius:12px;padding:14px');
+    // Figma 12.12 ("invoice"): "Items", a line per item with the quantity as a pill, Subtotal and Tax, Total
+    items.className = 'fe-card fe-items';
     items.innerHTML =
-      '<div style="font:600 12px/1 Geist;letter-spacing:.07em;color:#8A97A8;text-transform:uppercase;margin-bottom:4px">Items</div>' +
+      '<div class="fe-h">Items</div>' +
       '<div data-invlines></div>' +
-      '<div style="display:flex;justify-content:space-between;padding-top:11px;margin-top:4px;border-top:1px solid #EDF0F5;font:600 15px/1 Geist">' +
-      '<span>Total</span><span data-invtotal></span></div>' +
+      '<div class="fe-linetotal"><span>Total</span><span data-invtotal></span></div>' +
       '<div data-go="add-catalog" data-tap="1" style="height:44px;display:flex;align-items:center;justify-content:center;gap:7px;' +
       'margin-top:12px;background:#fff;border:1px solid #C8D5E8;color:#4A6FA5;border-radius:10px;font:600 14px/1 Geist">' +
       '<span class="mi" style="font-size:19px">add</span>Add items</div>';
@@ -3958,10 +3947,18 @@
     if (details) sc.insertBefore(details, sendBtn);
 
     // and the step after it
+    /* Figma 12.12 ("invoice"): the two actions are held at the bottom —
+       Take payment as a text button on the left, Send invoice filled on the
+       right. Once it is sent, Take payment is the one filled button. */
     var take = document.createElement('div');
     take.dataset.go = 'pay-step'; take.dataset.tap = '1'; take.dataset.takebtn = '1';
-    take.innerHTML = '<span class="mi" style="font-size:20px">payments</span>Take payment';
-    sc.insertBefore(take, sendBtn.nextSibling);
+    take.textContent = 'Take payment';
+    var ifoot = document.createElement('div');
+    ifoot.className = 'fg-sheetfoot fj-foot2 fe-foot fe-invfoot';
+    sc.parentElement.insertBefore(ifoot, sc.nextSibling);
+    ifoot.appendChild(take);
+    sendBtn.removeAttribute('style'); sendBtn.className = 'fg-primary';
+    ifoot.appendChild(sendBtn);
     invLines = { lines: $('[data-invlines]', items), total: $('[data-invtotal]', items), take: take, send: sendBtn,
       add: $('[data-go="add-catalog"]', items), change: details && $('[data-go="inv-details"]', details) };
   })();
@@ -3977,16 +3974,20 @@
       var root = byId(id); if (!root) return;
       var box = niBoxes[id];
       if (!box) {
-        var anchor = id === 'inv-sent' ? (invLines && invLines.lines.parentElement) : $('[data-act="reinvoice"]', root);
+        // on the paid invoice the button is in the footer now: the box closes the page above it
+        var anchor = id === 'inv-sent' ? (invLines && invLines.lines.parentElement)
+          : $$('.sc', root).filter(function (e) { return /overflow-y/.test(e.getAttribute('style') || ''); })[0];
         if (!anchor || !anchor.parentElement) return;
         box = document.createElement('div');
         box.dataset.notinv = '1';
-        box.setAttribute('style', 'background:#FEF8EC;border:1px solid #F3D9A4;border-radius:12px;padding:13px 14px;margin:12px 0');
+        box.setAttribute('style', 'background:#FEF8EC;border:1px solid #F3D9A4;border-radius:10px;padding:13px 12px');
         if (id === 'inv-sent') anchor.parentElement.insertBefore(box, anchor.nextSibling);
-        else anchor.parentElement.insertBefore(box, anchor);
+        else anchor.appendChild(box);
         niBoxes[id] = box;
       }
       toggleDisplay(box, rows.length > 0);
+      var main = $('[data-reinvmain]', root);
+      if (main) main.classList.toggle('fg-off', !rows.length);
       if (!rows.length) return;
       box.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;font:600 14.5px/1.3 Geist;color:#8A6114">' +
         '<span>Not invoiced · ' + rows.length + (rows.length === 1 ? ' item' : ' items') + '</span><span>' + fmt(tot) + '</span></div>' +
@@ -4023,15 +4024,31 @@
   }
   /* QA 16.11 (R-008.1): the totals the customer is billed — Subtotal before
      tax, the discount, the tax, the total — not a tax hidden in a line */
+  /* Figma 12.12 ("invoice", "paid", "invoice preview"): a line is the
+     quantity as a small pill, the name, and the sum on the right. */
+  function feLine(name, price, lead) {
+    var d = document.createElement('div');
+    d.className = 'fe-line';
+    var m = /^(\d+) × (.*)$/.exec(name);
+    d.innerHTML = (lead || '') + '<span class="fe-ln">' + (m ? '<i class="fe-qty"></i>' : '') + '<span></span></span><b></b>';
+    if (m) $('.fe-qty', d).textContent = m[1] + 'x';
+    $('.fe-ln > span', d).textContent = m ? m[2] : name;
+    $('b', d).textContent = price;
+    return d;
+  }
+  function feRowLine(r, lead) {
+    var d = feLine(r.name, r.price < 0 ? '−' + fmt(-r.price) : fmt(r.price), lead);
+    if (r.disc) $('b', d).style.color = '#16A34A';
+    return d;
+  }
   function invSummary(box, rows) {
     var sub = 0, disc = 0, tax = 0;
     rows.forEach(function (r) { if (r.disc) disc += r.price; else { sub += r.price - (r.tax || 0); tax += r.tax || 0; } });
     var d = document.createElement('div');
     d.dataset.invsum = '1';
-    d.setAttribute('style', 'margin-top:4px;padding-top:8px;border-top:1px solid #DDE3EE;font:400 13px/1.35 Geist;color:#546478');
+    d.className = 'fe-sub';
     [['Subtotal', sub], disc ? ['Discount', disc] : null, ['Tax', tax]].filter(Boolean).forEach(function (x) {
       var r = document.createElement('div');
-      r.setAttribute('style', 'display:flex;justify-content:space-between;padding:3px 0');
       r.innerHTML = '<span></span><span style="white-space:nowrap"></span>';
       r.children[0].textContent = x[0];
       r.children[1].textContent = x[1] < 0 ? '−' + fmt(-x[1]) : fmt(x[1]);
@@ -4047,22 +4064,14 @@
     var box = $('[data-paidlines]', sc);
     if (!box) {
       box = document.createElement('div'); box.dataset.paidlines = '1';
-      box.setAttribute('style', 'background:#fff;border:1px solid #DDE3EE;border-radius:12px;padding:12px 14px');
+      box.className = 'fe-card fe-items';
       sc.insertBefore(box, sc.children[1] || null);
     }
-    box.innerHTML = '<div style="font:600 15px/1.2 Geist;margin-bottom:4px">Items</div>';
-    rows.forEach(function (r, i) {
-      var d = document.createElement('div');
-      d.setAttribute('style', 'display:flex;justify-content:space-between;gap:14px;padding:7px 0;font:400 13px/1.35 Geist;color:#546478' + (i ? ';border-top:1px solid #EDF0F5' : ''));
-      d.innerHTML = '<span></span><span style="font-weight:600;color:#1A2332;white-space:nowrap"></span>';
-      d.children[0].textContent = r.name;
-      d.children[1].textContent = r.price < 0 ? '−' + fmt(-r.price) : fmt(r.price);
-      if (r.disc) d.children[1].style.color = '#16A34A';
-      box.appendChild(d);
-    });
+    box.innerHTML = '<div class="fe-h">Items</div>';
+    rows.forEach(function (r) { box.appendChild(feRowLine(r)); });
     invSummary(box, rows);
     var t = document.createElement('div');
-    t.setAttribute('style', 'display:flex;justify-content:space-between;padding:6px 0 0;font:600 14.5px/1.3 Geist');
+    t.className = 'fe-linetotal';
     t.innerHTML = '<span>Total</span><span></span>';
     t.children[1].textContent = fmt(rows.reduce(function (a, r) { return a + r.price; }, 0));
     box.appendChild(t);
@@ -4078,21 +4087,12 @@
     invLines.lines.innerHTML = '';
     if (state.est === 'approved' && j.sold && (issued ? invFrozen.rows.some(function (r) { return r.est; }) : !j.sold.invoiced) && invAttachEst) {
       var a = document.createElement('div');
-      a.setAttribute('style', 'display:flex;align-items:center;gap:7px;padding:6px 0 10px;font:500 13px/1.3 Geist;color:#4A6FA5');
-      a.innerHTML = '<span class="mi" style="font-size:17px">attach_file</span><span></span>';
+      a.className = 'fe-attached';
+      a.innerHTML = '<span class="mi">attach_file</span><span></span>';
       a.children[1].textContent = 'Approved estimate attached — ' + (frozenOption() || j.sold.option);
       invLines.lines.appendChild(a);
     }
-    rows.forEach(function (r, i) {
-      var d = document.createElement('div');
-      d.setAttribute('style', 'display:flex;justify-content:space-between;gap:14px;padding:8px 0;font:400 13.5px/1.35 Geist;color:#546478' +
-        (i ? ';border-top:1px solid #EDF0F5' : ''));
-      d.innerHTML = '<span></span><span style="font-weight:600;color:#1A2332;white-space:nowrap"></span>';
-      d.children[0].textContent = r.name;
-      d.children[1].textContent = r.price < 0 ? '−' + fmt(-r.price) : fmt(r.price);
-      if (r.disc) d.children[1].style.color = '#16A34A';
-      invLines.lines.appendChild(d);
-    });
+    rows.forEach(function (r) { invLines.lines.appendChild(feRowLine(r)); });
     invLines.total.textContent = fmt(invoiceTotal());
     invSummary(invLines.lines, rows);
     paintPaidLines(rows);
@@ -4107,9 +4107,7 @@
     if (invLines.add) toggleDisplay(invLines.add, false);
     // OD-15: the technician never changes who the invoice is made out to
     if (invLines.change) toggleDisplay(invLines.change, false);
-    invLines.take.setAttribute('style', 'height:52px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;font:600 15.5px/1 Geist;' +
-      (sent ? 'background:#16A34A;color:#fff' : 'background:#fff;border:1.5px solid #4A6FA5;color:#4A6FA5') +
-      ';margin-top:' + (sent ? '0' : '10px'));
+    invLines.take.className = sent ? 'fg-primary' : 'fg-textbtn2';
   }
 
   /* =========================================================
@@ -4617,6 +4615,10 @@
       (declined ? 'Declined by the customer' + (j.estDeclined && j.estDeclined.reason ? ' — ' + j.estDeclined.reason : '') + ' · read-only'
       : sent ? 'Presented on this phone by Marek Stroz · ' + j.sentAt.split(', ').slice(-1)[0]
       : changes ? 'Revise and resend for approval' : 'Autosaved 2 min ago');
+    // Figma 12.12 ("estimate"): the link is "Preview draft" while it is one (11.12 review, item 10)
+    var pv = $('[data-estpv]', root);
+    if (pv) pv.textContent = declined || sent ? 'Preview' : 'Preview draft';
+    estBadge.dataset.st = declined ? 'bad' : changes ? 'warn' : sent ? 'sent' : 'draft';
   }
 
   function paintDraftAction() {
@@ -4731,26 +4733,44 @@
     var root;
     if (pid === 'est-draft') {
       root = byId('est-draft'); if (!root) return;
+      /* Figma 12.12 ("estimate", "read only"): a card — the title, the
+         line of help, and the upload area until there is a photo; then the
+         thumbnails with "Add more". Read-only, the thumbnails alone. */
       var dep = sel(root, 'Deposit').filter(function (e) { return e.closest('.sc'); })[0];
-      var depCard = dep && dep.nextElementSibling && dep.nextElementSibling.nextElementSibling;
-      var sec = estSection(root, 'draft', depCard, 'Photos', 'The customer sees them after the options. New ones are saved in the job’s Before photos too.');
+      var depCard = $('[data-depcard]', root) || (dep && dep.nextElementSibling && dep.nextElementSibling.nextElementSibling);
+      var sec = $('[data-estpics]', root);
+      if (!sec) {
+        if (!depCard) return;
+        sec = document.createElement('div'); sec.dataset.estpics = 'draft';
+        sec.className = 'fe-card fe-photos';
+        sec.innerHTML = '<div class="fe-h">Photos</div>' +
+          '<div class="fe-help">The customer sees them after the options. New ones are saved in the job’s Before photos too.</div>' +
+          '<div data-estgrid></div>';
+        depCard.parentElement.insertBefore(sec, depCard.nextSibling);
+      }
       var g = $('[data-estgrid]', sec); g.innerHTML = '';
-      var add = document.createElement('div');
-      add.dataset.tap = '1'; add.dataset.act = 'estAddPhoto';
-      add.setAttribute('style', 'aspect-ratio:1;border:1.5px dashed #B9C6D8;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#4A6FA5;font:600 12px/1 Geist');
-      add.innerHTML = '<span class="mi" style="font-size:24px">add_a_photo</span>Add';
-      g.appendChild(add);
-      var canEdit = estPhotosEditable();
+      var canEdit = estPhotosEditable(), ro = state.est === 'declined' || !!viewPast;
+      if (!estPhotos.length) {
+        g.className = '';
+        g.innerHTML = ro ? '<div class="fj-empty">No photos on the estimate</div>'
+          : '<div class="fg-dropzone" data-tap="1" data-act="estAddPhoto" role="button" aria-label="Add photos"><span class="fg-dropic"><span class="mi">file_upload</span></span></div>';
+        return;
+      }
+      g.className = 'fg-thumbs';
       estPhotos.forEach(function (ph) {
         var t = estPhotoTile(ph, { remove: canEdit });
+        t.removeAttribute('style'); t.className = 'fg-thumb';
+        var rm = $('[data-act="estPhotoRemove"]', t);
+        if (rm) { rm.removeAttribute('style'); rm.className = 'mi fg-thumbx'; }
         t.dataset.ptype = ph.t || 'Before'; t.dataset.tap = '1'; t.dataset.go = 'photo-detail'; t.dataset.mode = 'modal';
         g.appendChild(t);
       });
-      if (!estPhotos.length) {
-        var none = document.createElement('div');
-        none.setAttribute('style', 'grid-column:2 / -1;align-self:center;font:400 13.5px/1.4 Geist;color:#8A97A8;padding-left:4px');
-        none.textContent = 'No photos on the estimate yet';
-        g.appendChild(none);
+      if (!ro) {
+        var add = document.createElement('div');
+        add.dataset.tap = '1'; add.dataset.act = 'estAddPhoto';
+        add.className = 'fg-thumb fg-addmore';
+        add.innerHTML = '<span class="mi">add_circle_outline</span>Add more';
+        g.appendChild(add);
       }
       return;
     }
@@ -4768,7 +4788,7 @@
       root = byId('est-preview'); if (!root) return;
       var scs = $$('.sc', root), sc = scs[scs.length - 1];
       var opts = sc ? $$(':scope > div', sc).filter(function (c) { return c.firstElementChild && /^Option [A-Z]$/.test(norm(c.firstElementChild.textContent)); }) : [];
-      at = opts[opts.length - 1] || (sc && sc.lastElementChild);
+      at = $('[data-pvbody]', root) || opts[opts.length - 1] || (sc && sc.lastElementChild);
     }
     if (!root || !at) return;
     var sec2 = estSection(root, pid, at, 'Photos', '');
@@ -4827,6 +4847,8 @@
         '<div data-tap="1" data-act="estPickDone" data-estpickdone style="margin-top:14px;height:50px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:600 15px/1 Geist"></div>' +
         '</div>';
       src.parentElement.appendChild(ov);
+      // made after the screens were counted: without this the router took it for a page, and "Add N" left it open over nothing
+      INFO['ov-estpics'] = { id: 'ov-estpics', title: 'ov-estpics', section: 'app', tabs: false, overlay: true };
       $('[data-estpickgrid]', ov).addEventListener('click', function (ev) {
         var t = ev.target.closest('[data-estphoto]'); if (!t) return;
         ev.stopPropagation();
@@ -5553,7 +5575,7 @@
         body = '<div data-items style="padding:10px 14px;display:flex;flex-direction:column;gap:7px"></div>' +
           '<div style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:#EBF0F8;border-top:1px solid #C8D5E8">' +
           '<span style="font:700 20px/1 Geist">' + fmt(OPTION_TOTALS[n]) + '</span>' +
-          '<span style="font:500 12.5px/1 Geist;color:#4A6FA5">Tap for total</span></div>' +
+          '<span style="font:500 12.5px/1 Geist;color:#4A6FA5">Show total</span></div>' +
           (optTaxOf(n) ? '<div data-custtax style="padding:0 14px 10px;background:#EBF0F8;font:500 12px/1.3 Geist;color:#546478">The price includes ' + fmt(optTaxOf(n)) + ' sales tax</div>' : '');
       }
       card.innerHTML = top + body;
@@ -6654,7 +6676,9 @@
   function paintOptionSave() {
     if (!optSaveBtn) return;
     var ready = optionItems.length > 0;
-    optSaveBtn.setAttribute('style', ready ? SAVE_ON : SAVE_OFF);
+    // Figma 12.12 ("add option"): Save is in the sheet's footer, pale until there is an item
+    optSaveBtn.removeAttribute('style');
+    optSaveBtn.className = 'fg-primary' + (ready ? '' : ' fg-off');
     optSaveBtn.dataset.ready = ready ? '1' : '';
   }
   (function () {
@@ -6733,11 +6757,11 @@
     var tx = optionTax();
     list.textContent = fmt(base) + (tx ? ' · incl. ' + fmt(tx) + ' tax' : '');
     if (document.activeElement !== inp) inp.value = optDisc > 0.004 ? now.toFixed(2) : '';
-    inp.placeholder = base.toFixed(2);
+    inp.placeholder = '0.00';
     if (adjMsg) { sav.textContent = adjMsg[0]; sav.style.color = adjMsg[1]; }
     else if (optDisc > 0.004 && optDiscKept) { sav.textContent = 'Discount kept at −' + fmt(optDisc) + ' · new total ' + fmt(now) + ' (list ' + fmt(base) + ')'; sav.style.color = '#B45309'; }
     else if (optDisc > 0.004) { sav.textContent = 'List ' + fmt(base) + ' · Discount −' + fmt(optDisc) + ' (' + Math.round(optDisc / base * 100) + '%) · New total ' + fmt(now) + ' · item prices stay as listed'; sav.style.color = '#16A34A'; }
-    else { sav.textContent = 'List price — no change'; sav.style.color = '#8A97A8'; }
+    else { sav.textContent = ''; sav.style.color = '#8A97A8'; }
   }
 
   /* It was a button, then a sheet over the numbers it changes, then a link
@@ -6762,21 +6786,16 @@
     adjustHead = btn;
 
     adjustBox = document.createElement('div');
-    adjustBox.setAttribute('style', 'background:#fff;border:1px solid #DDE3EE;border-radius:11px;' +
-      'padding:14px');
+    /* Figma 12.12 ("add option"): the list price, then "Revised price" over
+       a plain field. What the typed price does — the discount, or why it
+       is refused — is the line under the field; there is no line while the
+       price is the list price. */
+    adjustBox.className = 'fe-card fe-adjust';
     adjustBox.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center;font:400 13.5px/1 Geist;color:#546478">' +
-      '<span>List price</span><span id="adjList" style="font:600 14.5px/1 Geist;color:#1A2332">$0.00</span></div>' +
-      '<div style="font:500 12.5px/1 Geist;color:#546478;margin:14px 0 7px">Revised price</div>' +
-      '<div style="display:flex;align-items:center;gap:8px;height:50px;padding:0 13px;background:#fff;border:1.5px solid #4A6FA5;border-radius:10px">' +
-      '<span style="font:600 17px/1 Geist;color:#8A97A8">$</span>' +
-      '<input id="adjPrice" class="inp" inputmode="decimal" placeholder="0.00" style="flex:1;height:auto;border:0;padding:0;background:transparent;font:600 17px/1 Geist"></div>' +
-      '<div id="adjSave" style="font:500 13px/1.3 Geist;color:#8A97A8;margin-top:9px"></div>' +
-      /* Marek, Oct 21: adjusting the price is a permission of its own — on
-         for managers, off for technicians unless the office turns it on */
-      '<div style="display:flex;gap:7px;align-items:flex-start;margin-top:12px;padding-top:11px;border-top:1px solid #EDF0F5;font:400 12px/1.4 Geist;color:#8A97A8">' +
-      '<span class="mi" style="font-size:15px;color:#4A6FA5">admin_panel_settings</span>' +
-      '<span>You have the <b style="font-weight:600;color:#546478">Adjust price</b> permission. It is on for managers and off for technicians by default; the office sets it per person.</span></div>';
+      '<div class="fe-adjrow"><span>List price</span><b id="adjList">$0.00</b></div>' +
+      '<div class="fj-lb">Revised price</div>' +
+      '<div class="fe-money"><span>$</span><input id="adjPrice" class="fj-inp" inputmode="decimal" placeholder="0.00"></div>' +
+      '<div id="adjSave" class="fe-adjmsg"></div>';
     btn.parentElement.insertBefore(adjustBox, btn.nextElementSibling);
 
     var inp = $('#adjPrice', adjustBox);
@@ -6807,14 +6826,12 @@
   (function () {
     var root = byId('est-new-option'); if (!root || !adjustBox) return;
     var box = document.createElement('div');
-    box.setAttribute('style', 'margin-top:16px');
-    var FIN = 'width:100%;height:46px;padding:0 13px;background:#fff;border:1px solid #DDE3EE;border-radius:10px;font:400 14.5px/1 Geist';
-    var FLB = 'display:flex;justify-content:space-between;font:500 12.5px/1 Geist;color:#546478;margin:0 0 6px';
-    box.innerHTML = '<div style="font:600 16px/1 Geist;margin-bottom:4px">Warranty</div>' +
-      '<div style="font:400 12.5px/1.4 Geist;color:#8A97A8;margin-bottom:10px">Optional · printed at the bottom of this option</div>' +
+    // Figma 12.12 ("add option"): three plain fields named by their placeholders
+    var WPH = { label: 'Label', title: 'Title', detail: 'Details' };
+    box.innerHTML = '<div class="fj-lb" style="margin-bottom:4px">Warranty</div>' +
+      '<div class="fj-hint">Optional · printed at the bottom of this option</div>' +
       WARRANTY_FIELDS.map(function (f) {
-        return '<div style="margin-top:9px"><div style="' + FLB + '"><span>' + f.label + '</span><span data-wcount="' + f.key + '"></span></div>' +
-          '<input data-warranty-field="' + f.key + '" class="inp" maxlength="' + f.max + '" style="' + FIN + '"></div>';
+        return '<input data-warranty-field="' + f.key + '" class="fj-inp fe-winp" maxlength="' + f.max + '" placeholder="' + WPH[f.key] + '">';
       }).join('');
     adjustBox.insertAdjacentElement('afterend', box);
     warrantyField = {};
@@ -6837,28 +6854,39 @@
     if (!optItemsBox) return;
     $$('[data-optitem]', optItemsBox).forEach(function (e) { e.remove(); });
     toggleDisplay(optEmptyState, !optionItems.length);
+    /* Figma 12.12 ("add option"): the items in one card, a divider between
+       them — the name and the line's price, the SKU, category and the type
+       as a coloured dot-word, then − 2 + in three boxes and a red bin: the
+       same row the job's Items card has. */
+    var list = $('[data-optlist]', optItemsBox);
+    if (!list) {
+      list = document.createElement('div');
+      list.dataset.optlist = '1'; list.className = 'fe-card fe-optlist';
+      optItemsBox.insertBefore(list, optEmptyState);
+    }
+    toggleDisplay(list, optionItems.length > 0);
 
     optionItems.forEach(function (it, i) {
       var card = document.createElement('div');
       card.setAttribute('data-optitem', '1');
-      card.setAttribute('style', 'background:#fff;border:1px solid #DDE3EE;border-radius:12px;padding:13px 14px;margin-bottom:9px');
+      card.className = 'fj-item';
+      var meta = [it.sku, it.cat].filter(Boolean).join(' \u00b7 ') || it.desc || '';
+      var tdef = (typeof ITEM_TYPE !== 'undefined' && (ITEM_TYPE[it.type] || ITEM_TYPE.material)) || null;
       card.innerHTML =
-        '<div style="font:600 15.5px/1.3 Geist"></div>' +
-        (it.desc ? '<div style="font:400 13px/1.45 Geist;color:#546478;margin:4px 0 7px"></div>' : '') +
-        (it.warranty ? '<div style="font:500 12px/1 Geist;color:#8A97A8"></div>' : '') +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid #EDF0F5">' +
-        '<div style="display:flex;align-items:center;border:1px solid #DDE3EE;border-radius:9px;overflow:hidden">' +
-        '<div data-minus style="width:42px;height:42px;display:flex;align-items:center;justify-content:center;color:#4A6FA5"><span class="mi" style="font-size:20px">remove</span></div>' +
-        '<div data-qty style="width:38px;text-align:center;font:600 15px/1 Geist;border-left:1px solid #DDE3EE;border-right:1px solid #DDE3EE;line-height:42px"></div>' +
-        '<div data-plus style="width:42px;height:42px;display:flex;align-items:center;justify-content:center;color:#4A6FA5"><span class="mi" style="font-size:20px">add</span></div>' +
-        '</div><span style="display:flex;align-items:center;gap:4px"><span data-line style="font:600 15.5px/1 Geist"></span>' +
-        '<span data-odrop class="mi" style="font-size:20px;color:#A9B4C2;padding:8px;margin-right:-8px">delete_outline</span></span></div>';
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">' +
+        '<div data-nm style="flex:1;min-width:0;font:600 15px/1.3 Geist"></div>' +
+        '<div data-line style="font:600 15px/1.3 Geist;flex:none;text-align:right"></div></div>' +
+        '<div style="font:400 13.5px/1.4 Geist;color:#546478;margin-top:3px"><span data-meta></span>' +
+        (tdef ? '<span class="fj-dot" style="color:' + (it.type === 'material' ? '#16A34A' : tdef[1]) + (meta ? '' : ';margin-left:0') + '">\u2022 ' + tdef[0] + '</span>' : '') + '</div>' +
+        (it.warranty ? '<div data-wr style="font:400 12.5px/1.4 Geist;color:#8A97A8;margin-top:2px"></div>' : '') +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px">' +
+        '<div class="fj-step"><div data-minus><span class="mi">remove_circle_outline</span></div>' +
+        '<div data-qty></div><div data-plus><span class="mi">add_circle_outline</span></div></div>' +
+        '<div data-odrop class="fj-bin"><span class="mi">delete_outline</span></div></div>';
 
-      var parts = card.children;
-      parts[0].textContent = it.name;
-      var k = 1;
-      if (it.desc) parts[k++].textContent = it.desc;
-      if (it.warranty) parts[k++].textContent = it.warranty;
+      $('[data-nm]', card).textContent = it.name;
+      $('[data-meta]', card).textContent = meta;
+      if (it.warranty) $('[data-wr]', card).textContent = it.warranty;
       var qtyEl = $('[data-qty]', card), lineEl = $('[data-line]', card);
       function paintRow() { qtyEl.textContent = String(it.qty); lineEl.textContent = fmt(it.price * it.qty) + taxNote(it); }
       paintRow();
@@ -6887,7 +6915,7 @@
         if (optDisc > 0.004) { optDiscKept = true; adjMsg = null; }
         renderOptionItems();
       }, true);
-      optItemsBox.insertBefore(card, optEmptyState);
+      list.appendChild(card);
     });
     paintOptionSummary();
     paintOptionSave();
@@ -8971,11 +8999,11 @@
     var holder = head.parentElement;
     var field = document.createElement('div');
     field.dataset.tap = '1';
-    field.setAttribute('style', FIELD + ';position:relative');
-    field.innerHTML = '<div data-open style="display:flex;align-items:center;gap:10px">' +
-      '<div style="flex:1"><div style="' + FIELD_LABEL + '">Price shown</div>' +
-      '<div data-previewval style="' + FIELD_VALUE + '"></div></div>' +
-      '<span class="mi" data-chev style="font-size:22px;color:#546478">expand_more</span></div>';
+    // Figma 12.12 ("add option"): the label above the field, the field a select with its list under it
+    field.className = 'fj-select'; field.style.position = 'relative';
+    field.innerHTML = '<span data-previewval data-selval></span><span class="mi" data-chev>expand_more</span>';
+    var plab = document.createElement('div'); plab.className = 'fj-lb'; plab.textContent = 'Price shown';
+    holder.insertBefore(plab, head);
     holder.insertBefore(field, head);
     head.remove();
     previewField = $('[data-previewval]', field);
@@ -8991,6 +9019,7 @@
     panel.setAttribute('style', 'position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;' +
       'background:#fff;border:1px solid #C8D5E8;border-radius:11px;overflow:hidden;' +
       'box-shadow:0 12px 28px rgba(26,35,50,.18)');
+    panel.className = 'fj-selpanel';
     /* The choices are the plan for this option: the full amount, or one of
        the company's finance plans by name and monthly percentage. */
     PLANS.forEach(function (p, i) {
@@ -9044,10 +9073,9 @@
 
     if (nameBox) {
       nameLabel.remove();
-      nameBox.setAttribute('style', FIELD);
-      nameBox.innerHTML = '<div style="' + FIELD_LABEL + '">Option name</div>' +
-        '<input data-optname class="inp" maxlength="24" ' +
-        'style="width:100%;height:auto;border:0;padding:0;background:transparent;' + FIELD_VALUE + '">';
+      nameBox.removeAttribute('style');
+      nameBox.innerHTML = '<div class="fj-lb">Option name</div>' +
+        '<input data-optname class="fj-inp" maxlength="24" placeholder="e.g. Option A">';
       // what was typed is kept as it is typed, not read back off the field at
       // save time — the catalog trip in between makes that a guess
       $('[data-optname]', nameBox).addEventListener('input', function (ev) {
@@ -9063,76 +9091,29 @@
 
   /* "Note added — tap to edit" tells you a note exists and hides what it
      says. The note is three lines the customer will read; it is shown. */
-  function paintOptionNote() {
-    var root = byId('est-new-option'); if (!root) return;
-    var btn = sel(root, '~Add extra notes')[0] || sel(root, '~Note added')[0];
-    if (!btn) return;
-    var shown = $('[data-optnoteshown]', root);
-    if (!optionNoteText) {
-      if (shown) shown.remove();
-      toggleDisplay(btn, true);
-      return;
-    }
-    if (!shown) {
-      shown = document.createElement('div');
-      shown.dataset.optnoteshown = '1';
-      shown.dataset.tap = '1';
-      shown.dataset.act = 'optionNote';
-      // a note you cannot take off again is a note you think twice about adding
-      shown.addEventListener('click', function (ev) {
-        if (!ev.target.closest('[data-notedel]')) return;
-        ev.stopPropagation();
-        optionNoteText = '';
-        paintOptionNote();
-        toast('Note removed', 'delete_outline');
-      }, true);
-      shown.setAttribute('style', 'background:#fff;border:1px solid #DDE3EE;border-radius:11px;' +
-        'padding:12px 14px;margin-bottom:12px');
-      shown.innerHTML =
-        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px">' +
-        '<span class="mi" style="font-size:17px;color:#4A6FA5">sticky_note_2</span>' +
-        '<span style="flex:1;font:500 12.5px/1 Geist;color:#546478">Extra note</span>' +
-        '<span class="mi" style="font-size:17px;color:#A9B4C2">edit</span>' +
-        '<span class="mi" data-notedel style="font-size:17px;color:#A9B4C2;margin-left:12px">delete_outline</span></div>' +
-        '<div data-noteshow style="font:400 14.5px/1.5 Geist;color:#1A2332"></div>';
-      btn.parentElement.insertBefore(shown, btn);
-    }
-    $('[data-noteshow]', shown).textContent = optionNoteText;
-    toggleDisplay(btn, false);
-  }
-
-  ACT.optionNote = function () {
-    var root = byId('est-new-option'); if (!root) return;
-    var btn = sel(root, '~Add extra notes')[0];
-    if (!btn) { btn = sel(root, 'Add extra notes')[0]; }
-    if (!btn || $('[data-optnote]', root)) return;
+  /* Figma 12.12 ("add option"): "Note" is a field of the form, always
+     there — what is typed is the option's note, with no button to open it
+     and none to save it. */
+  function optionNoteArea() {
+    var root = byId('est-new-option'); if (!root) return null;
+    var ta = $('[data-optnotearea]', root);
+    if (ta) return ta;
+    var btn = $('[data-act="optionNote"]', root);
+    if (!btn) return null;
     var box = document.createElement('div');
-    box.setAttribute('data-optnote', '1');
-    box.setAttribute('style', 'margin-top:9px');
-    box.innerHTML =
-      '<textarea class="inp" rows="3" placeholder="Anything the customer should read with this price" ' +
-      'style="height:auto;padding:11px 12px;font:400 14.5px/1.5 Geist;resize:none"></textarea>' +
-      '<div style="display:flex;gap:9px;margin-top:9px">' +
-      '<div data-ncancel style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;' +
-      'background:#fff;border:1px solid #C8D5E8;color:#546478;border-radius:10px;font:600 14px/1 Geist">Cancel</div>' +
-      '<div data-nsave style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;' +
-      'background:#4A6FA5;color:#fff;border-radius:10px;font:600 14px/1 Geist">Save note</div></div>';
-    var ta = $('textarea', box);
-    ta.value = optionNoteText;
-    btn.parentElement.insertBefore(box, btn.nextElementSibling);
-    toggleDisplay(btn, false);
-    setTimeout(function () { ta.focus(); }, 30);
-    box.addEventListener('click', function (ev) {
-      ev.stopPropagation();
-      if (ev.target.closest('[data-ncancel]')) { box.remove(); toggleDisplay(btn, true); return; }
-      if (!ev.target.closest('[data-nsave]')) return;
-      optionNoteText = ta.value.trim();
-      box.remove();
-      toggleDisplay(btn, true);
-      paintOptionNote();
-      toast(optionNoteText ? 'Note saved with the option' : 'Note cleared', 'sticky_note_2');
-    }, true);
-  };
+    box.innerHTML = '<div class="fj-lb">Note</div>' +
+      '<textarea data-optnotearea class="fj-inp fj-area" rows="4" placeholder="Enter note"></textarea>';
+    btn.parentElement.insertBefore(box, btn);
+    btn.remove();
+    ta = $('textarea', box);
+    ta.addEventListener('input', function () { optionNoteText = ta.value.trim(); });
+    return ta;
+  }
+  function paintOptionNote() {
+    var ta = optionNoteArea(); if (!ta) return;
+    if (document.activeElement !== ta || !optionNoteText) ta.value = optionNoteText;
+  }
+  ACT.optionNote = function () { var ta = optionNoteArea(); if (ta) ta.focus(); };
 
   /* ---- the plan card, and every monthly figure it drives ---- */
   var planRefs = null;
@@ -9179,15 +9160,13 @@
     if (!depDrop) return;
     depDrop.panel.setAttribute('style',
       (depDrop.panel.getAttribute('style') || '') + ';padding:14px');
+    /* Figma 12.12 ("estimate"): the field and the six amounts are in the
+       Deposit card itself, always there — no row to tap first. */
     depDrop.panel.innerHTML =
-      '<div style="font:500 12.5px/1 Geist;color:#546478;margin-bottom:8px">Deposit amount</div>' +
-      '<div style="display:flex;align-items:center;gap:8px;height:48px;padding:0 12px;' +
-      'background:#fff;border:1.5px solid #4A6FA5;border-radius:10px">' +
-      '<span style="font:600 17px/1 Geist;color:#8A97A8">$</span>' +
-      '<input data-depinput class="inp" inputmode="decimal" placeholder="0.00" ' +
-      'style="flex:1;height:auto;border:0;padding:0;background:transparent;font:600 17px/1 Geist"></div>' +
-      '<div data-depchips style="display:flex;gap:7px;margin-top:9px"></div>' +
-      '<div data-dephint style="font:400 12px/1.45 Geist;color:#8A97A8;margin-top:9px"></div>';
+      '<div class="fe-money"><span>$</span><input data-depinput class="fj-inp" inputmode="decimal" placeholder="0.00"></div>' +
+      '<div data-depchips class="fe-chips"></div>' +
+      '<div data-dephint hidden></div>';
+    depDrop.panel.hidden = false;
 
     var chips = $('[data-depchips]', depDrop.panel);
     [10, 20].forEach(function (p) {
@@ -9204,7 +9183,8 @@
       c.textContent = v ? '$' + v.toLocaleString('en-US') : 'None';
       chips.appendChild(c);
     });
-    chips.addEventListener('click', function (ev) {
+    // on the panel itself: the panel stops a click from travelling further in, so a listener on the chips' own row never heard one
+    depDrop.panel.addEventListener('click', function (ev) {
       var c = ev.target.closest('[data-dep],[data-deppct]'); if (!c) return;
       ev.stopPropagation();
       if (c.dataset.deppct) { depositPct = +c.dataset.deppct; deposit = 0; }
@@ -9238,7 +9218,7 @@
 
   /* Every card's "/month" was a number from the mock-up, and the "Tap for
      monthly" it sits next to never did anything. Both are the same sum. */
-  var PER_MONTH = '<span style="font:500 13px/1 Geist;color:#546478"> /month</span>';
+  var PER_MONTH = '<span style="font:500 13px/1 Geist;color:#546478"> / month</span>';
   function paintOptionPrices(screenId) {
     var root = byId(screenId); if (!root) return;
     var cards = $$('div', root).filter(function (e) {
@@ -9247,7 +9227,7 @@
     cards = cards.filter(function (e) { return !cards.some(function (o) { return o !== e && o.contains(e); }); });
     cards.forEach(function (c) {
       var total = OPTION_TOTALS[optionName(c)] || 0;
-      var hint = $$('span', c).filter(function (e) { return /^Tap for (total|monthly)$/.test(norm(e.textContent)); })[0];
+      var hint = $$('span', c).filter(function (e) { return /^Show (total|monthly)$/.test(norm(e.textContent)); })[0];
       var priceEl = $$('span', c).filter(function (e) {
         return /^\$[\d,]+\.\d\d/.test(norm(e.textContent)) && /font:700/.test(e.getAttribute('style') || '');
       })[0];
@@ -9277,7 +9257,7 @@
         (disc || priceEl.parentElement).insertAdjacentElement('afterend', pl);
       }
       pl.hidden = !op.rate;
-      pl.textContent = op.rate ? planName(op) + ' · ' + fmt(total) + ' full amount' : '';
+      pl.textContent = op.rate ? planName(op) + ' • ' + fmt(total) + ' full amount' : '';
       if (!op.rate) {
         if (hint) hint.hidden = true;
         priceEl.textContent = fmt(total); return;
@@ -9287,7 +9267,7 @@
       var showingMonthly = !hint || hint.dataset.shown !== 'total';
       if (showingMonthly) priceEl.innerHTML = fmt(monthlyFor(total, op)) + PER_MONTH;
       else priceEl.textContent = fmt(total);
-      if (hint) hint.textContent = showingMonthly ? 'Tap for total' : 'Tap for monthly';
+      if (hint) hint.textContent = showingMonthly ? 'Show total' : 'Show monthly';
 
       if (hint && !hint.dataset.tap) {
         hint.dataset.tap = '1';
@@ -9374,12 +9354,12 @@
     return n ? norm(n.textContent) : '';
   }
   function optionTotal(card) {
-    var hint = $$('span', card).filter(function (e) { return /^Tap for (total|monthly)$/.test(norm(e.textContent)); })[0];
+    var hint = $$('span', card).filter(function (e) { return /^Show (total|monthly)$/.test(norm(e.textContent)); })[0];
     var priceEl = $$('span', card).filter(function (e) {
       return /^\$[\d,]+\.\d\d/.test(norm(e.textContent)) && /font:700/.test(e.getAttribute('style') || '');
     })[0];
-    // "Tap for total" means the card is currently showing the monthly figure
-    if (hint && /Tap for total/.test(norm(hint.textContent))) return OPTION_TOTALS[optionName(card)] || 0;
+    // "Show total" means the card is currently showing the monthly figure
+    if (hint && /Show total/.test(norm(hint.textContent))) return OPTION_TOTALS[optionName(card)] || 0;
     return priceEl ? money(priceEl.textContent) : 0;
   }
 
@@ -10676,6 +10656,8 @@
     var A = R.sigArea;
     if (A) {
       A.style.display = 'flex'; A.style.alignItems = 'center'; A.style.justifyContent = 'flex-start';
+      // the drawn signature sits on a tinted box, as on the paid invoice
+      A.classList.toggle('fe-sigimg', !!(j && !j.paperApproved && j.estSig));
       if (j && j.paperApproved) {
         A.innerHTML = '<span class="mi" style="font-size:22px;color:#546478;margin-right:9px">history_edu</span>' +
           '<span style="font:400 13.5px/1.4 Geist;color:#546478">Signed on paper · marked approved by ' + (j.paperApproved.by || 'the office') +
@@ -10789,15 +10771,18 @@
     // QA 16.11: the first .sc here is the job's tab strip — the button belongs in the body
     var sc = $$('.sc', root).filter(function (e) { return /overflow-y/.test(e.getAttribute('style') || ''); })[0];
     if (!sc) { MISS.push('inv-paid :: body'); return; }
+    /* Figma 12.12 ("paid"): "Create new invoice", filled, held at the bottom.
+       It is pale while everything on the job is already invoiced — the tap
+       then says so (11.12 review, item 12). */
     var btn = document.createElement('div');
     btn.setAttribute('data-act', 'reinvoice');
-    btn.dataset.tap = '1';
-    btn.setAttribute('style',
-      'display:flex;align-items:center;justify-content:center;gap:9px;background:#fff;' +
-      'border:1px dashed #C8D5E8;border-radius:12px;padding:15px;margin-top:12px;' +
-      'font:600 14.5px/1 Geist;color:#4A6FA5');
-    btn.innerHTML = '<span class="mi" style="font-size:19px">note_add</span>New invoice for this job';
-    sc.appendChild(btn);
+    btn.dataset.tap = '1'; btn.dataset.reinvmain = '1';
+    btn.className = 'fg-primary';
+    btn.textContent = 'Create new invoice';
+    var foot = document.createElement('div');
+    foot.className = 'fg-sheetfoot fe-foot fe-paidfoot';
+    foot.appendChild(btn);
+    sc.parentElement.insertBefore(foot, sc.nextSibling);
   })();
 
   /* A declined estimate stays presentable — that is the whole point. */
@@ -10869,7 +10854,7 @@
 
   function paintOptions() {
     var short = MAX_OPTIONS - optCount;
-    optFooters.forEach(function (f) { f.textContent = 'Options: ' + optCount + '/' + MAX_OPTIONS; });
+    optFooters.forEach(function (f) { f.textContent = 'Options ' + optCount + '/' + MAX_OPTIONS + ':'; });
     if (optAddBtn) optAddBtn.style.opacity = optCount >= MAX_OPTIONS ? '.45' : '';
     paintNextStep();
     ['est-draft', 'est-review', 'est-ready'].forEach(orderOptionsByPrice);
@@ -10901,14 +10886,18 @@
       row.appendChild(optSendBtn);
     }
     var room = optCount < MAX_OPTIONS;
-    optAddSecondary.setAttribute('style',
-      'flex:1;height:54px;display:flex;align-items:center;justify-content:center;gap:6px;' +
-      'background:#fff;border:1px solid #C8D5E8;border-radius:11px;font:600 15px/1 Geist;' +
-      'color:#4A6FA5' + (room ? '' : ';opacity:.45'));
-    optAddSecondary.innerHTML = '<span class="mi" style="font-size:19px">add</span>Add option';
-    optSendBtn.setAttribute('style', SEND_ON);
-    optSendBtn.style.flex = '1.5';
-    optSendBtn.innerHTML = '<span class="mi" style="font-size:20px">send</span>Send to review';
+    /* Figma 12.12 ("estimate"): "Add option" as a text button, "Present to
+       customer" filled beside it, no icons. */
+    optAddSecondary.removeAttribute('style');
+    optAddSecondary.className = 'fg-textbtn2' + (room ? '' : ' fe-dim');
+    optAddSecondary.textContent = 'Add option';
+    var shown = optSendBtn.style.display;
+    optSendBtn.removeAttribute('style'); optSendBtn.style.display = shown;
+    optSendBtn.className = 'fg-primary';
+    // the label it has on the draft (paintDraftAction keeps it in step on every visit)
+    var resend = state.est === 'changes';
+    optSendBtn.innerHTML = '<span class="mi" style="font-size:20px">' + (resend ? 'send' : 'present_to_all') + '</span>' + (resend ? 'Resend for approval' : 'Present to customer');
+    var plus = $('#est-draft [data-estplus]'); if (plus) plus.classList.toggle('fe-dim', !room);
     optSendBtn.dataset.act = 'estSendReview';
   }
 
@@ -11144,9 +11133,9 @@
       var priceEl = $$('span', copy).filter(function (e) {
         return /^\$[\d,]+\.\d\d/.test(norm(e.textContent)) && /font:700/.test(e.getAttribute('style') || '');
       })[0];
-      var hint = $$('span', copy).filter(function (e) { return /^Tap for (total|monthly)$/.test(norm(e.textContent)); })[0];
+      var hint = $$('span', copy).filter(function (e) { return /^Show (total|monthly)$/.test(norm(e.textContent)); })[0];
       if (priceEl) { priceEl.textContent = fmt(total); }
-      if (hint) hint.textContent = 'Tap for monthly';
+      if (hint) hint.textContent = 'Show monthly';
     }
     optList.insertBefore(copy, optAddBtn && optAddBtn.parentElement === optList ? optAddBtn : null);
     if (!replay) {
@@ -11215,7 +11204,9 @@
         note.dataset.optnote = '1';
         note.setAttribute('style', 'margin:0 14px 12px;padding:10px 12px;background:#F5F7FA;' +
           'border:1px solid #DDE3EE;border-radius:9px;font:400 12.5px/1.45 Geist;color:#546478');
-        card.insertBefore(note, card.lastElementChild);
+        // above the price row — the plan line under the price is the card's last child now
+        var prow = $$(':scope > div', card).filter(function (d) { return /justify-content:space-between/.test(d.getAttribute('style') || ''); })[0];
+        card.insertBefore(note, prow || card.lastElementChild);
       }
       note.textContent = optionNotes[n];
       note.hidden = false;
@@ -11237,10 +11228,13 @@
 
   (function () {
     // the kebab says which card it belongs to
-    ['est-draft', 'est-review', 'est-ready'].forEach(function (id) {
-      var root = byId(id); if (!root) return;
-      $$('[data-go="ov-option-menu"]', root).forEach(function (k) {
-        k.addEventListener('click', function () {
+    /* One listener for every kebab, whenever its card was made: a card
+       added or duplicated after the page loaded is a copy, and a copy does
+       not carry the listener its original had — its menu then worked on
+       no card at all. */
+    document.addEventListener('click', function (ev) {
+      var k = ev.target.closest && ev.target.closest('#est-draft [data-go="ov-option-menu"], #est-review [data-go="ov-option-menu"], #est-ready [data-go="ov-option-menu"]');
+      if (!k) return;
           menuCard = k.closest('div[style*="border-radius:12px"]');
           var title = byId('optMenuName');
           var n = menuCard && optionName(menuCard);
@@ -11257,9 +11251,7 @@
           relabel(noteRow, showNote[n] === false ? 'Show note' : 'Hide note');
           if (noteRow) toggleDisplay(noteRow, !!optionNotes[n]);
           relabel(descRow, showDesc[n] ? 'Hide description' : 'Show description');
-        }, true);
-      });
-    });
+    }, true);
 
     var menu = byId('ov-option-menu'); if (!menu) return;
     var title = sel(menu, 'Option A')[0];
@@ -13676,24 +13668,26 @@
     var rows = invoiceRows(j), tot = Math.round(rows.reduce(function (a, r) { return a + r.price; }, 0) * 100) / 100;
     var onInv = (j.items || []).filter(function (it) { return it.inv; });
     if (j.sold && j.sold.invoiced) onInv = [{ name: j.sold.option + ' — approved estimate', inv: j.sold.invoiced, est: 1 }].concat(onInv.filter(function (it) { return it.from !== 'estimate'; }));
-    var ROW = 'display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-top:1px solid #EDF0F5;font:400 13.5px/1.35 Geist';
-    b.innerHTML = '<div style="display:flex;justify-content:center;padding:0 0 10px"><div style="width:38px;height:4px;border-radius:2px;background:#DDE3EE"></div></div>' +
-      '<div style="font:600 18px/1.25 Geist">Invoice preview</div>' +
-      '<div style="font:400 13px/1.45 Geist;color:#546478;margin:4px 0 8px">Bill to ' + (j.name || 'the customer') + ' · the lines go on the invoice as they are and cannot be changed after.</div>' +
-      '<div style="max-height:42vh;overflow:auto">' +
-      rows.map(function (r) {
-        return '<div style="' + ROW + '"><span class="mif" style="font-size:19px;color:#4A6FA5">check_box</span><span style="flex:1"></span><span style="font-weight:600;white-space:nowrap;color:' + (r.disc ? '#16A34A' : '#1A2332') + '">' + (r.price < 0 ? '−' + fmt(-r.price) : fmt(r.price)) + '</span></div>';
-      }).join('') +
-      onInv.map(function (it) {
-        return '<div style="' + ROW + ';color:#A9B4C2"><span class="mi" style="font-size:19px">check_box_outline_blank</span><span style="flex:1"></span><span style="white-space:nowrap">On ' + (typeof it.inv === 'string' ? it.inv : invNo()) + '</span></div>';
-      }).join('') + '</div>' +
-      '<div style="display:flex;justify-content:space-between;padding:12px 0 4px;border-top:1px solid #C8D5E8;font:600 16px/1 Geist"><span>Total</span><span>' + (net.online ? '' : '≈ ') + fmt(tot) + '</span></div>' +
-      '<div data-tap="1" data-ipgo style="height:52px;display:flex;align-items:center;justify-content:center;margin-top:12px;border-radius:11px;background:#4A6FA5;color:#fff;font:600 16px/1 Geist">Create invoice · ' + fmt(tot) + '</div>' +
-      '<div data-back data-tap="1" style="height:44px;display:flex;align-items:center;justify-content:center;font:500 14.5px/1 Geist;color:#546478;margin-top:4px">Cancel</div>';
-    var names = $$('span[style*="flex:1"]', b);
-    rows.forEach(function (r, i) { names[i].textContent = r.name; });
-    onInv.forEach(function (it, i) { names[rows.length + i].textContent = (it.qty > 1 ? it.qty + ' × ' : '') + it.name; });
-    if (tot < 0) { var g = $('[data-ipgo]', b); g.style.background = '#A9B4C2'; }
+    /* Figma 12.12 ("invoice preview"): the title and the X over a divider,
+       the line about who is billed, the lines and the Total in one card,
+       Cancel and Create invoice side by side. The tick before each line
+       stays (PM, review 11.12 item 13). */
+    b.classList.add('fe-sheet');
+    b.innerHTML = '<div class="fg-grip"><div></div></div>' +
+      '<div class="fg-sheethead"><span class="fg-sheettitle">Invoice preview</span><span class="mi fg-x" data-back data-tap="1" role="button" aria-label="Close">close</span></div>' +
+      '<div class="fm-intro">Bill to ' + (j.name || 'the customer') + ' · the lines go on the invoice as they are and cannot be changed after.</div>' +
+      '<div class="fe-card fe-items fe-prevcard"><div data-iplines style="max-height:38vh;overflow:auto"></div>' +
+      '<div class="fe-linetotal"><span>Total</span><span>' + (net.online ? '' : '≈ ') + fmt(tot) + '</span></div></div>' +
+      '<div class="fm-foot"><div class="fg-textbtn2" data-back data-tap="1">Cancel</div>' +
+      '<div class="fg-primary" data-tap="1" data-ipgo>Create invoice</div></div>';
+    var lines = $('[data-iplines]', b);
+    rows.forEach(function (r) { lines.appendChild(feRowLine(r, '<span class="mif fe-tick">check_box</span>')); });
+    onInv.forEach(function (it) {
+      var d = feLine((it.qty > 1 ? it.qty + ' × ' : '') + it.name, 'On ' + (typeof it.inv === 'string' ? it.inv : invNo()), '<span class="mi fe-tick">check_box_outline_blank</span>');
+      d.classList.add('off');
+      lines.appendChild(d);
+    });
+    if (tot < 0) $('[data-ipgo]', b).classList.add('fg-off');
     b.onclick = function (ev) {
       if (!ev.target.closest('[data-ipgo]')) return;
       if (tot < 0) { toast('An invoice cannot be below $0.00', 'block'); return; }
@@ -15507,6 +15501,73 @@
   }
   ACT.tmpAnn = function () { tmpD.ann = 'synced'; paintTmp(); toast('Ann Lee’s invoice arrived second · ' + (tmpD.conflict ? '10512-I03' : '10512-I04'), 'receipt_long'); };
 
+  /* Figma 12.12 ("preview"): a page with a back chevron and "Preview";
+     "Options list", then a card per option — its items with the quantity
+     as a pill and the description under the name, then the price with
+     "Show total" / "Show monthly". It is drawn from the estimate's own
+     options (it used to be the board's two options whatever the draft
+     held); the note and the warranty of an option are still shown, and
+     the photos follow the options. The Financing card is gone. */
+  var pvShown = {};
+  function paintPreview() {
+    var root = byId('est-preview'), body = root && $('[data-pvbody]', root); if (!body) return;
+    var names = optList ? $$(':scope > div', optList).map(optionName).filter(Boolean) : [];
+    if (!names.length) names = Object.keys(OPTION_TOTALS);
+    body.innerHTML = '<div class="fe-h" style="margin-bottom:10px">Options list</div>';
+    names.forEach(function (n) {
+      var total = OPTION_TOTALS[n] || 0, op = planOf(n), off = optionDiscount(n);
+      var card = document.createElement('div');
+      card.className = 'fe-card fe-pvopt'; card.dataset.pvopt = n;
+      card.innerHTML = '<div class="fe-pvh"></div>';
+      card.firstChild.textContent = n;
+      (OPTION_ITEMS[n] || []).forEach(function (it) {
+        var r = document.createElement('div'); r.className = 'fe-pvrow';
+        r.innerHTML = '<i class="fe-qty"></i><div><b></b><span></span></div>';
+        r.children[0].textContent = (it.qty || 1) + 'x';
+        $('b', r).textContent = it.name;
+        var d = it.desc || descOf(it.name);
+        var ds = $('div > span', r);
+        if (d) ds.textContent = d; else ds.hidden = true;
+        card.appendChild(r);
+      });
+      if (optionNotes[n] && showNote[n] !== false) {
+        var note = document.createElement('div'); note.className = 'fe-pvnote';
+        note.textContent = optionNotes[n];
+        card.appendChild(note);
+      }
+      var w = warrantyEl(n);
+      if (w) { w.removeAttribute('style'); w.className = 'fe-pvwarranty'; card.appendChild(w); }
+      var monthly = !!op.rate && pvShown[n] !== 'total';
+      var pr = document.createElement('div'); pr.className = 'fe-pvprice';
+      pr.innerHTML = '<span></span>' + (op.rate ? '<span data-tap="1" data-pvtoggle></span>' : '');
+      pr.firstChild.innerHTML = monthly ? fmt(monthlyFor(total, op)) + ' <small>/ month</small>' : fmt(total);
+      if (op.rate) pr.lastChild.textContent = monthly ? 'Show total' : 'Show monthly';
+      card.appendChild(pr);
+      if (off) {
+        var dl = document.createElement('div'); dl.className = 'fe-pvdisc';
+        dl.textContent = 'List ' + fmt(optionList(n)) + ' · Discount −' + fmt(off);
+        card.appendChild(dl);
+      }
+      body.appendChild(card);
+    });
+  }
+  (function () {
+    var root = byId('est-preview'); if (!root) return;
+    var head = root.firstElementChild, sc = $('.sc', root);
+    if (!head || !sc) { MISS.push('est-preview :: figma layout'); return; }
+    head.removeAttribute('style'); head.className = 'hdr fm-hdr';
+    head.innerHTML = '<span class="back mi" data-tap="1" data-go="BACK">chevron_left</span><span class="ttl">Preview</span>';
+    sc.innerHTML = '<div data-pvbody></div>';
+    sc.classList.add('fe-page', 'fe-pv');
+    sc.addEventListener('click', function (ev) {
+      var t = ev.target.closest('[data-pvtoggle]'); if (!t) return;
+      ev.stopPropagation();
+      var n = t.closest('[data-pvopt]').dataset.pvopt;
+      pvShown[n] = pvShown[n] === 'total' ? 'monthly' : 'total';
+      paintPreview();
+    }, true);
+  })();
+
   /* M6-13b (call 11.11): with no signal the preview is the PDF made on the
      phone from the company template, not "needs a connection". */
   function paintPreviewNote() {
@@ -16188,16 +16249,21 @@
     var el = sheetEl('ov-cardsign'), b = $('[data-sheetbody]', el);
     // the charge has gone through — the sheet does not close on a stray tap
     el.firstElementChild.removeAttribute('data-back');
-    b.innerHTML = '<div style="display:flex;justify-content:center;padding:0 0 10px"><div style="width:38px;height:4px;border-radius:2px;background:#DDE3EE"></div></div>' +
-      '<div style="display:flex;align-items:center;gap:8px;font:600 18px/1.25 Geist"><span class="mi" style="font-size:22px;color:#16A34A">check_circle</span><span data-csamt>Approved</span></div>' +
-      '<div style="font:400 13.5px/1.45 Geist;color:#546478;margin:5px 0 12px">Hand the phone to the customer. Their signature goes on the receipt and the invoice PDF.</div>' +
-      '<div style="height:170px;border:1.5px dashed #C9D3E1;border-radius:12px;background:#F8FAFD;display:flex;align-items:center;justify-content:center">' +
-      '<span style="font:500 15px/1 Geist;color:#8A97A8;pointer-events:none">Customer signs here</span></div>' +
-      '<div data-tap="1" data-csclear style="text-align:right;font:500 13.5px/1 Geist;color:#4A6FA5;padding:10px 2px 0">Clear</div>' +
-      '<div data-tap="1" data-csgo style="height:52px;display:flex;align-items:center;justify-content:center;margin-top:10px;border-radius:11px;background:#4A6FA5;color:#fff;font:600 16px/1 Geist;opacity:.45">Done</div>';
-    var pad = signaturePad('ov-cardsign', 'Customer signs here', function () { $('[data-csgo]', b).style.opacity = ''; });
+    /* Figma 12.12 ("take payment" with the signature, phone and tablet):
+       the amount and how it came in as the title, the line for the
+       technician, the pad in a white card, Clear and Done side by side.
+       Done waits for a signature. */
+    b.classList.add('fe-signsheet');
+    b.innerHTML = '<div class="fg-grip"><div></div></div>' +
+      '<div class="fg-sheethead"><span class="fg-sheettitle" data-csamt>Approved</span></div>' +
+      '<div class="fm-intro">Hand the phone to the customer. Their signature goes on the receipt and the invoice PDF.</div>' +
+      '<div class="fe-card fe-signcard"><div class="fe-signbox"><span>Customer signs here</span></div></div>' +
+      '<div class="fm-foot"><div class="fg-textbtn2" data-tap="1" data-csclear>Clear</div>' +
+      '<div class="fg-primary fg-off" data-tap="1" data-csgo>Done</div></div>';
+    function csOff(off) { $('[data-csgo]', b).classList.toggle('fg-off', !!off); }
+    var pad = signaturePad('ov-cardsign', 'Customer signs here', function () { csOff(false); });
     b.onclick = function (ev) {
-      if (ev.target.closest('[data-csclear]')) { if (pad) pad.clear(); $('[data-csgo]', b).style.opacity = '.45'; return; }
+      if (ev.target.closest('[data-csclear]')) { if (pad) pad.clear(); csOff(true); return; }
       if (!ev.target.closest('[data-csgo]')) return;
       if (pad && !pad.isSigned()) { toast('The customer signs first', 'draw'); return; }
       var cv = $('canvas', b);
@@ -16213,10 +16279,11 @@
       var taking = amtEl ? parseFloat(String(amtEl.value).replace(/[^0-9.]/g, '')) : NaN;
       if (!isFinite(taking) || taking <= 0) taking = payAmount;
       if (pad) pad.clear();
-      $('[data-csgo]', b).style.opacity = '.45';
+      csOff(true);
       // financing is not money in hand — the lender pays later (Financing pending)
-      $('[data-csamt]', b).textContent = fmt(Math.min(taking, payAmount)) + ' · ' +
-        (m.id === 'financing' ? 'financing — the lender pays later' : m.name.toLowerCase() + ' received');
+      // the sum is the payment, not the notes handed over: the change is on the payment screen
+      $('[data-csamt]', b).textContent = fmt(Math.min(taking, payAmount)) + ' • ' +
+        (m.id === 'financing' ? 'Financing — the lender pays later' : m.name + ' received');
       go('ov-cardsign', 'overlay');
     };
     ACT.stripePay = function () {
@@ -16227,8 +16294,8 @@
         closeOverlays(true);
         stripeApproved = true;
         if (pad) pad.clear();
-        $('[data-csgo]', b).style.opacity = '.45';
-        $('[data-csamt]', b).textContent = (amt ? amt.textContent : '') + ' approved';
+        csOff(true);
+        $('[data-csamt]', b).textContent = (amt ? amt.textContent : '') + ' • Card approved';
         go('ov-cardsign', 'overlay');
       }, 900);
     };
@@ -16240,16 +16307,17 @@
     var box = $('[data-cardsig]', byId('inv-paid'));
     if (!box) {
       box = document.createElement('div'); box.dataset.cardsig = '1';
-      box.setAttribute('style', 'margin-top:10px;padding:10px 12px;border:1px solid #DDE3EE;border-radius:10px;background:#fff');
+      box.className = 'fe-card fe-sigcard';
       card.insertAdjacentElement('afterend', box);
     }
     var show = !!cardSig && !!receipt;
     box.hidden = !show;
     if (!show) return;
     var j = JOBS[jobIdx] || {};
-    box.innerHTML = '<div style="font:500 12px/1.3 Geist;color:#8A97A8">Customer signature · on the invoice PDF</div>' +
-      '<img alt="Customer signature" src="' + cardSig + '" style="display:block;height:64px;max-width:100%;margin:4px 0">' +
-      '<div style="font:400 12.5px/1.3 Geist;color:#546478">' + (j.name || 'Customer') + ' · ' + (invPaidAt || '') + '</div>';
+    // Figma 12.12 ("paid"): a card of its own — the heading, the signature on a tinted box, who and when
+    box.innerHTML = '<div class="fe-h">Customer signature</div>' +
+      '<div class="fe-sigimg"><img alt="Customer signature" src="' + cardSig + '"></div>' +
+      '<div class="fe-sigcap">' + (j.name || 'Customer') + ' · ' + (invPaidAt || '') + '</div>';
   }
   paintCardSig();
 
@@ -16261,6 +16329,7 @@
       var from = curPage();
       var swap = from !== id && /^home(-active)?$/.test(from || '') && /^home(-active)?$/.test(id || '');
       var y = swap && jobCard && jobCard.isConnected ? jobCard.getBoundingClientRect().top : null;
+      if (id === 'est-preview') paintPreview();
       plainGo(id, mode);
       // the Sync screen was painted only when the connection changed — opened
       // with nothing waiting, it was a title and a button
@@ -16499,6 +16568,310 @@
     done.textContent = 'Save'; done.className = 'fg-primary'; done.removeAttribute('style');
   })();
 
+  /* =========================================================
+     Figma "mobile app" page, 12.12 — the Estimate and Finance tabs, the
+     invoice, the paid invoice, Take payment and the signature in the
+     designer's layout. As on the job's other tabs, the nodes the rest of
+     this file holds stay where they are and keep their handlers and their
+     texts; they are named for the stylesheet (app.css, ".fe-…"), and what
+     the frames put elsewhere is moved, not rebuilt. What is built at run
+     time (Take payment, the signature sheet, the invoice lines, the
+     invoice preview) is drawn that way where it is built.
+     ========================================================= */
+  (function () {
+    function bodyOf(root) {
+      return $$('.sc', root).filter(function (e) { return /overflow-y/.test(e.getAttribute('style') || ''); })[0] || null;
+    }
+    function cardOf(el) {
+      while (el && !/border-radius:1[12]px/.test(el.getAttribute('style') || '')) el = el.parentElement;
+      return el;
+    }
+    function leaf(root, re) {
+      return $$('span,div', root).filter(function (e) { return !e.children.length && re.test(norm(e.textContent)); })[0] || null;
+    }
+
+    /* ---- the invoice (created or sent) and the paid invoice ---- */
+    ['inv-sent', 'inv-paid'].forEach(function (id) {
+      var root = byId(id); if (!root) return;
+      // the same header as the job's other tabs; no status strip once there is an invoice (11.12 review, section 3)
+      var hdr = root.firstElementChild;
+      if (hdr) {
+        hdr.classList.add('fj-head');
+        var t = $$('span', hdr).filter(function (e) { return !e.children.length && norm(e.textContent) === 'Job'; })[0];
+        if (t) t.textContent = 'Job details';
+      }
+      var sc = bodyOf(root); if (!sc) { MISS.push(id + ' :: figma layout'); return; }
+      sc.classList.add('fe-page');
+      // the invoice card: the number and the status pill, the timeline, the amount as a plain row
+      var no = leaf(root, /^(Invoice)$/i), icard = no && cardOf(no);
+      if (icard) {
+        icard.classList.add('fe-invcard');
+        if (icard.lastElementChild) icard.lastElementChild.classList.add('fe-amount');
+      } else MISS.push(id + ' :: invoice card');
+      // "Invoice details" and, on the paid one, "Payment": the heading in the card's own weight
+      $$('span,div', root).filter(function (e) { return !e.children.length && /^(invoice details|payment)$/i.test(norm(e.textContent)); }).forEach(function (h) {
+        var c = cardOf(h); if (!c) return;
+        c.classList.add('fe-kvcard');
+        h.classList.add('fe-kvh');
+        if (/^payment$/i.test(norm(h.textContent))) c.classList.add('fe-receipt');
+      });
+    });
+    var sent = byId('inv-sent');
+    if (sent) {
+      // the row that opens the signed estimate, under the switch that attaches it
+      $$('[data-act="openApproved"]', sent).forEach(function (r) { r.classList.add('fe-openrow'); });
+    }
+    var paid = byId('inv-paid'), psc = paid && bodyOf(paid);
+    if (psc) {
+      // Figma ("paid"): Items, Payment, Customer signature, Invoice details, then Email and Print
+      var mail = $('[data-act="invMail"]', psc), row = mail && mail.parentElement;
+      var det = $$('.fe-kvcard', psc).filter(function (c) { return !c.classList.contains('fe-receipt'); })[0];
+      if (row && det) { row.classList.add('fe-btnrow'); psc.insertBefore(row, det.nextSibling); }
+      else MISS.push('inv-paid :: email and print');
+    }
+  })();
+
+  /* Figma 12.12 ("add option"): the form is a sheet over the estimate — the
+     title and an X, the fields each under its label, the note always
+     there, the items in one card with "+" in their heading, and Cancel and
+     Save held at the bottom. The same form edits an option. */
+  (function () {
+    var root = byId('est-new-option'); if (!root) return;
+    var kids = $$(':scope > div', root), head = kids[0], body = kids[1];
+    var x = head && byIcon(head, 'close')[0], save = head && $('[data-act="estSaveOption"]', head);
+    var add = $('[data-act="optAddItem"]', root), ihead = optItemsBox && optItemsBox.firstElementChild;
+    if (!x || !save || !body || !add || !ihead) { MISS.push('est-new-option :: figma layout'); return; }
+    var sheet = document.createElement('div'); sheet.className = 'fg-sheet';
+    sheet.innerHTML = '<div class="fg-grip"><div></div></div>';
+    while (root.firstChild) sheet.appendChild(root.firstChild);
+    root.appendChild(sheet);
+    head.className = 'fg-sheethead fg-inset'; head.removeAttribute('style');
+    var ttl = $('[data-formtitle]', head) || $$('span', head).filter(function (e) { return e !== x; })[0];
+    if (ttl) { ttl.className = 'fg-sheettitle'; ttl.removeAttribute('style'); }
+    x.className = 'mi fg-x'; x.removeAttribute('style');
+    x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Close');
+    head.appendChild(x);
+    body.classList.add('fe-form');
+    var foot = document.createElement('div');
+    foot.className = 'fg-sheetfoot fj-foot2';
+    foot.innerHTML = '<div class="fg-textbtn2" data-tap="1" data-go="BACK">Cancel</div>';
+    foot.appendChild(save);
+    sheet.appendChild(foot);
+    paintOptionSave();
+    // "Option items" and "+": the way the list grows is in its heading
+    var row = document.createElement('div'); row.className = 'fe-secthead';
+    optItemsBox.insertBefore(row, ihead);
+    ihead.removeAttribute('style'); ihead.className = 'fj-lb';
+    row.appendChild(ihead);
+    add.className = 'fj-plus'; add.removeAttribute('style');
+    add.setAttribute('role', 'button'); add.setAttribute('aria-label', 'Add new items');
+    add.innerHTML = '<span class="mi">add_circle_outline</span>';
+    row.appendChild(add);
+    if (optEmptyState) optEmptyState.classList.add('fe-optempty');
+    // Summary, Adjust the price: headings in the labels' weight, the sums in a card of rows
+    ['Summary', 'Adjust the price'].forEach(function (t) {
+      var h = sel(root, t)[0]; if (!h) return;
+      h.classList.add('fe-formh');
+      if (t === 'Summary' && h.nextElementSibling) h.nextElementSibling.classList.add('fe-sumcard');
+    });
+    optionNoteArea();
+  })();
+
+  /* Figma 12.12 ("estimate", "read only (estimate)"): under the tabs a
+     plain line with the estimate's number and the link to its preview;
+     "Options list" with the count and the price range under it and "+" on
+     the right; the option cards; Deposit as one card with its field and
+     six amounts; Photos as a card with an upload area; "Add option" and
+     "Present to customer" held at the bottom. The status chip stays — the
+     draft screen is also Sent, Changes requested and Declined (11.12
+     review, item 6). Declined, and a finished job opened to be read, are
+     the read-only frame: no "+", no menus, the deposit as a value, no
+     buttons. */
+  (function () {
+    var root = byId('est-draft'); if (!root || !optList) return;
+    var sc = optList.parentElement;
+    sc.classList.add('fe-page', 'fe-est');
+    // the strip
+    var pv = $('[data-go="est-preview"]', root), strip = pv && pv.parentElement;
+    if (strip) {
+      strip.classList.add('fe-strip');
+      [].slice.call(pv.childNodes).forEach(function (n) { if (n.nodeType === 3) n.remove(); });
+      var pt = document.createElement('span'); pt.dataset.estpv = '1'; pt.textContent = 'Preview draft';
+      pv.appendChild(pt);
+    } else MISS.push('est-draft :: strip');
+    // "Options list", the count and the range, "+"
+    var head = sel(sc, 'Options list')[0], cnt = optFooters[0], range = $('[data-range]', root);
+    if (head && cnt) {
+      var hrow = document.createElement('div'); hrow.className = 'fe-opthead';
+      sc.insertBefore(hrow, head);
+      var left = document.createElement('div'); left.style.cssText = 'flex:1;min-width:0';
+      hrow.appendChild(left);
+      head.removeAttribute('style'); head.className = 'fe-h';
+      left.appendChild(head);
+      var line = document.createElement('div'); line.className = 'fe-optcount';
+      var oldRow = cnt.parentElement;
+      line.appendChild(cnt);
+      if (range) { line.appendChild(document.createTextNode(' ')); line.appendChild(range); }
+      left.appendChild(line);
+      if (oldRow && !oldRow.children.length) oldRow.remove();
+      var plus = document.createElement('span');
+      plus.className = 'fj-plus'; plus.dataset.tap = '1'; plus.dataset.act = 'newOption'; plus.dataset.estplus = '1';
+      plus.setAttribute('role', 'button'); plus.setAttribute('aria-label', 'Add option');
+      plus.innerHTML = '<span class="mi">add_circle_outline</span>';
+      hrow.appendChild(plus);
+    } else MISS.push('est-draft :: options head');
+    optList.classList.add('fe-opts');
+    if (optAddBtn && optAddBtn.parentElement === optList) optAddBtn.classList.add('fj-gone');
+    // Deposit: the title and the help move into the card
+    var down = planRefs && planRefs.down, dcard = down && down.parentElement;
+    var dhead = sel(sc, 'Deposit').filter(function (e) { return e.parentElement === sc; })[0];
+    if (dcard && dhead) {
+      var why = dhead.nextElementSibling;
+      dcard.dataset.depcard = '1'; dcard.classList.add('fe-depcard');
+      var dh = document.createElement('div'); dh.className = 'fe-dephead';
+      dhead.removeAttribute('style'); dhead.className = 'fe-h';
+      dh.appendChild(dhead);
+      var val = document.createElement('span'); val.dataset.depval = '1'; val.className = 'fe-pillval';
+      dh.appendChild(val);
+      dcard.insertBefore(dh, dcard.firstChild);
+      if (why && why !== dcard) { why.removeAttribute('style'); why.className = 'fe-help'; dcard.insertBefore(why, dh.nextSibling); }
+      paintDeposit();
+    } else MISS.push('est-draft :: deposit card');
+    // the footer: the two buttons in one row, the paper line under them
+    paintOptions();          // the footer's "Add option" is made on a paint
+    paintDraftAction();
+    var foot = optSendBtn;
+    while (foot && foot.parentElement && foot.parentElement !== root) foot = foot.parentElement;
+    if (optSendBtn && optAddSecondary && foot && foot !== optSendBtn) {
+      var row = document.createElement('div'); row.className = 'fe-estbtns';
+      row.appendChild(optAddSecondary); row.appendChild(optSendBtn);
+      var paper = $('[data-act="estPaper"]', foot);
+      while (foot.firstChild) foot.removeChild(foot.firstChild);
+      foot.removeAttribute('style'); foot.className = 'fg-sheetfoot fe-foot fe-estfoot';
+      foot.appendChild(row);
+      if (paper) foot.appendChild(paper);
+      paintOptions();
+      paintDraftAction();
+    } else MISS.push('est-draft :: footer');
+  })();
+
+  /* Figma 12.12 ("actions"): the option's menu is a sheet — a grabber, the
+     option's name and an X, and each action a bordered row of its own:
+     Edit, Duplicate, the note, the descriptions, Delete in red. Sending
+     and printing are the whole estimate's (QA 16.11, R-007.2; 11.12
+     review, item 7), so they open from "⋮" on the line under the tabs. */
+  (function () {
+    var menu = byId('ov-option-menu'), root = byId('est-draft'); if (!menu || !root) return;
+    var box = menu.children[1], card = box && box.firstElementChild, title = byId('optMenuName');
+    var cancel = box && box.lastElementChild !== card ? box.lastElementChild : null;
+    if (!card || !title) { MISS.push('ov-option-menu :: figma layout'); return; }
+    function tidy(r) {
+      var hid = r.style.display === 'none';
+      r.removeAttribute('style'); r.className = 'fe-act';
+      if (hid) r.style.display = 'none';
+      return r;
+    }
+    var ICON = { optMenuNote: 'note_alt', optMenuDesc: 'visibility' };
+    var whole = [], rows = [];
+    $$(':scope > div', card).forEach(function (r) {
+      if (r === title) return;
+      tidy(r);
+      var ic = $('.mi,.mif', r);
+      if (ic) { ic.removeAttribute('style'); if (ICON[r.dataset.act]) ic.textContent = ICON[r.dataset.act]; }
+      if (r.dataset.act === 'optMenuDel') r.classList.add('bad');
+      if (r.dataset.act === 'optMenuSms') r.style.display = 'none';   // R-007.2 / W-13: SMS is Pro
+      (/^optMenu(Mail|Sms|Print|Paper)$/.test(r.dataset.act || '') ? whole : rows).push(r);
+    });
+    function sheet(host, ttl, list, x) {
+      host.removeAttribute('style'); host.className = 'fm-sheet fe-menu';
+      host.innerHTML = '<div class="fg-grip"><div></div></div><div class="fg-sheethead"></div><div class="fm-sheetlist"></div>';
+      var hd = host.children[1];
+      ttl.removeAttribute('style'); ttl.className = 'fg-sheettitle';
+      hd.appendChild(ttl); hd.appendChild(x);
+      list.forEach(function (r) { host.children[2].appendChild(r); });
+    }
+    function closeX(el) {
+      el = el || document.createElement('span');
+      el.removeAttribute('style'); el.className = 'mi fg-x'; el.textContent = 'close';
+      el.dataset.tap = '1'; el.dataset.go = 'BACK';
+      el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Close');
+      return el;
+    }
+    sheet(box, title, rows, closeX(cancel));
+    // the estimate's own menu
+    var em = document.createElement('div');
+    em.className = 'overlay'; em.id = 'ov-est-menu';
+    em.innerHTML = '<div style="position:absolute;inset:0;background:rgba(28,43,58,.42)" data-tap="1" data-go="BACK"></div><div></div>';
+    ovLayer.appendChild(em);
+    INFO['ov-est-menu'] = { id: 'ov-est-menu', title: 'Estimate menu', section: 'app', tabs: false, overlay: true };
+    var et = document.createElement('span'); et.textContent = 'Estimate';
+    sheet(em.children[1], et, whole, closeX());
+    var strip = $('.fe-strip', root);
+    if (strip && whole.length) {
+      var k = document.createElement('span');
+      k.className = 'mi fe-stripmore'; k.textContent = 'more_vert';
+      k.dataset.tap = '1'; k.dataset.go = 'ov-est-menu';
+      k.setAttribute('role', 'button'); k.setAttribute('aria-label', 'Estimate actions');
+      strip.appendChild(k);
+    }
+  })();
+
+  /* Figma 12.12 ("estimate", empty): a small disc with its icon, the title
+     and the line of help in the middle, and the button held at the bottom
+     with no icon. The words stay the app's — "No estimate yet" and the
+     limit of options — and the estimate type is still asked first (11.12
+     review, item 8). */
+  (function () {
+    var root = byId('est-empty'); if (!root) return;
+    var ic = byIcon(root, 'request_quote')[0], disc = ic && ic.parentElement, box = disc && disc.parentElement;
+    var btn = $('[data-act="newOption"]', root), foot = btn && btn.parentElement;
+    if (!box || !foot) { MISS.push('est-empty :: figma layout'); return; }
+    box.removeAttribute('style'); box.className = 'fe-empty';
+    disc.removeAttribute('style'); disc.className = 'fe-emptyic';
+    ic.removeAttribute('style'); ic.textContent = 'pending_actions';
+    var t = disc.nextElementSibling, h = t && t.nextElementSibling;
+    if (t) { t.removeAttribute('style'); t.className = 'fe-emptyt'; }
+    if (h) { h.removeAttribute('style'); h.className = 'fe-emptys'; }
+    foot.removeAttribute('style'); foot.className = 'fg-sheetfoot fe-foot';
+    btn.removeAttribute('style'); btn.className = 'fg-primary';
+  })();
+
+  /* The estimate's states the frames do not draw — the customer's screen
+     with the options and the signature, and the approved estimate — keep
+     their content and wear the same parts as the drawn ones: the line
+     under the tabs, the option card with quantity pills, headings in the
+     cards' own weight, the signature on a tinted box, plain outlined
+     buttons. */
+  (function () {
+    var apr = byId('est-approved');
+    if (apr) {
+      var pv = $('[data-go="est-preview"]', apr), strip = pv && pv.parentElement;
+      if (strip) strip.classList.add('fe-strip');
+      var sc = $$('.sc', apr).filter(function (e) { return /overflow-y/.test(e.getAttribute('style') || ''); })[0];
+      if (sc) sc.classList.add('fe-page', 'fe-apr');
+      var chg = $('[data-act="estChanges"]', apr); if (chg) chg.classList.add('fe-outbtn');
+      var mail = sc && $('[data-act="optMenuMail"]', sc); if (mail) mail.parentElement.classList.add('fe-btnrow');
+    }
+    var cust = byId('est-customer');
+    if (cust) {
+      var csc = $('.sc', cust); if (csc) csc.classList.add('fe-cust');
+    }
+  })();
+
+  /* Saving an option, the customer's signature and a payment each land on
+     their screen as the only one in the history, so the header's back
+     arrow had nothing to go back to — and inside a job there is no bottom
+     navigation any more (Figma 12.12), which left no way out of the job.
+     With nothing behind it, the arrow leaves the job for the tab it was
+     opened from. */
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('.fj-head [data-go="BACK"]');
+    if (!a || stack.length > 1 || !isJobScreen(curPage())) return;
+    ev.stopPropagation(); ev.preventDefault();
+    var t = tabOrigin;
+    go(t && t !== 'home' && byId(t) ? t : homeScreen(), 'tab');
+  }, true);
+
   boot();
 
   if (MISS.length) console.warn('[proto] unmatched selectors (' + MISS.length + '):\n' + MISS.join('\n'));
@@ -16537,5 +16910,6 @@
     var x = $('.fg-sheethead .fg-x', cat);
     if (x) x.textContent = document.body.dataset.pb ? 'chevron_left' : 'close';
   }, true);
+
   window.__proto = { go: go, back: back, state: state, miss: MISS };
 })();
