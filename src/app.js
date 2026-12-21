@@ -290,7 +290,7 @@
     return 'fin-empty';
   }
   function homeScreen() { return state.onsite ? 'home-active' : 'home'; }
-  var SHEET_PAGES = { photos: 1, files: 1, 'image-desc': 1, 'cust-jobs': 1, 'est-catalog': 1, 'est-custom-item': 1 };
+  var SHEET_PAGES = { photos: 1, files: 1, 'image-desc': 1, 'cust-jobs': 1, 'est-catalog': 1, 'est-custom-item': 1, 'hist-filters': 1 };
 
   /* ---------- router ---------- */
   var stack = [];
@@ -410,7 +410,7 @@
     home: 'home', 'home-active': 'home',
     'more-profile': 'more', 'more-settings': 'more', 'more-terms': 'more', 'more-privacy': 'more', 'more-delete': 'more', 'more-equipment': 'more', 'more-assets': 'more',
     'more-notifications': 'more', 'more-offline': 'more', 'more-help': 'more',
-    'more-language': 'more', 'more-lock': 'more', 'more-devices': 'more', 'more-perm': 'more', 'more-legal': 'more', 'more-schedule': 'more', 'demo-tz': 'more', 'demo-tmp': 'more', 'more-safety': 'more', 'more-tutorials': 'more', 'more-storage': 'more', 'more-appearance': 'more', 'more-security': 'more', 'more-permissions': 'more',
+    'more-language': 'more', 'more-lock': 'more', 'more-devices': 'more', 'more-perm': 'more', 'more-legal': 'more', 'more-schedule': 'more', 'demo-tz': 'more', 'demo-tmp': 'more', 'more-safety': 'more', 'more-tutorials': 'more', 'more-storage': 'more', 'more-appearance': 'more', 'more-security': 'more', 'more-permissions': 'more', 'more-password': 'more',
     history: 'history', 'hist-filters': 'history', 'hist-search': 'history',
     'period-quarter': 'home', 'period-week': 'home',
     chat: 'chat', 'chat-thread': 'chat', timesheet: 'timesheet', more: 'more'
@@ -4472,6 +4472,7 @@
     '<div data-cficon class="fg-picon" style="display:none"><span class="mi"></span></div>' +
     '<div data-cftitle style="font:600 18px/1.25 Geist;padding:8px 0 8px"></div>' +
     '<div data-cftext style="font:400 14.5px/1.5 Geist;color:#546478;text-wrap:pretty;padding-bottom:16px"></div>' +
+    '<div data-cfextra></div>' +
     '<div data-act="confirmOk" data-tap="1" style="height:52px;display:flex;align-items:center;justify-content:center;border-radius:11px;font:600 16px/1 Geist;color:#fff;background:#16A34A"></div>' +
     '<div data-act="confirmAlt" data-tap="1" style="height:48px;display:flex;align-items:center;justify-content:center;border-radius:11px;font:600 15px/1 Geist;color:#4A6FA5;background:#fff;border:1px solid #C8D5E8;margin-top:10px"></div>' +
     '<div data-back data-tap="1" style="height:44px;display:flex;align-items:center;justify-content:center;font:500 14.5px/1 Geist;color:#546478;margin-top:4px">Cancel</div></div>';
@@ -4494,6 +4495,13 @@
     $('.mi', ic).textContent = o.icon || '';
     confirmEl.classList.toggle('fg-centred', !!o.icon);
     alt.classList.toggle('fg-textbtn', !!o.altText);
+    // Figma 12.12, the log-out sheets: Cancel and the action side by side, a
+    // red-tinted icon for the refusal, a progress block under the text
+    confirmEl.classList.toggle('fm-cf', !!o.fm);
+    confirmEl.classList.toggle('fm-row', !!o.row);
+    ic.classList.toggle('fm-bad', o.iconTone === 'bad');
+    $('[data-cfextra]', confirmEl).innerHTML = o.extra || '';
+    toggleDisplay($$('[data-back]', confirmEl)[1], o.cancel !== null);
     confirmCb = { ok: o.onOk || null, alt: o.onAlt || null, cancel: o.onCancel || null };
     go('ov-confirm', 'overlay');
   }
@@ -5650,12 +5658,19 @@
       date.textContent = dayLabel(HIST_AGO[i]);
 
       var t = norm(badge.textContent);
-      badge.setAttribute('style', 'font:600 11.5px/1 Geist;color:#fff;border-radius:5px;' +
-        'padding:5px 8px;white-space:nowrap;background:' + (TYPE_FILL[t] || '#546478'));
+      /* Figma 12.12 (6365:109179): the date over the name, the problem with a
+         pale type tag at the right, the address and the phone as plain lines
+         between rules, a neutral "Job Details". The ⋮ stays where the design
+         has "Ask to reopen" (PM, 11.12: not on the cards). */
+      card.className = 'fm-hcard'; card.removeAttribute('style');
+      head.className = 'fm-hhead'; head.removeAttribute('style');
+      name.removeAttribute('style'); date.removeAttribute('style');
+      typeRow.className = 'fm-hrow'; typeRow.removeAttribute('style');
+      if (typeRow.children[0]) typeRow.children[0].removeAttribute('style');
+      badge.className = 'fm-tag blue'; badge.removeAttribute('style');
+      [card.children[2], card.children[3]].forEach(function (r, k) { if (r) { r.className = 'fm-hline' + (k ? ' tel' : ''); r.removeAttribute('style'); } });
 
-      link.setAttribute('style', 'height:38px;padding:0 15px;display:flex;align-items:center;' +
-        'background:#fff;border:1px solid #C8D5E8;color:#4A6FA5;border-radius:9px;' +
-        'font:600 13.5px/1 Geist');
+      link.className = 'fm-hbtn'; link.removeAttribute('style');
       link.dataset.tap = '1';
       link.dataset.act = 'histDetails';
 
@@ -5665,14 +5680,12 @@
       if (t !== 'Estimate' && /\u2013|–/.test(money)) money = DECIDED[norm(name.textContent)] || money.split(/\s*[\u2013–]\s*/)[0];
       // on a narrow phone the range used to break mid-number; the label gives
       // way first and the figure stays in one piece
-      foot.setAttribute('style', 'display:flex;justify-content:space-between;align-items:center;' +
-        'gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #EDF0F5');
-      link.style.flex = 'none';
-      price.setAttribute('style', 'text-align:right;font:500 13px/1.35 Geist;color:#546478');
+      foot.className = 'fm-hfoot'; foot.removeAttribute('style');
+      price.setAttribute('style', 'text-align:right;font:400 14px/1.35 Geist;color:#546478');
       // M4-15 (#63): "Price range" only for an undecided estimate's span;
       // a job with one sum reads "Amount"
       price.innerHTML = '<span>' + (/\u2013|–/.test(money) ? 'Price range: ' : 'Amount: ') + '</span>' +
-        '<span data-money style="font:600 13.5px/1.35 Geist;color:#1A2332;white-space:nowrap"></span>';
+        '<span data-money style="font:600 14.5px/1.35 Geist;color:#1A2332;white-space:nowrap"></span>';
       $('[data-money]', price).textContent = money;
 
       var who = norm(name.textContent);
@@ -5686,7 +5699,7 @@
       kebab.dataset.tap = '1';
       kebab.dataset.act = 'histMenu';
       kebab.dataset.job = who;
-      kebab.setAttribute('style', 'font-size:21px;color:#8A97A8;margin-left:2px');
+      kebab.setAttribute('style', 'font-size:21px;color:#1A2332');
       kebab.textContent = 'more_vert';
       head.appendChild(kebab);
 
@@ -5716,7 +5729,6 @@
         if (typeRow.children[0]) typeRow.children[0].textContent = j.brief || '';
         var badge = typeRow.children[1];
         badge.textContent = j.type || 'Demand Service';
-        badge.style.background = TYPE_FILL[j.type] || '#546478';
         $$('span,div', c).forEach(function (e) {
           if (e.children.length) return;
           var t = norm(e.textContent);
@@ -5735,25 +5747,24 @@
 
     /* The period was a segmented control over a list it could not change.
        Pills, the way the board draws them, and they pick what is shown. */
+    /* Figma 12.12 (6365:108678): one grey bar — Today, Week, Month, Quarter
+       and the ⋮ inside it; the picked one is a blue block. */
     var pills = $$(':scope > div', strip);
-    strip.setAttribute('style', 'display:flex;align-items:center;gap:7px;margin:0 16px 12px;flex:none');
-    var PILL_ON = 'flex:1;text-align:center;padding:10px 0;border-radius:18px;' +
-      'font:600 13px/1 Geist;color:#fff;background:#4A6FA5';
-    var PILL_OFF = 'flex:1;text-align:center;padding:10px 0;border-radius:18px;' +
-      'font:500 13px/1 Geist;color:#546478;background:#fff;border:1px solid #DDE3EE';
+    strip.className = 'fm-hseg'; strip.removeAttribute('style');
+    pills.forEach(function (p) { p.removeAttribute('style'); });
 
     var more = document.createElement('div');
     more.dataset.tap = '1';
     more.dataset.go = 'ov-histperiod';
     more.dataset.mode = 'overlay';
-    more.setAttribute('style', 'flex:none;width:38px;height:38px;display:flex;align-items:center;' +
-      'justify-content:center;border-radius:19px;background:#fff;border:1px solid #DDE3EE;color:#546478');
+    more.className = 'fm-hmore';
     more.innerHTML = '<span class="mi" style="font-size:20px">more_vert</span>';
     strip.appendChild(more);
 
+    // the empty period: a round icon and one bold line, in the middle
     var empty = document.createElement('div');
-    empty.setAttribute('style', 'padding:34px 20px;text-align:center;font:400 14px/1.5 Geist;color:#8A97A8');
-    empty.textContent = 'No completed jobs in this period';
+    empty.className = 'fj-noteempty';
+    empty.innerHTML = '<div class="fj-noteic"><span class="mi">work_outline</span></div><span style="text-align:center;padding:0 12px"></span>';
     list.appendChild(empty);
 
     paintHistory = function () {
@@ -5761,7 +5772,7 @@
       pills.forEach(function (p) {
         var on = norm(p.textContent) === histPeriod;
         if (on) named = true;
-        p.setAttribute('style', on ? PILL_ON : PILL_OFF);
+        p.classList.toggle('on', on);
       });
       doneCards();
       var cut = HIST_DAYS[histPeriod];
@@ -5771,12 +5782,12 @@
         c.el.hidden = c.ago > cut || (!!histName && c.name !== histName);
         if (!c.el.hidden) shown++;
       });
-      empty.hidden = shown > 0;
-      empty.textContent = histName ? 'No completed jobs for ' + histName + ' in this period' : 'No completed jobs in this period';
+      empty.style.display = shown > 0 ? 'none' : 'flex';
+      empty.lastElementChild.textContent = histName ? 'No completed jobs for ' + histName + ' in this period' : 'No completed jobs in this period';
       var nb = $('[data-histname]', root);
       if (!nb) {
         nb = document.createElement('div'); nb.dataset.histname = '1'; nb.dataset.tap = '1';
-        nb.setAttribute('style', 'display:flex;align-items:center;gap:8px;margin:0 16px 10px;padding:9px 12px;border-radius:10px;background:#EBF0F8;color:#4A6FA5;font:600 13.5px/1.2 Geist;flex:none');
+        nb.setAttribute('style', 'display:flex;align-items:center;gap:8px;margin:0 12px 10px;padding:9px 12px;border-radius:8px;background:#E1E9F4;border:1px solid #9DB4D6;color:#3D5F94;font:500 13.5px/1.2 Geist;flex:none');
         strip.parentElement.insertBefore(nb, strip.nextSibling);
         nb.addEventListener('click', function () { histName = ''; paintHistory(); });
       }
@@ -5784,14 +5795,26 @@
       nb.children[1].textContent = histName;
       toggleDisplay(nb, !!histName);
       // a period the pills cannot name still has to look chosen
-      more.style.background = named ? '#fff' : '#EBF0F8';
-      more.style.borderColor = named ? '#DDE3EE' : '#C8D5E8';
+      more.classList.toggle('on', !named);
       $$('[data-histperiod]').forEach(function (r) {
-        var on = r.dataset.histperiod === histPeriod;
-        r.style.background = on ? '#F2F5F9' : '';
-        $('.mi,.mif', r).style.visibility = on ? 'visible' : 'hidden';
+        var on = r.dataset.histperiod === histPeriod, ic = $('.mi,.mif', r);
+        ic.className = on ? 'mif' : 'mi';
+        ic.textContent = on ? 'radio_button_checked' : 'radio_button_unchecked';
       });
     };
+
+    /* Figma 12.12: the title, the icons, the period bar and the list sit in one white card */
+    (function () {
+      var shell = document.createElement('div'); shell.className = 'fm-hshell';
+      var hd = root.firstElementChild;
+      while (root.firstChild) shell.appendChild(root.firstChild);
+      root.appendChild(shell);
+      list.className = 'sc fm-hlist'; list.removeAttribute('style');
+      if (!hd || hd === strip) return;
+      hd.className = 'fm-hhd'; hd.removeAttribute('style');
+      if (hd.firstElementChild) hd.firstElementChild.removeAttribute('style');
+      $$('.mi', hd).forEach(function (ic) { ic.removeAttribute('style'); if (norm(ic.textContent) === 'tune') ic.textContent = 'filter_alt'; });
+    })();
 
     strip.addEventListener('click', function (ev) {
       var p = ev.target.closest('div');
@@ -5857,10 +5880,8 @@
       var r = document.createElement('div');
       r.dataset.tap = '1';
       r.dataset.histperiod = p;
-      r.setAttribute('style', 'display:flex;align-items:center;gap:12px;padding:16px 18px;' +
-        'font:500 15.5px/1 Geist;border-bottom:1px solid #EDF0F5');
-      r.innerHTML = '<span class="mif" style="font-size:20px;color:#4A6FA5;width:22px">check</span>' +
-        '<span></span>';
+      r.className = 'fg-radio';     // Figma 12.12 (6373:109712): a radio card per period
+      r.innerHTML = '<span class="mi">radio_button_unchecked</span><span></span>';
       r.children[1].textContent = p;
       list.appendChild(r);
     });
@@ -6213,16 +6234,16 @@
   var resetChips = (function () {
     var root = byId('hist-filters'); if (!root) return function () { };
     var GROUPS = [
-      { labels: ['Draft', 'Sent', 'Approved', 'Declined', 'Changes requested', 'Updated'], on: { Sent: true, Approved: true } },
+      // the web's five statuses, as the design lists them ("Updated" was asked for here and is not one — the group fell through)
+      { labels: ['Draft', 'Sent', 'Approved', 'Declined', 'Changes requested'], on: { Sent: true, Approved: true } },
       { labels: ['Demand Service', 'Maintenance', 'Estimate', 'Install'], on: {} }
     ];
     var all = [];
     function paint(b, on) {
       b.dataset.on = on ? '1' : '0';
-      b.setAttribute('style', 'display:flex;align-items:center;gap:12px;padding:12px 2px;' +
-        'font:500 15px/1 Geist;color:#1A2332');
-      b.innerHTML = '<span class="mi" style="font-size:23px;color:' +
-        (on ? '#4A6FA5' : '#A9B4C2') + '">' +
+      // Figma 12.12 (6373:110185): each option is a bordered row with a square checkbox
+      b.className = 'fg-radio fm-check'; b.removeAttribute('style');
+      b.innerHTML = '<span class="' + (on ? 'mif' : 'mi') + '">' +
         (on ? 'check_box' : 'check_box_outline_blank') + '</span><span></span>';
       b.lastElementChild.textContent = b.dataset.label;
     }
@@ -6271,12 +6292,12 @@
     var row = document.createElement('div');
     row.setAttribute('style', 'position:relative;height:36px;margin:6px 4px 2px');
     var RANGE = 'position:absolute;left:0;right:0;top:8px;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none;accent-color:#4A6FA5';
-    row.innerHTML = '<div style="position:absolute;left:0;right:0;top:16px;height:4px;border-radius:2px;background:#DDE3EE"></div>' +
-      '<div data-pfill style="position:absolute;top:16px;height:4px;border-radius:2px;background:#4A6FA5"></div>' +
+    row.innerHTML = '<div style="position:absolute;left:0;right:0;top:17px;height:2px;border-radius:1px;background:#DDE3EE"></div>' +
+      '<div data-pfill style="position:absolute;top:17px;height:2px;border-radius:1px;background:#4A6FA5"></div>' +
       '<input data-pmin type="range" step="100" style="' + RANGE + '">' +
       '<input data-pmax type="range" step="100" style="' + RANGE + '">' +
-      '<style>#hist-filters input[type=range]::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:22px;height:22px;border-radius:11px;background:#fff;border:2px solid #4A6FA5;box-shadow:0 1px 3px rgba(0,0,0,.2)}' +
-      '#hist-filters input[type=range]::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:9px;background:#fff;border:2px solid #4A6FA5}</style>';
+      '<style>#hist-filters input[type=range]::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:18px;height:18px;border-radius:9px;background:#4A6FA5;border:2px solid #4A6FA5;box-shadow:0 1px 3px rgba(0,0,0,.2)}' +
+      '#hist-filters input[type=range]::-moz-range-thumb{pointer-events:auto;width:14px;height:14px;border-radius:9px;background:#4A6FA5;border:2px solid #4A6FA5}</style>';
     card.appendChild(row);
     var ends = document.createElement('div');
     ends.setAttribute('style', 'display:flex;justify-content:space-between;font:500 12px/1 Geist;color:#8A97A8;margin:2px 4px 0');
@@ -6294,7 +6315,7 @@
       // the handles never cross: the one being dragged stops at the other
       if (a > b) { if (ev && ev.target === lo) lo.value = a = b; else hi.value = b = a; }
       value.textContent = money(a) + ' – ' + money(b);
-      value.style.color = '#4A6FA5';
+      value.style.color = '#1A2332';
       fill.style.left = (a / MAX * 100) + '%'; fill.style.right = (100 - b / MAX * 100) + '%';
     }
     [lo, hi].forEach(function (e) { e.addEventListener('input', paint); });
@@ -6313,15 +6334,30 @@
       .observe(hf, { attributes: true, attributeFilter: ['class'] });
   })();
 
-  /* the header says what Reset does, and leaves the way it came */
+  /* Figma 12.12 (6373:110185): Filter is a sheet over History — the title
+     and an X, the groups as cards, "Reset filters" and "Apply" at the foot. */
   (function () {
     var root = byId('hist-filters'); if (!root) return;
-    var back = byIcon(root, 'close')[0];
-    if (back) back.textContent = 'arrow_back';
-    var reset = sel(root, 'Reset')[0];
-    if (!reset) { MISS.push('hist-filters :: reset'); return; }
-    reset.setAttribute('style', 'display:flex;align-items:center;gap:5px;font:600 14px/1 Geist;color:#4A6FA5');
-    reset.innerHTML = '<span class="mi" style="font-size:18px">close</span>Reset filters';
+    var kids = $$(':scope > div', root), head = kids[0], body = kids[1], foot = kids[2];
+    var x = head && byIcon(head, 'close')[0];
+    var reset = head && sel(head, 'Reset')[0];
+    var apply = foot && foot.firstElementChild;
+    if (!x || !reset || !apply || !body) { MISS.push('hist-filters :: reset'); return; }
+    var sheet = document.createElement('div'); sheet.className = 'fg-sheet';
+    sheet.innerHTML = '<div class="fg-grip"><div></div></div>';
+    while (root.firstChild) sheet.appendChild(root.firstChild);
+    root.appendChild(sheet);
+    head.className = 'fg-sheethead fg-inset'; head.removeAttribute('style');
+    var ttl = $$('span', head).filter(function (e) { return e !== x && e !== reset; })[0];
+    if (ttl) { ttl.className = 'fg-sheettitle'; ttl.removeAttribute('style'); }
+    x.className = 'mi fg-x'; x.removeAttribute('style'); x.dataset.back = ''; x.dataset.tap = '1';
+    x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Close');
+    head.appendChild(x);
+    body.className = 'sc fm-fbody'; body.removeAttribute('style');
+    foot.className = 'fg-sheetfoot fj-foot2 fm-ffoot'; foot.removeAttribute('style');
+    reset.className = 'fg-textbtn2'; reset.removeAttribute('style'); reset.textContent = 'Reset filters';
+    foot.insertBefore(reset, apply);
+    apply.className = 'fg-primary'; apply.removeAttribute('style'); apply.textContent = 'Apply';
   })();
   switches('rc-tech');
   var resetSwitches = switches('hist-filters');
@@ -7072,8 +7108,8 @@
   function paintLastSync() {
     var st = syncState();
     var t = byId('moreSyncTitle'); if (t) t.textContent = st.text;
-    var ic = byId('moreSyncIcon'); if (ic) { ic.textContent = st.icon; ic.style.color = st.tone === 'warn' ? '#D97706' : st.tone === 'bad' ? '#DC2626' : '#4A6FA5'; }
-    var e = byId('moreLastSync'); if (e && lastSyncAt) e.textContent = 'Last sync Today ' + lastSyncAt;
+    var ic = byId('moreSyncIcon'); if (ic) { ic.textContent = st.icon; ic.style.background = ic.style.borderColor = st.tone === 'warn' ? '#D97706' : st.tone === 'bad' ? '#DC2626' : '#4A6FA5'; }
+    var e = byId('moreLastSync'); if (e && lastSyncAt) e.textContent = 'Last synced today ' + lastSyncAt;
     var w = byId('offWaiting'); if (w) w.textContent = net.queue ? net.queue + (net.queue === 1 ? ' change' : ' changes') : 'Nothing';
   }
   function goOffline() { net.online = false; net.syncing = false; paintNet(); }
@@ -12422,6 +12458,66 @@
     toast('Password updated — you’re signed in', 'lock_reset');
   });
 
+  /* Figma 12.12 (6458:142096): Change password is a screen of Settings —
+     the old password, the new one against the web's rule, and it again.
+     The design draws only the filled, valid state; the states it leaves
+     out (a wrong old password, a rule not met, no match) are the same as
+     on "Set new password". The demo account's password is the sign-in one. */
+  function cpPaint() {
+    var v = byId('cp-a').value, w = byId('cp-b').value;
+    PW_RULES.forEach(function (r) {
+      var e = $('#cp-rules [data-rule="' + r[0] + '"]'); if (!e) return;
+      var on = r[1](v);
+      e.classList.toggle('ok', on);
+      $('.mi', e).textContent = on ? 'check_circle' : 'cancel';
+    });
+    var b = byId('cp-b');
+    if (!w) { byId('cp-ok').style.display = 'none'; byId('cp-e').classList.remove('on'); b.classList.remove('bad'); return; }
+    var same = v === w;
+    byId('cp-ok').style.display = same ? 'block' : 'none';
+    byId('cp-e').textContent = 'Passwords do not match';
+    byId('cp-e').classList.toggle('on', !same);
+    b.classList.toggle('bad', !same);
+  }
+  ACT.openChangePass = function () {
+    ['cp-old', 'cp-a', 'cp-b'].forEach(function (id) { var i = byId(id); i.value = ''; i.type = 'password'; i.classList.remove('bad'); });
+    $$('.cp-eye').forEach(function (e) { e.textContent = 'visibility_off'; });
+    byId('cp-old-e').classList.remove('on');
+    cpPaint();
+    go('more-password', 'push');
+  };
+  (function () {
+    if (!byId('cp-go')) return;
+    byId('cp-a').addEventListener('input', cpPaint);
+    byId('cp-b').addEventListener('input', cpPaint);
+    byId('cp-old').addEventListener('input', function () { this.classList.remove('bad'); byId('cp-old-e').classList.remove('on'); });
+    $$('.cp-eye').forEach(function (eye) {
+      eye.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var i = byId(eye.dataset.for), on = i.type === 'password';
+        i.type = on ? 'text' : 'password'; eye.textContent = on ? 'visibility' : 'visibility_off';
+      });
+    });
+    byId('cp-go').addEventListener('click', function () {
+      var o = byId('cp-old'), a = byId('cp-a'), b = byId('cp-b');
+      var oe = byId('cp-old-e');
+      if (!o.value) { oe.textContent = 'Enter your current password'; oe.classList.add('on'); o.classList.add('bad'); return; }
+      var miss = pwMissing(a.value);
+      var ok = !miss.length && a.value === b.value;
+      byId('cp-e').classList.toggle('on', !ok);
+      byId('cp-e').textContent = miss.length ? miss[0][2] : (a.value !== b.value ? 'Passwords do not match' : '');
+      byId('cp-ok').style.display = 'none';
+      a.classList.toggle('bad', !!miss.length);
+      b.classList.toggle('bad', !ok && !miss.length);
+      if (!ok) return;
+      if (!net.online) { toast('Changing the password needs a connection', 'cloud_off'); return; }
+      if (o.value !== 'vision360') { oe.textContent = 'That is not your current password'; oe.classList.add('on'); o.classList.add('bad'); return; }
+      o.value = ''; a.value = ''; b.value = '';
+      back();
+      toast('Password changed', 'lock_reset');
+    });
+  })();
+
   /* Marek, Nov 5 (#16): Call dispatch was buried in Help & support. One
      tap from the header of every job screen and from Home's own heading. */
   ACT.callDispatch = function () { toast('Calling dispatch — (813) 555-0100', 'call'); };
@@ -12457,8 +12553,8 @@
      ========================================================= */
   var demoManager = false;
   var PERMS = [
-    { key: 'schedule', icon: 'calendar_month', name: 'My schedule', sub: 'Your jobs, day by day', all: true },
-    { key: 'pricebook', icon: 'menu_book', name: 'Price book items', sub: 'Customer prices, no cost', all: true },
+    { key: 'schedule', icon: 'calendar_today', name: 'My schedule', sub: 'Your jobs, day by day', all: true },
+    { key: 'pricebook', icon: 'paid', name: 'Price book items', sub: 'Customer prices, no cost', all: true },
   ];
 
 
@@ -12495,7 +12591,7 @@
       var go = x.key === 'schedule' ? ' data-act="openSchedule"'
         : x.key === 'pricebook' ? ' data-go="est-catalog" data-mode="push" data-pbbrowse="1"'
           : ' data-act="openPerm" data-perm="' + x.key + '"';
-      return '<div class="rowi"' + go + '><span class="mi">' + x.icon + '</span><span class="t">' + x.name +
+      return '<div class="rowi"' + go + '><span class="mi fm-ic">' + x.icon + '</span><span class="t">' + x.name +
         '<small>' + x.sub + '</small></span>' + tagHtml(x.tag) + '<span class="mi ch">chevron_right</span></div>';
     }).join('');
   }
@@ -12503,27 +12599,33 @@
   ACT.helpReport = function (el) {
     var feature = el.dataset.kind === 'feature';
     var sh = sheetEl('ov-helpreport'), b = $('[data-sheetbody]', sh);
-    b.innerHTML = '<div style="display:flex;justify-content:center;padding:0 0 10px"><div style="width:38px;height:4px;border-radius:2px;background:#DDE3EE"></div></div>' +
-      '<div style="font:600 18px/1.25 Geist">' + (feature ? 'Feature request' : 'Report a problem') + '</div>' +
-      '<div style="font:400 13.5px/1.45 Geist;color:#546478;margin:5px 0 12px">' + (feature ? 'What would make your day easier? It goes to your company and to the Vision 360 team.' : 'What went wrong? It goes to your company and to Vision 360 support, with the details below.') + '</div>' +
-      '<textarea data-hrtext class="inp" rows="3" placeholder="' + (feature ? 'e.g. Show the gate code on Home' : 'e.g. Photos don’t upload on job 10512-J02') + '" style="width:100%;height:auto;padding:11px 12px;font:400 15px/1.5 Geist;resize:none"></textarea>' +
+    /* Figma 12.12 (6437:140008, 6437:140365): the title with an X and a line
+       under it, a clip for the screenshot, Cancel and Send side by side.
+       The PM's (11.12): "Vision360" in one word, the details the text
+       promises stay under the link, and Send is pale until a line is written. */
+    b.className = 'fm-form';
+    b.innerHTML = '<div class="fg-grip"><div></div></div>' +
+      '<div class="fg-sheethead"><span class="fg-sheettitle">' + (feature ? 'Feature request' : 'Report a problem') + '</span><span class="mi fg-x" data-back data-tap="1" role="button" aria-label="Close">close</span></div>' +
+      '<div class="fm-intro">' + (feature ? 'What would make your day easier? It goes to your company and to the Vision360 team.' : 'What went wrong? It goes to your company and to Vision360 support, with the details below.') + '</div>' +
+      '<textarea data-hrtext class="fj-inp fj-area" rows="4" placeholder="' + (feature ? 'e.g. show the gate code on Home' : 'e.g. photos don’t upload on job 10512-J02') + '"></textarea>' +
       // M12-2: a screenshot if he wants one, and — on a problem — what the app adds by itself
-      '<div data-tap="1" data-hrshot style="display:flex;align-items:center;gap:8px;margin-top:10px;font:600 14px/1 Geist;color:#4A6FA5"><span class="mi" style="font-size:19px">add_photo_alternate</span><span>Add a screenshot (optional)</span></div>' +
-      (feature ? '' : '<div style="margin-top:10px;padding:10px 12px;background:#F5F7FA;border:1px solid #DDE3EE;border-radius:9px;font:400 12px/1.45 Geist;color:#546478">Sent with it: Vision 360 2.4.1 (2411) · Samsung Galaxy S23 · ' +
+      '<div data-tap="1" data-hrshot class="fm-attach"><span class="mi">attach_file</span><span>Add a screenshot</span></div>' +
+      (feature ? '' : '<div class="fm-sentwith">Sent with it: Vision360 2.4.1 (2411) · Samsung Galaxy S23 · ' +
         (syncQ.length ? syncQ.length + ' waiting to sync' : 'nothing waiting to sync') + ' · last sync ' + lastSyncAt + '</div>') +
-      '<div data-tap="1" data-hrgo style="height:52px;display:flex;align-items:center;justify-content:center;margin-top:12px;border-radius:11px;background:#4A6FA5;color:#fff;font:600 16px/1 Geist">Send</div>' +
-      '<div data-back data-tap="1" style="height:44px;display:flex;align-items:center;justify-content:center;font:500 14.5px/1 Geist;color:#546478;margin-top:4px">Cancel</div>';
+      '<div class="fm-foot"><span class="fg-textbtn2" data-back data-tap="1">Cancel</span><span class="fg-primary fg-off" data-hrgo data-tap="1">Send</span></div>';
     var shot = false;
+    var hrText = $('[data-hrtext]', b), hrGo = $('[data-hrgo]', b);
+    hrText.addEventListener('input', function () { hrGo.classList.toggle('fg-off', !norm(hrText.value)); });
     b.onclick = function (ev) {
       var sh0 = ev.target.closest('[data-hrshot]');
       if (sh0) {
         shot = !shot;
-        sh0.innerHTML = shot ? '<span class="mif" style="font-size:19px;color:#16A34A">image</span><span style="flex:1;color:#1A2332">Screenshot attached</span><span class="mi" style="font-size:19px;color:#8A97A8">close</span>'
-          : '<span class="mi" style="font-size:19px">add_photo_alternate</span><span>Add a screenshot (optional)</span>';
+        sh0.innerHTML = shot ? '<span class="mif" style="color:#16A34A">image</span><span style="flex:1;color:#1A2332">Screenshot attached</span><span class="mi" style="color:#8A97A8">close</span>'
+          : '<span class="mi">attach_file</span><span>Add a screenshot</span>';
         return;
       }
       if (!ev.target.closest('[data-hrgo]')) return;
-      if (!norm($('[data-hrtext]', b).value)) { toast('Write a line first', 'edit'); return; }
+      if (!norm(hrText.value)) { toast('Write a line first', 'edit'); return; }
       // M12-2: five reports in ten minutes from one phone; the sixth waits, and what he wrote stays
       var now = Date.now();
       helpSent = helpSent.filter(function (t) { return now - t < 600000; });
@@ -12531,7 +12633,7 @@
       helpSent.push(now); remember('helpSent', helpSent);
       closeOverlays(true);
       if (!net.online) { toast('Will send when online', 'cloud_off'); return; }
-      toast('Sent — thank you', feature ? 'lightbulb' : 'bug_report');
+      toast('Sent — thank you', feature ? 'lightbulb' : 'flag');
     };
     go('ov-helpreport', 'overlay');
   };
@@ -12624,29 +12726,24 @@
     for (var k = 0; k < 7; k++) {
       var d = new Date(mon); d.setDate(mon.getDate() + k);
       var on = sameDay(d, schedSel), isToday = sameDay(d, today), has = schedItems(d).length > 0;
-      html += '<div data-tap="1" data-act="schedPick" data-day="' + d.getTime() + '" style="display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 0 7px;border-radius:10px;' +
-        (on ? 'background:#4A6FA5;color:#fff' : isToday ? 'background:#EBF0F8;color:#1A2332' : 'color:#1A2332') + '">' +
-        '<span style="font:500 11.5px/1 Geist;' + (on ? 'color:#DCE6F5' : 'color:#8A97A8') + '">' + DOW[d.getDay()] + '</span>' +
-        '<span style="font:600 16px/1 Geist">' + d.getDate() + '</span>' +
-        '<span style="width:5px;height:5px;border-radius:3px;background:' + (has ? (on ? '#fff' : '#4A6FA5') : 'transparent') + '"></span></div>';
+      // Figma 12.12: the picked day is a pale outlined box; today keeps its own mark (blue, bold)
+      html += '<div data-tap="1" data-act="schedPick" data-day="' + d.getTime() + '" class="fm-wd' + (on ? ' on' : '') + (isToday ? ' today' : '') + '">' +
+        '<span>' + DOW[d.getDay()] + '</span><b>' + d.getDate() + '</b><i' + (has ? ' class="has"' : '') + '></i></div>';
     }
     strip.innerHTML = html;
     var diff = Math.round((schedSel - today) / 86400000);
     byId('schedDay').textContent = (diff === 0 ? 'Today · ' : diff === 1 ? 'Tomorrow · ' : diff === -1 ? 'Yesterday · ' : '') +
       DOW[schedSel.getDay()] + ', ' + MONTHS[schedSel.getMonth()].slice(0, 3) + ' ' + schedSel.getDate();
     var items = schedItems(schedSel);
-    var CHIP = 'font:600 11px/1 Geist;border-radius:5px;padding:4px 7px;white-space:nowrap;';
-    list.innerHTML = items.length ? '<div class="card" style="overflow:hidden">' + items.map(function (it, n) {
+    /* Figma 12.12 (6383:122724): the day's jobs are the Timeline's cards */
+    list.innerHTML = items.length ? items.map(function (it, n) {
       var act = it.kind === 'open' ? ' data-act="openNextJob" data-idx="' + it.idx + '"'
         : it.kind === 'done' ? ' data-act="schedDone" data-n="' + n + '"'
           : it.kind === 'past' ? ' data-toast="Completed · read-only · older jobs open from History"'
           : ' data-toast="Dispatched to you · it opens on the day"';
-      var chip = it.kind === 'done' || it.kind === 'past' ? '<span style="' + CHIP + 'color:#16A34A;background:#E8F6ED;border:1px solid #B6E3C6">Completed</span>'
-        : it.kind === 'ahead' ? '<span style="' + CHIP + 'color:#4A6FA5;background:#EBF0F8;border:1px solid #C8D5E8">Dispatched</span>' : '';
-      return '<div class="rowi"' + act + '><span class="mi">' + (it.kind === 'done' ? 'task_alt' : 'work_outline') + '</span><span class="t">' + it.name +
-        '<small>' + it.time + ' · ' + it.type + (it.no ? ' · ' + it.no : '') + ' · ' + it.brief + '</small></span>' + chip + '<span class="mi ch">chevron_right</span></div>';
-    }).join('') + '</div>' + (diff < 0 ? '<div style="font:400 12px/1.5 Geist;color:#8A97A8;margin-top:10px">Past jobs open read-only.</div>' : '')
-      : '<div class="card" style="padding:22px 16px;text-align:center;font:400 14px/1.45 Geist;color:#8A97A8">No jobs on this day</div>';
+      return schedCardHtml(it, act);
+    }).join('')
+      : '<div class="fm-nojobs">No jobs on this day</div>';
     schedCache = items;
   }
   var schedCache = [];
@@ -12658,6 +12755,20 @@
      schedule version"). */
   var schedView = recall('schedView', 'timeline');
   var TL_STATUS = { 'Completed': '#16A34A', 'Dispatched': '#4A6FA5', 'En route': '#7C5CC4', 'In progress': '#D97706', 'Paused': '#8A97A8' };
+  /* Figma 12.12 (6383:112026): one card for both views — "Job 10512-J12 | 8:00 AM",
+     the problem in bold with the type as a tag, the customer and the address.
+     The design marks a completed job with a small icon only; the status
+     stays a word (PM, 11.12), as a tag at the right. */
+  var SCHED_TAG = { 'Completed': 'ok', 'Dispatched': 'blue', 'En route': 'violet', 'In progress': 'amber', 'Paused': '' };
+  function schedCardHtml(it, act) {
+    var when = it.time && it.time !== 'Completed' ? it.time : '';
+    return '<div class="fm-job' + (it.status === 'Completed' ? ' done' : '') + '" data-tap="1"' + act + '>' +
+      '<div class="fm-job1"><span>' + (it.no ? 'Job ' + it.no : 'Job') + '</span>' +
+      (when ? '<i></i><span class="mi">schedule</span><span>' + when + '</span>' : '') +
+      '<span class="fm-tag ' + (SCHED_TAG[it.status] || '') + '">' + it.status + '</span></div>' +
+      '<div class="fm-job2"><b>' + it.brief + '</b><span class="fm-tag blue">' + it.type + '</span></div>' +
+      '<div class="fm-job3"><span>' + it.name + '</span>' + (it.addr ? '<i></i><span>' + it.addr + '</span>' : '') + '</div></div>';
+  }
   var tlCache = [];
   function paintTimeline() {
     var box = byId('schedTimeline'); if (!box) return;
@@ -12666,49 +12777,34 @@
     for (var off = -60; off <= 30; off++) {
       var d = new Date(today); d.setDate(today.getDate() + off);
       var items = schedItems(d);
-      if (!items.length && off !== 0) continue;
+      // every day of the weeks around today is listed, empty or not (the design); further out, only days with jobs
+      if (!items.length && (off < -7 || off > 14)) continue;
       if (d.getMonth() !== lastMonth) {
         lastMonth = d.getMonth();
-        html += '<div style="display:flex;align-items:center;gap:10px;margin:' + (html ? '18px' : '2px') + ' 0 10px;font:600 12px/1 Geist;letter-spacing:.08em;color:#8A97A8">' +
+        html += '<div class="fm-month" style="margin-top:' + (html ? '14px' : '0') + '">' +
           MONTHS[d.getMonth()].slice(0, 3).toUpperCase() + (d.getFullYear() !== today.getFullYear() ? ' ' + d.getFullYear() : '') +
-          '<span style="flex:1;height:1px;background:#DDE3EE"></span></div>';
+          '<span></span></div>';
       }
       var isToday = off === 0;
-      html += '<div' + (isToday ? ' id="tlToday"' : '') + ' style="display:flex;gap:10px;margin-bottom:10px">' +
-        '<div style="width:38px;flex:none;text-align:center;padding-top:6px">' +
-        '<div style="font:500 11.5px/1 Geist;color:#8A97A8">' + DOW[d.getDay()] + '</div>' +
-        '<div style="margin:5px auto 0;width:30px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;font:600 15px/1 Geist;' +
-        (isToday ? 'background:#4A6FA5;color:#fff' : 'color:#1A2332') + '">' + d.getDate() + '</div></div>' +
-        '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">';
-      if (!items.length) html += '<div style="padding:13px 14px;border:1px dashed #DDE3EE;border-radius:11px;font:400 13.5px/1.3 Geist;color:#8A97A8">No jobs today</div>';
+      html += '<div' + (isToday ? ' id="tlToday"' : '') + ' class="fm-tlday' + (isToday ? ' today' : '') + '">' +
+        '<div class="fm-tldate"><span>' + DOW[d.getDay()] + '</span><b>' + d.getDate() + '</b></div>' +
+        '<div style="flex:1;min-width:0">';
+      if (!items.length) html += '<div class="fm-nojobs">No jobs on this day</div>';
       items.forEach(function (it) {
-        var col = TL_STATUS[it.status] || '#4A6FA5';
         var act = it.kind === 'open' ? ' data-act="openNextJob" data-idx="' + it.idx + '"'
           : it.kind === 'done' ? ' data-act="tlDone" data-n="' + n + '"'
             : it.kind === 'past' ? ' data-toast="Completed · read-only · older jobs open from History"'
               : ' data-toast="Dispatched to you · it opens on the day"';
         tlCache[n++] = it;
-        html += '<div data-tap="1"' + act + ' style="background:#fff;border:1px solid #DDE3EE;border-left:3px solid ' + col + ';border-radius:11px;padding:11px 13px">' +
-          '<div style="display:flex;gap:7px;align-items:center;font:600 11px/1 Geist;letter-spacing:.05em;color:#8A97A8;text-transform:uppercase">' +
-          '<span>' + (it.no ? 'Job ' + it.no : 'Job') + '</span><span style="width:1px;height:10px;background:#DDE3EE"></span><span style="color:' + col + '">' + it.status + '</span></div>' +
-          '<div style="font:600 14.5px/1.3 Geist;margin-top:7px">' + (it.kind === 'done' ? 'Completed' : it.time + (it.end ? ' – ' + it.end : '')) +
-          ' <span style="font-weight:400;color:#8A97A8">(' + it.type + ')</span></div>' +
-          '<div style="font:500 14px/1.3 Geist;color:#1A2332;margin-top:3px">' + it.name + ' <span style="font-weight:400;color:#546478">· ' + it.brief + '</span></div>' +
-          (it.addr ? '<div style="display:flex;gap:5px;align-items:flex-start;font:400 13px/1.35 Geist;color:#546478;margin-top:5px"><span class="mi" style="font-size:16px;color:#8A97A8">location_on</span><span>' + it.addr + '</span></div>' : '') +
-          '</div>';
+        html += schedCardHtml(it, act);
       });
       html += '</div></div>';
     }
-    box.innerHTML = html + '<div style="font:400 12px/1.5 Geist;color:#8A97A8;margin-top:6px">Past jobs open read-only. Jobs ahead open on their day.</div>';
+    box.innerHTML = html;
   }
   function paintSchedView() {
     var tl = schedView === 'timeline';
-    $$('#schedSeg [data-view]').forEach(function (b) {
-      var on = b.dataset.view === schedView;
-      b.style.background = on ? '#fff' : 'transparent';
-      b.style.color = on ? '#1A2332' : '#546478';
-      b.style.boxShadow = on ? '0 1px 3px rgba(26,35,50,.12)' : 'none';
-    });
+    $$('#schedSeg [data-view]').forEach(function (b) { b.classList.toggle('on', b.dataset.view === schedView); });
     toggleDisplay(byId('schedDayHead'), !tl);
     toggleDisplay(byId('schedDayBody'), !tl);
     toggleDisplay(byId('schedTimeline'), tl);
@@ -12845,27 +12941,50 @@
     var a = syncQ.length, ph = upPending + (typeof dpWaiting === 'function' ? dpWaiting() : 0);
     return { a: a, ph: ph, text: (a ? a + (a === 1 ? ' change' : ' changes') : '') + (a && ph ? ' and ' : '') + (ph ? ph + (ph === 1 ? ' photo' : ' photos') : '') };
   }
+  /* Figma 12.12 (7078:15810, 7078:16261, 7078:16004): the three sheets with
+     an icon square on top, centred. What stays the PM's (M1-11): the texts
+     speak of "changes" and name the counts, the confirm says the phone's
+     copies go, Log out is red, the refusal keeps "See what is waiting",
+     and the progress sheet can be left with Cancel. Its bar and rows count
+     what really went — the design's 65% over 8 of 10 does not add up. */
+  function soProgress(tot) {
+    var left = soCounts();
+    var rows = [['sync_alt', 'Changes', tot.a, left.a], ['image', 'Photos', tot.ph, left.ph]].filter(function (r) { return r[2] > 0; });
+    var all = tot.a + tot.ph, sent = 0;
+    // the queue empties at the end of a send; while it runs, the strip's own count ("Sending 2 of 5") moves the bar
+    var live = net.syncing ? (net.sent || 0) : 0;
+    rows.forEach(function (r) {
+      var part = Math.min(live, r[2]); live -= part;
+      r[4] = Math.max(part, Math.max(0, Math.min(r[2], r[2] - r[3]))); sent += r[4];
+    });
+    var pct = all ? Math.round(sent / all * 100) : 100;
+    return '<div class="fm-prog"><div><i style="width:' + pct + '%"></i></div><span>' + pct + '%</span></div>' +
+      rows.map(function (r) { return '<div class="fm-progrow"><span class="mi">' + r[0] + '</span><span>' + r[1] + '</span><b>' + r[4] + '/' + r[2] + '</b></div>'; }).join('');
+  }
   byId('logout').addEventListener('click', function () {
     var n = typeof waitingTotal === 'function' ? waitingTotal() : 0;
     if (!n) {
-      confirmSheet({ title: 'Log out?', text: 'Everything is sent. Logging out removes the jobs and photos kept on this phone; they stay in Vision360.',
-        ok: 'Log out', danger: true, onOk: function () { ACT.logout(); } });
+      confirmSheet({ title: 'Log out', text: 'Everything is sent. Logging out removes the jobs and photos kept on this phone; they stay in Vision360.',
+        icon: 'logout', fm: true, row: true, ok: 'Log out', danger: true, onOk: function () { ACT.logout(); } });
       return;
     }
     var c = soCounts();
     if (!net.online) {
-      confirmSheet({ title: 'Not signed out', text: c.text.charAt(0).toUpperCase() + c.text.slice(1) + (n === 1 ? ' is' : ' are') + ' not sent yet. Connect to the internet to send ' + (n === 1 ? 'it' : 'them') + ', then sign out.',
-        ok: 'OK', neutral: true, alt: 'See what is waiting', onAlt: function () { go('sync', 'push'); } });
+      confirmSheet({ title: 'Unable to log out', text: c.text.charAt(0).toUpperCase() + c.text.slice(1) + (n === 1 ? ' is' : ' are') + ' not sent yet. Connect to the internet to send ' + (n === 1 ? 'it' : 'them') + ', then sign out.',
+        icon: 'wifi_off', iconTone: 'bad', fm: true, cancel: null,
+        ok: 'OK', primary: true, alt: 'See what is waiting', altText: true, onAlt: function () { go('sync', 'push'); } });
       return;
     }
-    confirmSheet({ title: 'Sending ' + c.text + ' before signing out…', text: 'You are signed out as soon as everything is sent.', ok: null,
+    var tot = { a: c.a, ph: c.ph };
+    confirmSheet({ title: 'Sending data', text: 'Sending ' + c.text + ' before signing out. You are signed out as soon as everything is sent.',
+      icon: 'sync', fm: true, ok: null, extra: soProgress(tot),
       onCancel: function () { clearInterval(soTimer); } });
     goOnline();
     clearInterval(soTimer);
     soTimer = setInterval(function () {
       var left = waitingTotal();
-      var tt = $('[data-cftitle]', confirmEl);
-      if (left && tt) tt.textContent = 'Sending ' + soCounts().text + ' before signing out…';
+      var ex = $('[data-cfextra]', confirmEl);
+      if (ex) ex.innerHTML = soProgress(tot);
       if (!net.online) { clearInterval(soTimer); closeOverlays(true); toast('Lost the connection — still signed in, nothing lost', 'cloud_off'); return; }
       if (!left) { clearInterval(soTimer); closeOverlays(true); ACT.logout(); }
     }, 400);
@@ -13767,20 +13886,22 @@
   // M8-7 (#55): "Tell the manager why" — required, up to 500 characters
   function reasonSheet(who, send) {
     var el = sheetEl('ov-reason'), b = $('[data-sheetbody]', el);
-    b.innerHTML = '<div style="display:flex;justify-content:center;padding:0 0 10px"><div style="width:38px;height:4px;border-radius:2px;background:#DDE3EE"></div></div>' +
-      '<div style="font:600 18px/1.25 Geist">Ask manager to reopen</div>' +
-      '<div style="font:400 13.5px/1.45 Geist;color:#546478;margin:5px 0 12px"></div>' +
-      '<textarea data-why class="inp" rows="4" placeholder="Tell the manager why" style="width:100%;height:auto;padding:11px 12px;font:400 15px/1.5 Geist;resize:none"></textarea>' +
-      '<div style="display:flex;justify-content:space-between;font:500 12.5px/1 Geist;color:#8A97A8;margin-top:7px"><span data-whyhint>Tell the manager why</span><span data-whycount>0 / 500</span></div>' +
-      '<div data-tap="1" data-send style="height:52px;display:flex;align-items:center;justify-content:center;margin-top:12px;border-radius:11px;background:#4A6FA5;color:#fff;font:600 16px/1 Geist">Send</div>' +
-      '<div data-back data-tap="1" style="height:44px;display:flex;align-items:center;justify-content:center;font:500 14.5px/1 Geist;color:#546478;margin-top:4px">Cancel</div>';
+    /* Figma 12.12 (6373:109942): the sheet's layout. The title, the counter
+       and the hint are the PM's (11.12). */
+    b.className = 'fm-form';
+    b.innerHTML = '<div class="fg-grip"><div></div></div>' +
+      '<div class="fg-sheethead"><span class="fg-sheettitle">Ask manager to reopen</span><span class="mi fg-x" data-back data-tap="1" role="button" aria-label="Close">close</span></div>' +
+      '<div class="fm-intro"></div>' +
+      '<textarea data-why class="fj-inp fj-area" rows="4" placeholder="Explain why you want to reopen this job"></textarea>' +
+      '<div style="display:flex;justify-content:space-between;font:400 12.5px/1 Geist;color:#546478;margin-top:8px"><span data-whyhint>Tell the manager why</span><span data-whycount>0 / 500</span></div>' +
+      '<div class="fm-foot"><span class="fg-textbtn2" data-back data-tap="1">Cancel</span><span class="fg-primary" data-send data-tap="1">Send</span></div>';
     b.children[2].textContent = 'Only a manager, team leader or admin puts ' + who + '’s job back to In Progress.';
     var ta = $('[data-why]', b), sendBtn = $('[data-send]', b), hint = $('[data-whyhint]', b), cnt = $('[data-whycount]', b);
     function paint() {
       var n = ta.value.length, empty = !norm(ta.value), long = n > 500;
       cnt.textContent = n + ' / 500';
       hint.textContent = empty ? 'Tell the manager why' : long ? 'Up to 500 characters' : '';
-      sendBtn.style.opacity = empty || long ? '.45' : '';
+      sendBtn.classList.toggle('fg-off', empty || long);
       return !(empty || long);
     }
     ta.addEventListener('input', paint); paint();
@@ -16394,7 +16515,7 @@
         var n = norm(e.textContent), cls = e.className;
         if (!/^[a-z0-9_]+$/.test(n) || seen[cls + n]) return;
         seen[cls + n] = 1;
-        probe.className = cls;
+        probe.className = /\bmif\b/.test(cls) ? 'mif' : 'mi';   // the glyph only: a class that sizes the icon's box is not the icon
         probe.textContent = n;
         if (probe.getBoundingClientRect().width > 34) broken.push(n + ' (' + cls + ')');
       });
@@ -16410,8 +16531,11 @@
     if (t.closest && t.closest('[data-pbbrowse]')) document.body.dataset.pb = '1';
     else if (!(t.closest && t.closest('#est-catalog'))) delete document.body.dataset.pb;
     var cat = byId('est-catalog'); if (!cat) return;
-    var ttl = $$('span', cat.firstElementChild || cat).filter(function (e) { return !e.children.length && /^(Add new item|Price book)$/.test(norm(e.textContent)); })[0];
-    if (ttl) ttl.textContent = document.body.dataset.pb ? 'Price book' : 'Add new item';
+    // Figma 12.12 (6393:123496): from More it is a page — a back chevron and "Price book items", as the row in More says
+    var ttl = $$('span', cat.firstElementChild || cat).filter(function (e) { return !e.children.length && /^(Add new item|Price book|Price book items)$/.test(norm(e.textContent)); })[0];
+    if (ttl) ttl.textContent = document.body.dataset.pb ? 'Price book items' : 'Add new item';
+    var x = $('.fg-sheethead .fg-x', cat);
+    if (x) x.textContent = document.body.dataset.pb ? 'chevron_left' : 'close';
   }, true);
   window.__proto = { go: go, back: back, state: state, miss: MISS };
 })();

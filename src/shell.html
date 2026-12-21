@@ -351,43 +351,38 @@
 
         <!-- ============ MORE ============ -->
         <div class="screen" id="more" data-tabs="on">
-          <div class="hdr" style="padding:12px 16px"><span class="ttl" style="font-size:21px">More</span></div>
-          <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
+          <div class="sc" style="flex:1;overflow-y:auto;padding:12px 16px 20px">
             <!-- Marek, 10.11: More, top to bottom — profile, Sync now, what the office turned on, Help center, Legal, Settings, Log out -->
-            <div class="card" data-tap data-go="more-profile" data-mode="push" style="display:flex;align-items:center;gap:13px;padding:15px;margin-bottom:12px">
-              <div style="position:relative;flex:none">
-                <div style="width:52px;height:52px;border-radius:26px;background:#1C2B3A;color:#fff;font:600 18px/52px Geist;text-align:center">MS</div>
-              </div>
-              <div style="flex:1;min-width:0">
-                <div style="font:600 17px/1.2 Geist">Marek Stroz</div>
-                <div style="font:400 13px/1.4 Geist;color:#546478;margin-top:3px">Senior Technician &middot; HVAC, Plumbing</div>
-                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
-                  <span style="font:600 10.5px/1 Geist;color:#4A6FA5;background:#EBF0F8;border:1px solid #C8D5E8;border-radius:5px;padding:3px 6px">NATE certified</span>
-                  <span style="font:600 10.5px/1 Geist;color:#16A34A;background:#E8F6ED;border:1px solid #B6E3C6;border-radius:5px;padding:3px 6px">EPA 608</span>
+            <!-- Figma 12.12 (6376:111169): the title, the profile and the sync state in one card; the rows and Log out in the next -->
+            <div class="fm-box">
+              <div class="fm-title">More</div>
+              <div class="card fm-prof" data-tap data-go="more-profile" data-mode="push">
+                <div class="fm-av">MS</div>
+                <div style="flex:1;min-width:0">
+                  <div class="fm-name">Marek Stroz</div>
+                  <div class="fm-role">Senior Technician &middot; HVAC, Plumbing</div>
                 </div>
+                <span class="mi ch">chevron_right</span>
               </div>
-              <span class="mi ch">chevron_right</span>
+              <!-- M2-8: the same state as the strip; the card opens the Sync screen -->
+              <div class="fm-sync" data-tap data-go="sync" data-mode="push">
+                <span class="mi fm-ic solid" id="moreSyncIcon">cloud_done</span>
+                <div style="flex:1;min-width:0;font:600 14px/1.3 Geist;color:#1A2332"><span id="moreSyncTitle">All sent &middot; 9:42 AM</span><div id="moreLastSync" style="font:400 12.5px/1.3 Geist;color:#546478;margin-top:3px">Last synced today 9:42 AM</div></div>
+                <span class="lnk" style="font-size:14.5px" data-act="sendNow">Sync now</span>
+              </div>
             </div>
 
-            <!-- M2-8: the same state as the strip; the card opens the Sync screen -->
-            <div data-tap data-go="sync" data-mode="push" style="display:flex;align-items:center;gap:10px;background:#EBF0F8;border:1px solid #C8D5E8;border-radius:11px;padding:12px 13px;margin-bottom:16px">
-              <span class="mi" id="moreSyncIcon" style="font-size:20px;color:#4A6FA5">cloud_done</span>
-              <div style="flex:1;font:500 13.5px/1.35 Geist;color:#1A2332"><span id="moreSyncTitle">All sent &middot; 9:42 AM</span><div id="moreLastSync" style="font:400 12px/1.3 Geist;color:#546478;margin-top:2px">Last sync Today 9:42 AM</div></div>
-              <span class="lnk" style="font-size:13px" data-act="sendNow">Sync now</span>
-            </div>
-
-            <!-- Marek, 10.11: each technician sees only what the office turned on for him in the web app -->
-            <div class="card" id="permBlock" style="overflow:hidden;margin-bottom:6px"></div>
-            <div id="permNote" style="font:400 12px/1.45 Geist;color:#8A97A8;margin:0 2px 14px">What you see here is turned on for your role in the web app.</div>
-
-            <div class="card" style="overflow:hidden;margin-bottom:14px">
-              <div class="rowi" data-go="more-help" data-mode="push"><span class="mi">help_outline</span><span class="t">Help center<small>Call dispatch, safety, tutorials</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-go="more-legal" data-mode="push"><span class="mi">gavel</span><span class="t">Legal<small>Terms of Service, Privacy Policy</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-go="more-settings" data-mode="push"><span class="mi">settings</span><span class="t">Settings</span><span class="mi ch">chevron_right</span></div>
-            </div>
-
-            <div class="card" style="overflow:hidden">
-              <div class="rowi" id="logout"><span class="mi" style="color:#DC2626">logout</span><span class="t" style="color:#DC2626">Log out</span></div>
+            <div class="fm-box">
+              <!-- Marek, 10.11: each technician sees only what the office turned on for him in the web app -->
+              <div class="card" id="permBlock"></div>
+              <div class="card">
+                <div class="rowi" data-go="more-help" data-mode="push"><span class="mi fm-ic">help_outline</span><span class="t">Help center<small>Call dispatch, safety, tutorials</small></span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-go="more-legal" data-mode="push"><span class="mi fm-ic">gavel</span><span class="t">Legal<small>Terms of Service, Privacy Policy</small></span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-go="more-settings" data-mode="push"><span class="mi fm-ic">settings</span><span class="t">Settings</span><span class="mi ch">chevron_right</span></div>
+              </div>
+              <div class="card">
+                <div class="rowi" id="logout"><span class="mi fm-ic bad">logout</span><span class="t" style="color:#DC2626">Log out</span></div>
+              </div>
             </div>
             <div class="rowi" data-act="resetDemo" style="justify-content:center;gap:8px;margin-top:10px;border:none;background:none;color:#8A97A8;font:500 13px/1 Geist"><span class="mi" style="font-size:17px;color:#A9B4C2">restart_alt</span>Reset demo data</div>
             <!-- demo only: the connection and the office's pushes, for the call (M2, M3-11) -->
@@ -416,30 +411,70 @@
         </div>
 
         <!-- ============ SETTINGS (Marek, Nov 5: one place for every setting) ============ -->
-        <div class="screen" id="more-settings" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">Settings</span></div>
+        <div class="screen" id="more-settings" data-tabs="off">
+          <div class="hdr fm-hdr"><span class="back mi" data-back>chevron_left</span><span class="ttl">Settings</span></div>
           <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
             <!-- Marek, 10.11: one Settings item. The company sets some in the web app for the role (locked here); the technician changes the rest -->
-            <div style="font:600 12px/1 Geist;letter-spacing:.07em;color:#8A97A8;text-transform:uppercase;margin:0 2px 9px">Set by your company</div>
-            <div class="card" style="overflow:hidden;margin-bottom:14px">
-              <div class="rowi" data-act="photoSize"><span class="mi">photo_size_select_large</span><span class="t">Photo upload<small id="photoNote">Balanced &middot; set by your company</small></span><span class="mi" style="font-size:18px;color:#A9B4C2">lock</span></div>
-              <div class="rowi" data-act="langLocked"><span class="mi">language</span><span class="t">Language<small id="langNote">English &middot; set by your company</small></span><span class="mi" style="font-size:18px;color:#A9B4C2">lock</span></div>
-              <div class="rowi" data-act="wifiLocked"><span class="mi">wifi</span><span class="t">Wi-Fi only for large downloads<small id="wifiNote">Off &middot; set by your company</small></span><span class="mi" style="font-size:18px;color:#A9B4C2">lock</span></div>
-              <div class="rowi" data-act="locLocked"><span class="mi">my_location</span><span class="t">Location required to start a job<small id="locNote">On &middot; set by your company</small></span><span class="mi" style="font-size:18px;color:#A9B4C2">lock</span></div>
+            <!-- Figma 12.12 (6437:140704): each group is a card with its label inside -->
+            <div class="fm-box">
+              <div class="fm-cap">Set by your company</div>
+              <div class="card">
+                <div class="rowi" data-act="photoSize"><span class="mi fm-ic">photo_camera</span><span class="t">Photo upload<small id="photoNote">Balanced &middot; set by your company</small></span><span class="mi fm-lock">lock</span></div>
+                <div class="rowi" data-act="langLocked"><span class="mi fm-ic">language</span><span class="t">Language<small id="langNote">English &middot; set by your company</small></span><span class="mi fm-lock">lock</span></div>
+                <div class="rowi" data-act="wifiLocked"><span class="mi fm-ic">wifi</span><span class="t">Wi-Fi only for large downloads<small id="wifiNote">Off &middot; set by your company</small></span><span class="mi fm-lock">lock</span></div>
+                <div class="rowi" data-act="locLocked"><span class="mi fm-ic">place</span><span class="t">Location required to start a job<small id="locNote">On &middot; set by your company</small></span><span class="mi fm-lock">lock</span></div>
+              </div>
             </div>
-            <div style="font:400 12px/1.45 Geist;color:#8A97A8;margin:-6px 2px 18px">Your office changes these in the web app.</div>
-            <div style="font:600 12px/1 Geist;letter-spacing:.07em;color:#8A97A8;text-transform:uppercase;margin:0 2px 9px">Yours</div>
-            <div class="card" style="overflow:hidden;margin-bottom:14px">
-              <div class="rowi" data-go="more-appearance" data-mode="push"><span class="mi">dark_mode</span><span class="t">Appearance<small id="themeNote">Light</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-go="more-notifications" data-mode="push"><span class="mi">notifications_none</span><span class="t">Notifications</span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-go="more-storage" data-mode="push"><span class="mi">sd_storage</span><span class="t">Storage<small id="storageNote">248 MB used</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-go="more-devices" data-mode="push"><span class="mi">devices</span><span class="t">My devices<small>This phone &middot; signed in for 30 days</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-go="more-security" data-mode="push"><span class="mi">lock</span><span class="t">Security<small>Change password</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-go="more-permissions" data-mode="push"><span class="mi">verified_user</span><span class="t">Permissions<small>Location, camera</small></span><span class="mi ch">chevron_right</span></div>
+            <div class="fm-box">
+              <!-- the design names this group "Private"; these are his own settings, so the label stays "Yours" -->
+              <div class="fm-cap">Yours</div>
+              <div class="card">
+                <div class="rowi" data-go="more-appearance" data-mode="push"><span class="mi fm-ic">brightness_6</span><span class="t">Appearance<small id="themeNote">Light</small></span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-go="more-notifications" data-mode="push"><span class="mi fm-ic">notifications_none</span><span class="t">Notifications</span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-go="more-storage" data-mode="push"><span class="mi fm-ic">sd_storage</span><span class="t">Storage<small id="storageNote">248 MB used</small></span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-act="openChangePass"><span class="mi fm-ic">lock</span><span class="t">Change password</span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-go="more-permissions" data-mode="push"><span class="mi fm-ic">check_circle</span><span class="t">Permissions<small>Location, camera</small></span><span class="mi ch">chevron_right</span></div>
+              </div>
+              <div class="card">
+                <div class="rowi" data-go="more-delete" data-mode="push"><span class="mi fm-ic bad">delete</span><span class="t" style="color:#DC2626">Delete my account</span><span class="mi ch">chevron_right</span></div>
+              </div>
             </div>
-            <div class="card" style="overflow:hidden;margin-bottom:14px">
-              <div class="rowi" data-go="more-delete" data-mode="push"><span class="mi" style="color:#DC2626">person_remove</span><span class="t" style="color:#DC2626">Delete my account</span><span class="mi ch">chevron_right</span></div>
+          </div>
+        </div>
+
+        <!-- ============ CHANGE PASSWORD (Figma 12.12, 6458:142096: from Settings, with the old password) ============ -->
+        <div class="screen" id="more-password" data-tabs="off">
+          <div class="hdr fm-hdr"><span class="back mi" data-back>chevron_left</span><span class="ttl">Change password</span></div>
+          <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
+            <label class="fld" style="margin-bottom:14px">
+              <span class="auth-lb">Old password</span>
+              <span style="position:relative;display:block">
+                <input class="inp fm-inp" id="cp-old" type="password" placeholder="••••••••" autocomplete="off" style="padding-right:46px">
+                <span class="mi cp-eye" data-for="cp-old">visibility_off</span>
+              </span>
+              <span class="err" id="cp-old-e">That is not your current password</span>
+            </label>
+            <!-- M1-8: the web's rule — 8+ characters, an upper, a lower, a number, a special character -->
+            <label class="fld" style="margin-bottom:8px">
+              <span class="auth-lb">New password</span>
+              <span style="position:relative;display:block">
+                <input class="inp fm-inp" id="cp-a" type="password" placeholder="••••••••" autocomplete="off" style="padding-right:46px">
+                <span class="mi cp-eye" data-for="cp-a">visibility_off</span>
+              </span>
+            </label>
+            <div id="cp-rules" style="display:flex;flex-wrap:wrap;margin-bottom:10px">
+              <span class="pw-chip" data-rule="len"><span class="mi" style="font-size:15px">cancel</span>8+ characters</span><span class="pw-chip" data-rule="up"><span class="mi" style="font-size:15px">cancel</span>Uppercase</span><span class="pw-chip" data-rule="low"><span class="mi" style="font-size:15px">cancel</span>Lowercase</span><span class="pw-chip" data-rule="num"><span class="mi" style="font-size:15px">cancel</span>Number</span><span class="pw-chip" data-rule="sym"><span class="mi" style="font-size:15px">cancel</span>Special character</span>
             </div>
+            <label class="fld" style="margin-bottom:6px">
+              <span class="auth-lb">Confirm new password</span>
+              <span style="position:relative;display:block">
+                <input class="inp fm-inp" id="cp-b" type="password" placeholder="••••••••" autocomplete="off" style="padding-right:46px">
+                <span class="mi cp-eye" data-for="cp-b">visibility_off</span>
+              </span>
+              <span class="err" id="cp-e">Passwords do not match</span>
+              <span id="cp-ok" style="display:none;font:500 12.5px/1.35 Geist;color:#16A34A;margin-top:6px">Passwords match</span>
+            </label>
+            <button class="btn fm-btn" id="cp-go" style="margin-top:14px">Save password</button>
           </div>
         </div>
 
@@ -462,21 +497,22 @@
           </div>
         </div>
 
-        <div class="screen" id="more-storage" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl" data-ttl>Storage</span></div>
+        <div class="screen" id="more-storage" data-tabs="off">
+          <div class="hdr fm-hdr"><span class="back mi" data-back>chevron_left</span><span class="ttl" data-ttl>Storage</span></div>
           <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
-            <div class="card" style="overflow:hidden;margin-bottom:12px"><div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1 Geist;color:#546478">Storage used</span><span id="stUsed" style="font:600 14.5px/1 Geist">248 MB</span></div><div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1 Geist;color:#546478">Jobs on this phone</span><span id="stJobs" style="font:600 14.5px/1 Geist">18</span></div><div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1 Geist;color:#546478">Photos held locally</span><span id="stPhotos" style="font:600 14.5px/1 Geist">126</span></div><div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px"><span style="font:500 14px/1 Geist;color:#546478">Not sent yet</span><span id="stWaiting" style="font:600 14.5px/1 Geist">Nothing</span></div></div>
-            <div style="display:flex;align-items:flex-start;gap:9px;background:#F5F7FA;border:1px solid #DDE3EE;border-radius:11px;padding:12px 13px;margin-bottom:12px"><span class="mi" style="font-size:18px;color:#4A6FA5;margin-top:1px">event_available</span><div style="font:400 12.5px/1.45 Geist;color:#546478">Completed jobs stay 7 days, then leave this phone on their own. Without signal the app keeps working for up to 7 days.</div></div>
-            <button class="btn-o" data-act="clearStorage" style="color:#DC2626;border-color:#F3C4C4"><span class="mi" style="font-size:19px">delete_sweep</span>Clear storage</button>
+            <!-- Figma 12.12 (6458:141814): the note first, the figures, a solid red button -->
+            <div class="fj-banner"><span class="mi">info</span><div>Completed jobs stay 7 days, then leave this phone on their own. Without signal the app keeps working for up to 7 days.</div></div>
+            <div class="card fm-kv" style="margin-bottom:12px"><div><span>Storage used</span><b id="stUsed">248 MB</b></div><div><span>Jobs on this phone</span><b id="stJobs">18</b></div><div><span>Photos held locally</span><b id="stPhotos">126</b></div><div><span>Not sent yet</span><b id="stWaiting">Nothing</b></div></div>
+            <button class="btn fm-btn fm-red" data-act="clearStorage">Clear storage</button>
             <div style="font:400 12px/1.5 Geist;color:#8A97A8;margin-top:10px">Clears only what the office already has. Anything not sent yet stays on this phone.</div>
           </div>
         </div>
 
-        <div class="screen" id="more-appearance" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl" data-ttl>Appearance</span></div>
+        <div class="screen" id="more-appearance" data-tabs="off">
+          <div class="hdr fm-hdr"><span class="back mi" data-back>chevron_left</span><span class="ttl" data-ttl>Appearance</span></div>
           <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
-            <div class="card" style="overflow:hidden;margin-bottom:12px"><div class="rowi" data-theme="Light"><span class="mi" data-themeic>radio_button_unchecked</span><span class="t">Light<small>As the app looks today</small></span></div><div class="rowi" data-theme="Dark"><span class="mi" data-themeic>radio_button_unchecked</span><span class="t">Dark<small>Easier on the eyes at night and in attics</small></span></div><div class="rowi" data-theme="System"><span class="mi" data-themeic>radio_button_unchecked</span><span class="t">Same as the phone<small>Follows the phone&rsquo;s own setting</small></span></div></div>
-            <div style="display:flex;align-items:flex-start;gap:9px;background:#F5F7FA;border:1px solid #DDE3EE;border-radius:11px;padding:12px 13px;margin-bottom:12px"><span class="mi" style="font-size:18px;color:#4A6FA5;margin-top:1px">info</span><div style="font:400 12.5px/1.45 Geist;color:#546478">Applies at once, with no restart — a note you are writing stays. Saved on this phone. What the customer sees (the estimate, the preview) stays light.</div></div>
+            <!-- Figma 12.12 (6458:141417): three option cards, a radio on the left -->
+            <div class="fm-box fm-opts"><div class="rowi" data-theme="Light"><span class="mi" data-themeic>radio_button_unchecked</span><span class="t">Light<small>As the app looks today</small></span></div><div class="rowi" data-theme="Dark"><span class="mi" data-themeic>radio_button_unchecked</span><span class="t">Dark<small>Easier on the eyes at night and in attics</small></span></div><div class="rowi" data-theme="System"><span class="mi" data-themeic>radio_button_unchecked</span><span class="t">Same as the phone<small>Follows the phone&rsquo;s own setting</small></span></div></div>
           </div>
         </div>
 
@@ -490,78 +526,67 @@
           </div>
         </div>
 
-        <div class="screen" id="more-permissions" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl" data-ttl>Permissions</span></div>
+        <div class="screen" id="more-permissions" data-tabs="off">
+          <div class="hdr fm-hdr"><span class="back mi" data-back>chevron_left</span><span class="ttl" data-ttl>Permissions</span></div>
           <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
-            <div class="card" style="overflow:hidden;margin-bottom:12px"><div class="rowi" style="align-items:flex-start"><span class="mi">my_location</span><span class="t">Location<small>Checked when you start a job</small><span style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="font:600 11px/1 Geist;border-radius:5px;padding:4px 7px;color:#16A34A;background:#E8F6ED;border:1px solid #B6E3C6">Allowed while using the app</span><span class="lnk" style="font-size:13px" data-toast="Opens the phone&rsquo;s settings for Vision 360">Open settings</span></span></span></div><div class="rowi" style="align-items:flex-start"><span class="mi">photo_camera</span><span class="t">Camera<small>Job photos, receipts, scanning cards</small><span style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="font:600 11px/1 Geist;border-radius:5px;padding:4px 7px;color:#16A34A;background:#E8F6ED;border:1px solid #B6E3C6">Allowed while using the app</span><span class="lnk" style="font-size:13px" data-toast="Opens the phone&rsquo;s settings for Vision 360">Open settings</span></span></span></div><div class="rowi" style="align-items:flex-start"><span class="mi">mic</span><span class="t">Microphone<small>Videos with sound, voice notes</small><span style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="font:600 11px/1 Geist;border-radius:5px;padding:4px 7px;color:#546478;background:#F5F7FA;border:1px solid #DDE3EE">Not asked yet</span><span class="lnk" style="font-size:13px" data-toast="Opens the phone&rsquo;s settings for Vision 360">Open settings</span></span></span></div><div class="rowi" style="align-items:flex-start"><span class="mi">notifications</span><span class="t">Notifications<small>New jobs and changes from the office</small><span style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="font:600 11px/1 Geist;border-radius:5px;padding:4px 7px;color:#DC2626;background:#FEF2F2;border:1px solid #F5C2C2">Not allowed</span><span class="lnk" style="font-size:13px" data-toast="Opens the phone&rsquo;s settings for Vision 360">Open settings</span></span></span></div></div>
-            <div style="display:flex;align-items:flex-start;gap:9px;background:#F5F7FA;border:1px solid #DDE3EE;border-radius:11px;padding:12px 13px;margin-bottom:12px"><span class="mi" style="font-size:18px;color:#4A6FA5;margin-top:1px">settings</span><div style="font:400 12.5px/1.45 Geist;color:#546478">The phone asks the first time the app needs each one. The app never changes them itself &mdash; Open settings takes you to the phone&rsquo;s settings for Vision 360.</div></div>
+            <!-- Figma 12.12 (6458:142255): the state at the top right, Open settings on its own line. Microphone and its "Not asked yet" are the prototype's -->
+            <div class="fm-box"><div class="card"><div class="fm-perm"><span class="mi">place</span><div><div class="fm-permh"><b>Location</b><span class="fm-tag ok">Allowed</span></div><small>Checked when you start a job</small><span class="lnk" data-tap data-toast="Opens the phone&rsquo;s settings for Vision360">Open settings</span></div></div><div class="fm-perm"><span class="mi">photo_camera</span><div><div class="fm-permh"><b>Camera</b><span class="fm-tag ok">Allowed</span></div><small>Job photos, receipts, scanning cards</small><span class="lnk" data-tap data-toast="Opens the phone&rsquo;s settings for Vision360">Open settings</span></div></div><div class="fm-perm"><span class="mi">mic_none</span><div><div class="fm-permh"><b>Microphone</b><span class="fm-tag ">Not asked yet</span></div><small>Videos with sound, voice notes</small><span class="lnk" data-tap data-toast="Opens the phone&rsquo;s settings for Vision360">Open settings</span></div></div><div class="fm-perm"><span class="mi">notifications_none</span><div><div class="fm-permh"><b>Notifications</b><span class="fm-tag bad">Not allowed</span></div><small>New jobs and changes from the office</small><span class="lnk" data-tap data-toast="Opens the phone&rsquo;s settings for Vision360">Open settings</span></div></div></div></div>
           </div>
         </div>
 
         <!-- ============ MY SCHEDULE (Marek 10.11, 63–65 min: a calendar, as in Workiz; past days are the history) ============ -->
-        <div class="screen" id="more-schedule" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">My schedule</span><span data-tap data-act="schedToday" style="margin-left:auto;font:600 14px/1 Geist;color:#4A6FA5;padding:6px 2px">Today</span></div>
-          <div style="background:#fff;border-bottom:1px solid #DDE3EE;padding:10px 12px 12px;flex:none">
+        <div class="screen" id="more-schedule" data-tabs="off">
+          <div class="hdr fm-hdr" style="border-bottom:none"><span class="back mi" data-back>chevron_left</span><span class="ttl">My schedule</span><span data-tap data-act="schedToday" style="margin-left:auto;font:500 14.5px/1 Geist;color:#4A6FA5;padding:6px 0">Today</span></div>
+          <div style="background:#fff;border-bottom:1px solid #DDE3EE;padding:0 16px 12px;flex:none">
             <!-- Marek 10.11 (63 min), as in Workiz: a Timeline of past and coming jobs, and a Day view with a date picker -->
-            <div id="schedSeg" style="display:grid;grid-template-columns:1fr 1fr;background:#EDF0F5;border-radius:10px;padding:3px;margin-bottom:10px">
-              <div data-tap data-act="schedView" data-view="timeline" style="height:34px;display:flex;align-items:center;justify-content:center;border-radius:8px;font:600 14px/1 Geist">Timeline</div>
-              <div data-tap data-act="schedView" data-view="day" style="height:34px;display:flex;align-items:center;justify-content:center;border-radius:8px;font:600 14px/1 Geist">Day</div>
+            <div id="schedSeg" class="fj-seg" style="margin-bottom:0">
+              <span data-tap data-act="schedView" data-view="timeline">Timeline</span>
+              <span data-tap data-act="schedView" data-view="day">Day</span>
             </div>
             <div id="schedDayHead">
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px 10px">
-                <span class="mi" data-tap data-act="schedWeek" data-step="-1" style="font-size:24px;color:#4A6FA5;padding:4px">chevron_left</span>
-                <span id="schedMonth" style="font:600 15.5px/1 Geist">November 2026</span>
-                <span class="mi" data-tap data-act="schedWeek" data-step="1" style="font-size:24px;color:#4A6FA5;padding:4px">chevron_right</span>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0 8px">
+                <span class="mi" data-tap data-act="schedWeek" data-step="-1" style="font-size:22px;color:#1A2332;padding:4px">chevron_left</span>
+                <span id="schedMonth" style="font:600 15px/1 Geist">November 2026</span>
+                <span class="mi" data-tap data-act="schedWeek" data-step="1" style="font-size:22px;color:#1A2332;padding:4px">chevron_right</span>
               </div>
               <div id="schedWeekStrip" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px"></div>
             </div>
           </div>
-          <div class="sc" id="schedScroll" style="flex:1;overflow-y:auto;padding:14px 16px 20px">
+          <div class="sc" id="schedScroll" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
             <div id="schedTimeline"></div>
             <div id="schedDayBody">
-              <div id="schedDay" style="font:600 12px/1 Geist;letter-spacing:.07em;color:#8A97A8;text-transform:uppercase;margin:0 0 9px">Today</div>
+              <div id="schedDay" hidden>Today</div>
               <div id="schedList"></div>
             </div>
           </div>
         </div>
 
         <!-- ============ PROFILE ============ -->
-        <div class="screen" id="more-profile" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">Profile</span></div>
+        <div class="screen" id="more-profile" data-tabs="off">
+          <div class="hdr fm-hdr"><span class="back mi" data-back>chevron_left</span><span class="ttl">Profile</span></div>
           <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
-            <div class="card" style="display:flex;align-items:center;gap:14px;padding:16px;margin-bottom:14px">
-              <div style="width:60px;height:60px;border-radius:30px;background:#1C2B3A;color:#fff;font:600 21px/60px Geist;text-align:center;flex:none">MS</div>
-              <div style="flex:1">
-                <div style="font:600 19px/1.2 Geist;letter-spacing:-.01em">Marek Stroz</div>
-                <div style="font:400 13.5px/1.4 Geist;color:#546478;margin-top:4px">Senior Technician &middot; AND Services</div>
-                <div style="display:flex;gap:6px;margin-top:8px">
-                  <span style="font:600 11px/1 Geist;color:#4A6FA5;background:#EBF0F8;border:1px solid #C8D5E8;border-radius:5px;padding:4px 7px">NATE certified</span>
-                  <span style="font:600 11px/1 Geist;color:#16A34A;background:#E8F6ED;border:1px solid #B6E3C6;border-radius:5px;padding:4px 7px">EPA 608</span>
-                </div>
+            <!-- Figma 12.12 (6381:111491): the titles sit inside the cards; no certificates (PM, 11.12), Trades stays -->
+            <div class="card fm-prof" style="margin-bottom:12px">
+              <div class="fm-av">MS</div>
+              <div style="flex:1;min-width:0">
+                <div class="fm-name">Marek Stroz</div>
+                <div class="fm-role">Senior Technician &middot; AND Services</div>
               </div>
             </div>
-            <!-- Marek, 10.11: certifications and the trades he is assigned, entered by the office in User management -->
-            <div style="font:600 12px/1 Geist;letter-spacing:.07em;color:#8A97A8;text-transform:uppercase;margin:4px 0 9px">Certifications &amp; trades</div>
-            <div class="card" style="overflow:hidden;margin-bottom:6px">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1.35 Geist;color:#546478">NATE certified<small style="display:block;font:400 12px/1.3 Geist;color:#8A97A8">No. 2049-118</small></span><span style="font:500 14px/1 Geist">Expires 03/31/2028</span></div>
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1.35 Geist;color:#546478">EPA 608 &middot; Universal<small style="display:block;font:400 12px/1.3 Geist;color:#8A97A8">No. 123456</small></span><span style="font:500 14px/1 Geist">No expiry</span></div>
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1.35 Geist;color:#546478">OSHA 10<small style="display:block;font:400 12px/1.3 Geist;color:#8A97A8">No. 36-0042871</small></span><span style="font:600 14px/1 Geist;color:#DC2626">Expired 03/31/2026</span></div>
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px"><span style="font:500 14px/1 Geist;color:#546478">Trades</span><span style="font:500 14px/1 Geist">HVAC, Plumbing</span></div>
+            <div class="card fm-kv fm-kvt" style="margin-bottom:12px">
+              <h4>Contact</h4>
+              <div><span>Phone</span><b style="color:#4A6FA5">(813) 555-4471</b></div>
+              <div><span>Email</span><b>m.stroz@andservices.com</b></div>
+              <div><span>Company</span><b>AND Services</b></div>
+              <!-- Marek, 10.11: the trades he is assigned, entered by the office in User management -->
+              <div><span>Trades</span><b>HVAC, Plumbing</b></div>
             </div>
-            <div style="font:400 12px/1.5 Geist;color:#8A97A8;margin:0 2px 16px">Your office keeps these in the web app, under User management.</div>
-            <div style="font:600 12px/1 Geist;letter-spacing:.07em;color:#8A97A8;text-transform:uppercase;margin:4px 0 9px">Contact</div>
-            <div class="card" style="overflow:hidden;margin-bottom:16px">
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1 Geist;color:#546478">Phone</span><span style="font:500 14.5px/1 Geist;color:#4A6FA5">(813) 555-4471</span></div>
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1 Geist;color:#546478">Email</span><span style="font:500 14.5px/1 Geist">m.stroz@andservices.com</span></div>
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px"><span style="font:500 14px/1 Geist;color:#546478">Company</span><span style="font:500 14.5px/1 Geist">AND Services</span></div>
+            <div class="card fm-kv fm-kvt">
+              <h4>My targets &middot; this month</h4>
+              <div><span>Revenue</span><b>$300k</b></div>
+              <div><span>Avg price per ticket</span><b>$2.0k</b></div>
+              <div><span>Closing percentage</span><b>45%</b></div>
             </div>
-            <div style="font:600 12px/1 Geist;letter-spacing:.07em;color:#8A97A8;text-transform:uppercase;margin:4px 0 9px">My targets &middot; this month</div>
-            <div class="card" style="overflow:hidden">
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1 Geist;color:#546478">Revenue</span><span style="font:600 14.5px/1 Geist">$300k</span></div>
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1 Geist;color:#546478">Avg price per ticket</span><span style="font:600 14.5px/1 Geist">$2.0k</span></div>
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px"><span style="font:500 14px/1 Geist;color:#546478">Closing percentage</span><span style="font:600 14.5px/1 Geist">45%</span></div>
-            </div>
-            <div style="font:400 12px/1.5 Geist;color:#8A97A8;margin-top:12px">Targets are set by your manager and drive the figures on Home.</div>
           </div>
         </div>
 
@@ -715,25 +740,20 @@
         </div>
 
         <!-- ============ NOTIFICATION SETTINGS (US-W15-2) ============ -->
-        <div class="screen" id="more-notifications" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">Notifications</span></div>
+        <div class="screen" id="more-notifications" data-tabs="off">
+          <div class="hdr fm-hdr"><span class="back mi" data-back>chevron_left</span><span class="ttl">Notifications</span></div>
           <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
-            <div style="font:600 12px/1 Geist;letter-spacing:.07em;color:#8A97A8;text-transform:uppercase;margin:0 0 9px">Push</div>
             <!-- M3-10: the technician's events, each on by default; the Push toggle
                  shows in the web profile too. Chat is Pro; email digests are not
-                 the app's. -->
-            <div class="card" style="overflow:hidden;margin-bottom:16px">
-              <div data-notif="jobDispatchedToMe" data-tap style="display:flex;align-items:center;gap:12px;padding:15px"><span style="flex:1;font:500 14.5px/1.35 Geist">Job dispatched to you</span><div data-notifsw style="width:52px;height:31px;border-radius:16px;background:#4A6FA5;position:relative;flex:none"><div style="position:absolute;top:3px;right:3px;width:25px;height:25px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)"></div></div></div>
-              <div data-notif="jobReopenedForMe" data-tap style="display:flex;align-items:center;gap:12px;padding:15px;border-top:1px solid #EDF0F5"><span style="flex:1;font:500 14.5px/1.35 Geist">Job reopened<small style="display:block;font:400 12px/1.4 Geist;color:#8A97A8;margin-top:3px">The office put a completed job back on your day</small></span><div data-notifsw style="width:52px;height:31px;border-radius:16px;background:#4A6FA5;position:relative;flex:none"><div style="position:absolute;top:3px;right:3px;width:25px;height:25px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)"></div></div></div>
-              <div data-tap data-act="remLocked" style="display:flex;align-items:center;gap:12px;padding:15px;border-top:1px solid #EDF0F5"><span style="flex:1;font:500 14.5px/1.35 Geist">Reminder: no En route<small style="display:block;font:400 12px/1.4 Geist;color:#8A97A8;margin-top:3px">30 min after the start time with no En route · set by your company (not confirmed yet)</small></span><span class="mi" style="font-size:18px;color:#A9B4C2">lock</span></div>
-              <div data-notif="estimateApprovedByCustomer" data-tap style="display:flex;align-items:center;gap:12px;padding:15px;border-top:1px solid #EDF0F5"><span style="flex:1;font:500 14.5px/1.35 Geist">Estimate approved by the customer</span><div data-notifsw style="width:52px;height:31px;border-radius:16px;background:#4A6FA5;position:relative;flex:none"><div style="position:absolute;top:3px;right:3px;width:25px;height:25px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)"></div></div></div>
-              <div data-notif="reopenRequestAnswered" data-tap style="display:flex;align-items:center;gap:12px;padding:15px;border-top:1px solid #EDF0F5"><span style="flex:1;font:500 14.5px/1.35 Geist">Reopen request answered</span><div data-notifsw style="width:52px;height:31px;border-radius:16px;background:#4A6FA5;position:relative;flex:none"><div style="position:absolute;top:3px;right:3px;width:25px;height:25px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)"></div></div></div>
+                 the app's. Figma 12.12 (6458:141697): each event is its own card. -->
+            <div class="fm-box fm-notifs">
+              <div data-notif="jobDispatchedToMe" data-tap class="fm-notif"><span style="flex:1;font:500 14.5px/1.35 Geist">Job dispatched to you</span><div data-notifsw style="width:34px;height:20px;border-radius:10px;background:#4A6FA5;position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
+              <div data-notif="jobReopenedForMe" data-tap class="fm-notif"><span style="flex:1;font:500 14.5px/1.35 Geist">Job reopened<small style="display:block;font:400 12px/1.4 Geist;color:#8A97A8;margin-top:3px">The office put a completed job back on your day</small></span><div data-notifsw style="width:34px;height:20px;border-radius:10px;background:#4A6FA5;position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
+              <div data-tap data-act="remLocked" class="fm-notif"><span style="flex:1;font:500 14.5px/1.35 Geist">Reminder: no En route<small style="display:block;font:400 12px/1.4 Geist;color:#8A97A8;margin-top:3px">30 min after the start time with no En route · set by your company (not confirmed yet)</small></span><span class="mi" style="font-size:18px;color:#A9B4C2">lock</span></div>
+              <div data-notif="estimateApprovedByCustomer" data-tap class="fm-notif"><span style="flex:1;font:500 14.5px/1.35 Geist">Estimate approved by the customer</span><div data-notifsw style="width:34px;height:20px;border-radius:10px;background:#4A6FA5;position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
+              <div data-notif="reopenRequestAnswered" data-tap class="fm-notif"><span style="flex:1;font:500 14.5px/1.35 Geist">Reopen request answered</span><div data-notifsw style="width:34px;height:20px;border-radius:10px;background:#4A6FA5;position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
             </div>
-            <div style="display:flex;align-items:flex-start;gap:9px;background:#F5F7FA;border:1px solid #DDE3EE;border-radius:11px;padding:12px 13px">
-              <span class="mi" style="font-size:18px;color:#4A6FA5;margin-top:1px">do_not_disturb_on</span>
-              <div style="font:400 12.5px/1.45 Geist;color:#546478">Quiet hours are set by your dispatcher &mdash; urgent assignments still come through.</div>
             </div>
-          </div>
         </div>
 
         <!-- ============ OFFLINE MODE ============ -->
@@ -767,50 +787,40 @@
         </div>
 
         <!-- ============ HELP & SUPPORT ============ -->
-        <div class="screen" id="more-help" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">Help center</span></div>
+        <div class="screen" id="more-help" data-tabs="off">
+          <div class="hdr fm-hdr"><span class="back mi" data-back>chevron_left</span><span class="ttl">Help center</span></div>
           <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
-            <!-- Marek, 10.11: in this order -->
-            <div class="card" style="overflow:hidden;margin-bottom:14px">
-              <div class="rowi" data-act="callDispatch"><span class="mi">call</span><span class="t">Call dispatch<small>(813) 555-0100</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-go="more-safety" data-mode="push"><span class="mi">health_and_safety</span><span class="t">Safety procedures<small>Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-act="helpReport" data-kind="problem"><span class="mi">bug_report</span><span class="t">Report a problem<small>Your app version and sync state go with it</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-act="helpReport" data-kind="feature"><span class="mi">lightbulb</span><span class="t">Feature request<small>Tell us what would make your day easier</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-toast="Opens your email app to support@getvision360.com"><span class="mi">mail</span><span class="t">App support<small>support@getvision360.com</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-go="more-tutorials" data-mode="push"><span class="mi">smart_display</span><span class="t">Tutorials &amp; FAQ<small>Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
+            <!-- Marek, 10.11: in this order (the design groups them differently; the PM's order stays) -->
+            <div class="fm-box">
+              <div class="card">
+                <div class="rowi" data-act="callDispatch"><span class="mi fm-ic">call</span><span class="t">Call dispatch<small>(813) 555-0100</small></span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-go="ov-safety" data-mode="overlay"><span class="mi fm-ic">health_and_safety</span><span class="t">Safety procedures<small>Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-act="helpReport" data-kind="problem"><span class="mi fm-ic">flag</span><span class="t">Report a problem<small>Your app version and sync state go with it</small></span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-act="helpReport" data-kind="feature"><span class="mi fm-ic">lightbulb</span><span class="t">Feature request<small>Tell us what would make your day easier</small></span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-toast="Opens your email app to support@getvision360.com"><span class="mi fm-ic">mail</span><span class="t">App support<small>support@getvision360.com</small></span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-go="ov-tutorials" data-mode="overlay"><span class="mi fm-ic">school</span><span class="t">Tutorials &amp; FAQ<small>Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
+              </div>
             </div>
-            <div data-tap data-go="more-devices" data-mode="push" style="text-align:center;font:400 12px/1.6 Geist;color:#8A97A8;padding:6px 8px">Vision 360 v2.4.1 &middot; build 2411<br>Signed in on: This phone &middot; Samsung Galaxy S23</div>
+            <div data-tap data-go="more-devices" data-mode="push" style="text-align:center;font:400 12px/1.6 Geist;color:#8A97A8;padding:6px 8px">Vision360 v2.4.1 &middot; build 2411<br>Signed in on: This phone &middot; Samsung Galaxy S23</div>
           </div>
         </div>
 
-        <!-- ============ SAFETY PROCEDURES (Marek, 10.11: in Help center) ============ -->
-        <div class="screen" id="more-safety" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">Safety procedures</span></div>
-          <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
-            <!-- M12-3 (17.11): PDFs up to 25 MB or links, added by the company's admin in Settings → Technician app documents -->
-            <div style="font:400 12.5px/1.5 Geist;color:#8A97A8;margin-bottom:12px">Your company adds these in the web app. A PDF opens here in the app; it needs signal.</div>
-            <div class="card" style="overflow:hidden;margin-bottom:14px">
-              <div class="rowi" data-toast="Electrical safety · the PDF opens in the app"><span class="mi">bolt</span><span class="t">Electrical safety<small>PDF &middot; 1.8 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-toast="Attic and crawl space · the PDF opens in the app"><span class="mi">roofing</span><span class="t">Attic and crawl space<small>PDF &middot; 0.9 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-toast="Refrigerant handling · the PDF opens in the app"><span class="mi">ac_unit</span><span class="t">Refrigerant handling<small>PDF &middot; 2.4 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-toast="Ladder safety · the PDF opens in the app"><span class="mi">stairs</span><span class="t">Ladder safety<small>PDF &middot; 1.2 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-            </div>
-            <div style="font:400 12px/1.5 Geist;color:#8A97A8">Last change by the office &middot; Nov 3, 2026</div>
+        <!-- ============ SAFETY PROCEDURES, TUTORIALS (Figma 12.12, 6437:125880 / 6437:140520: sheets over Help center) ============ -->
+        <!-- M12-3 (17.11): PDFs up to 25 MB or links, added by the company's admin in Settings → Technician app documents; no video files in the app -->
+        <div class="overlay" id="ov-safety">
+          <div style="position:absolute;inset:0;background:rgba(28,43,58,.40)" data-back></div>
+          <div class="fm-sheet">
+            <div class="fg-grip"><div></div></div>
+            <div class="fg-sheethead"><span class="fg-sheettitle">Safety procedures</span><span class="mi fg-x" data-back data-tap="1" role="button" aria-label="Close">close</span></div>
+            <div class="fm-sheetlist"><div class="fm-doc" data-tap data-toast="Electrical safety · the PDF opens in the app"><span class="mi">bolt</span><span class="t">Electrical safety<small>PDF &middot; 1.8 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div><div class="fm-doc" data-tap data-toast="Attic and crawl space · the PDF opens in the app"><span class="mi">home</span><span class="t">Attic and crawl space<small>PDF &middot; 0.9 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div><div class="fm-doc" data-tap data-toast="Refrigerant handling · the PDF opens in the app"><span class="mi">propane_tank</span><span class="t">Refrigerant handling<small>PDF &middot; 2.4 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div><div class="fm-doc" data-tap data-toast="Ladder safety · the PDF opens in the app"><span class="mi">stairs</span><span class="t">Ladder safety<small>PDF &middot; 1.2 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div></div>
           </div>
         </div>
-
-        <!-- ============ TUTORIALS (M12-3: PDF or a link — no video files in the app) ============ -->
-        <div class="screen" id="more-tutorials" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">Tutorials &amp; FAQ</span></div>
-          <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
-            <div style="font:400 12.5px/1.5 Geist;color:#8A97A8;margin-bottom:12px">Your company adds these in the web app — a PDF opens here, a link (a video, a page) opens in your browser.</div>
-            <div class="card" style="overflow:hidden;margin-bottom:14px">
-              <div class="rowi" data-toast="Opens in your browser · Your first day with Vision 360"><span class="mi">link</span><span class="t">Your first day with Vision 360<small>Link &middot; video &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-toast="Opens in your browser · Building and presenting an estimate"><span class="mi">link</span><span class="t">Building and presenting an estimate<small>Link &middot; video &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-toast="Taking a payment · the PDF opens in the app"><span class="mi">picture_as_pdf</span><span class="t">Taking a payment<small>PDF &middot; 0.6 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-toast="Opens in your browser · How to request a PO"><span class="mi">link</span><span class="t">How to request a PO<small>Link &middot; video &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-toast="What to do when a job is cancelled · the PDF opens in the app"><span class="mi">picture_as_pdf</span><span class="t">What to do when a job is cancelled<small>PDF &middot; 0.3 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-            </div>
+        <div class="overlay" id="ov-tutorials">
+          <div style="position:absolute;inset:0;background:rgba(28,43,58,.40)" data-back></div>
+          <div class="fm-sheet">
+            <div class="fg-grip"><div></div></div>
+            <div class="fg-sheethead"><span class="fg-sheettitle">Tutorials &amp; FAQ</span><span class="mi fg-x" data-back data-tap="1" role="button" aria-label="Close">close</span></div>
+            <div class="fm-sheetlist"><div class="fm-doc" data-tap data-toast="Opens in your browser · Your first day with Vision360"><span class="mi">link</span><span class="t">Your first day with Vision360<small>Link &middot; video &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div><div class="fm-doc" data-tap data-toast="Opens in your browser · Building and presenting an estimate"><span class="mi">link</span><span class="t">Building and presenting an estimate<small>Link &middot; video &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div><div class="fm-doc" data-tap data-toast="Taking a payment · the PDF opens in the app"><span class="mi">picture_as_pdf</span><span class="t">Taking a payment<small>PDF &middot; 0.6 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div><div class="fm-doc" data-tap data-toast="Opens in your browser · How to request a PO"><span class="mi">link</span><span class="t">How to request a PO<small>Link &middot; video &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div><div class="fm-doc" data-tap data-toast="What to do when a job is cancelled · the PDF opens in the app"><span class="mi">picture_as_pdf</span><span class="t">What to do when a job is cancelled<small>PDF &middot; 0.3 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div></div>
           </div>
         </div>
 
@@ -1080,15 +1090,11 @@
         <!-- ============ HISTORY PERIOD ============ -->
         <div class="overlay" id="ov-histperiod">
           <div style="position:absolute;inset:0;background:rgba(28,43,58,.40)" data-back></div>
-          <div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(26,35,50,.22)">
-            <div style="display:flex;justify-content:center;padding:10px 0 4px">
-              <div style="width:38px;height:4px;border-radius:2px;background:#DDE3EE"></div>
-            </div>
-            <div style="display:flex;align-items:center;gap:10px;padding:6px 16px 12px;border-bottom:1px solid #EDF0F5">
-              <span style="flex:1;font:600 18px/1.25 Geist">Show jobs from</span>
-              <span class="mi" data-back style="font-size:22px;color:#546478">close</span>
-            </div>
-            <div id="histPeriodList" style="padding-bottom:18px"></div>
+          <!-- Figma 12.12 (6373:109712): the periods as radio cards -->
+          <div class="fm-sheet">
+            <div class="fg-grip"><div></div></div>
+            <div class="fg-sheethead"><span class="fg-sheettitle">Show jobs from</span><span class="mi fg-x" data-back data-tap="1" role="button" aria-label="Close">close</span></div>
+            <div id="histPeriodList"></div>
           </div>
         </div>
 

@@ -605,6 +605,198 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
 .fj-selpanel{scrollbar-width:none}
 .fj-selpanel::-webkit-scrollbar{display:none}
 #phone[data-readonly] .fj-notefoot{display:none!important}
+
+/* ===== Figma "mobile app" page, 12.12 — History, More and its screens, My schedule, Price book ===== */
+/* a screen of More: thin back chevron, the title, no bottom navigation */
+.hdr.fm-hdr{padding:12px 16px;gap:4px;min-height:58px}
+.hdr.fm-hdr .back{width:32px;height:32px;margin-left:-8px;font-size:22px}
+.hdr.fm-hdr .ttl{font:600 17px/1.2 Geist;letter-spacing:0}
+/* the outer card and the cards inside it */
+.fm-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.fm-box>.card{border-radius:8px;overflow:hidden;margin-bottom:12px;box-shadow:0 1px 2px rgba(26,35,50,.05)}
+.fm-box>:last-child{margin-bottom:0}
+.fm-title{font:600 19px/1.2 Geist;letter-spacing:-.01em;margin:6px 0 16px}
+.fm-cap{font:500 12px/1 Geist;letter-spacing:.02em;color:var(--muted);text-transform:uppercase;margin:6px 0 14px}
+.fm-box .rowi{position:relative;gap:12px;padding:12px;border-bottom:none}
+.fm-box .rowi:not(:last-child)::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:1px;background:var(--line)}
+.fm-box .rowi .t{font:600 15px/1.3 Geist}
+.fm-box .rowi .t small{font:400 12.5px/1.35 Geist;color:var(--muted);margin-top:2px}
+.fm-box .rowi .ch{font-size:20px;color:var(--ink)}
+.rowi>.mi.fm-ic,.mi.fm-ic{flex:none;width:36px;height:36px;border-radius:8px;background:#E4EBF5;border:1px solid #B9C9E0;display:flex;align-items:center;justify-content:center;font-size:20px;color:#3D5F94}
+.rowi>.mi.fm-ic.bad,.mi.fm-ic.bad{background:#FDE3E3;border-color:#F5B5B5;color:var(--bad)}
+.mi.fm-ic.solid{background:var(--brand);border-color:var(--brand);color:#fff}
+.rowi>.mi.fm-lock{font-size:19px;color:var(--muted)}
+/* More: the profile card and the sync card */
+.fm-prof{display:flex;align-items:center;gap:12px;padding:12px;cursor:pointer}
+.fm-av{flex:none;width:56px;height:56px;border-radius:28px;background:var(--brand);color:#fff;font:600 18px/56px Geist;text-align:center}
+.fm-name{font:600 17px/1.2 Geist}
+.fm-role{font:400 12.5px/1.4 Geist;color:var(--muted);margin-top:4px}
+.fm-prof .ch{font-size:20px;color:var(--ink)}
+.fm-sync{display:flex;align-items:center;gap:12px;padding:11px 12px;background:#E1E9F4;border:1px solid #9DB4D6;border-radius:8px;cursor:pointer}
+/* label / value rows: Storage, Profile */
+.fm-kv{padding:0 12px;border-radius:8px}
+.fm-kv>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid var(--line)}
+.fm-kv>div:first-child,.fm-kv>h4+div{border-top:none}
+.fm-kv>div>span{font:400 14.5px/1.2 Geist;color:var(--muted)}
+.fm-kv>div>b{font:500 14.5px/1.2 Geist;color:var(--ink);text-align:right}
+.fm-kvt>h4{font:600 16px/1.2 Geist;margin:0;padding:14px 0 2px}
+.fm-kvt>div{padding:10px 0}
+.fm-kvt{padding-bottom:4px}
+.btn.fm-btn{height:48px;border-radius:8px;font:500 16px/1 Geist}
+.btn.fm-red{background:var(--bad)}
+.fm-inp{height:48px;border-radius:8px;box-shadow:0 1px 2px rgba(26,35,50,.05)}
+.cp-eye{position:absolute;right:13px;top:14px;font-size:20px;color:var(--muted);cursor:pointer}
+#more-password .pw-chip .mi{font-size:16px}
+/* Appearance: option cards with a radio */
+.fm-opts .rowi{align-items:flex-start;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;padding:13px 12px;box-shadow:0 1px 2px rgba(26,35,50,.05)}
+.fm-opts .rowi:last-child{margin-bottom:0}
+.fm-opts .rowi::after{display:none}
+.fm-opts .rowi .t{font:400 15px/1.3 Geist}
+.fm-opts .rowi .t small{margin-top:6px}
+.fm-opts .rowi>.mi,.fm-opts .rowi>.mif{font-size:20px;margin-top:0}
+/* Notifications: a card per event, a small switch */
+.fm-notif{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;box-shadow:0 1px 2px rgba(26,35,50,.05);cursor:pointer}
+.fm-notif:last-child{margin-bottom:0}
+.fm-notif>span:first-child{font:400 15px/1.35 Geist!important}
+.fm-notif>span:first-child small{color:var(--muted)!important;margin-top:5px!important;font:400 12.5px/1.4 Geist!important}
+.fm-notif>.mi{color:var(--muted)!important;font-size:19px!important}
+/* Permissions */
+.fm-perm{display:flex;align-items:flex-start;gap:8px;padding:12px;position:relative}
+.fm-perm:not(:last-child)::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:1px;background:var(--line)}
+.fm-perm>.mi{font-size:18px;color:var(--brand);margin-top:1px;flex:none}
+.fm-perm>div{flex:1;min-width:0}
+.fm-permh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fm-permh b{font:600 15px/1.3 Geist}
+.fm-perm small{display:block;font:400 12.5px/1.4 Geist;color:var(--muted);margin-top:2px}
+.fm-perm .lnk{display:inline-block;font:500 12.5px/1.4 Geist;margin-top:2px;padding:2px 0}
+.fm-tag{flex:none;font:500 12px/1 Geist;border-radius:6px;padding:4px 8px;white-space:nowrap;color:#546478;background:#E9EDF2}
+.fm-tag.ok{color:#15803D;background:#DDF3E4}
+.fm-tag.bad{color:#B91C1C;background:#FDE3E3}
+.fm-tag.blue{color:#3D5F94;background:#DCE5F1}
+.fm-tag.amber{color:#B45309;background:#FEF3E2}
+.fm-tag.violet{color:#6D28D9;background:#F0EAFB}
+/* bottom sheets of this block: grey sheet, the title and X, white cards */
+.fm-sheet{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - 46px);display:flex;flex-direction:column;background:var(--bg);border-radius:22px 22px 0 0;padding:0 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(26,35,50,.22)}
+.fm-sheet>.fg-sheethead{flex:none;padding-top:12px}
+.fm-sheetlist{overflow-y:auto;min-height:0}
+.fm-doc{display:flex;align-items:center;gap:12px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;box-shadow:0 1px 2px rgba(26,35,50,.05);cursor:pointer}
+.fm-doc:last-child{margin-bottom:0}
+.fm-doc>.mi:first-child{font-size:20px;color:var(--brand);flex:none}
+.fm-doc .t{flex:1;min-width:0;font:400 15px/1.3 Geist}
+.fm-doc .t small{display:block;font:400 12.5px/1.35 Geist;color:var(--muted);margin-top:3px}
+.fm-doc .ch{font-size:20px;color:var(--ink)}
+.fm-sheet .fg-radio{height:48px;border-radius:8px;box-shadow:0 1px 2px rgba(26,35,50,.05)}
+.fm-sheet .fg-radio .mi,.fm-sheet .fg-radio .mif{font-size:20px;color:#A9B4C2}
+.fm-sheet .fg-radio .mif{color:var(--brand)}
+.fm-box .rowi .t small{font-size:12px}
+/* forms in a sheet: Report a problem, Feature request, Ask manager to reopen */
+.fm-form{background:var(--bg)!important;padding:0 16px calc(18px + env(safe-area-inset-bottom))!important}
+.fm-form>.fg-sheethead{padding-top:12px}
+.fm-intro{font:400 14.5px/1.45 Geist;color:var(--muted);margin:0 0 12px;text-wrap:pretty}
+.fm-attach{display:flex;align-items:center;gap:8px;margin-top:12px;font:500 14.5px/1 Geist;color:var(--brand);cursor:pointer}
+.fm-attach .mi,.fm-attach .mif{font-size:19px}
+.fm-sentwith{margin-top:12px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:8px;font:400 12px/1.45 Geist;color:var(--muted)}
+.fm-foot{display:flex;align-items:center;gap:8px;margin-top:16px}
+.fm-foot>.fg-textbtn2{flex:0 0 46%}
+/* the log-out sheets */
+#ov-confirm.fm-cf [data-act="confirmOk"]{height:48px!important;border-radius:8px!important;font:500 16px/1 Geist!important}
+#ov-confirm.fm-cf [data-cftitle]{padding-top:4px!important}
+#ov-confirm .fg-picon.fm-bad{background:#FDE3E3;border:1px solid #F5B5B5}
+#ov-confirm .fg-picon.fm-bad .mi{color:var(--bad)}
+#ov-confirm.fm-row>div:nth-child(2){display:flex;flex-wrap:wrap;align-items:center}
+#ov-confirm.fm-row>div:nth-child(2)>*{flex:0 0 100%}
+#ov-confirm.fm-row>div:nth-child(2)>.fg-picon{flex:0 0 44px;margin-left:calc(50% - 22px);margin-right:calc(50% - 22px)}
+#ov-confirm.fm-row>div:nth-child(2)>[data-act="confirmOk"]{order:3;flex:1 1 0}
+#ov-confirm.fm-row>div:nth-child(2)>[data-back][data-tap]{order:2;flex:0 0 46%;margin-top:0!important}
+.fm-prog{display:flex;align-items:center;gap:14px;margin:0 0 14px;font:400 14px/1 Geist;color:var(--ink)}
+.fm-prog>div{flex:1;height:8px;border-radius:4px;background:#DCE5F1;overflow:hidden}
+.fm-prog>div>i{display:block;height:100%;border-radius:4px;background:var(--brand);transition:width .3s}
+.fm-prog>span{min-width:36px;text-align:right}
+.fm-progrow{display:flex;align-items:center;gap:8px;padding:6px 0;font:400 15px/1.2 Geist;color:var(--ink);text-align:left}
+.fm-progrow .mi{font-size:20px}
+.fm-progrow>span:nth-child(2){flex:1}
+.fm-progrow>b{font-weight:400;font-variant-numeric:tabular-nums}
+#ov-confirm [data-cfextra]:not(:empty){padding-bottom:10px}
+/* My schedule */
+#schedSeg>span{padding:11px 0;cursor:pointer}
+.fm-wd{display:flex;flex-direction:column;align-items:center;gap:6px;padding:7px 0 6px;border:1px solid transparent;border-radius:6px;cursor:pointer}
+.fm-wd>span{font:400 14px/1 Geist;color:var(--muted)}
+.fm-wd>b{font:400 15px/1 Geist;color:var(--muted)}
+.fm-wd>i{width:4px;height:4px;border-radius:2px;background:transparent}
+.fm-wd>i.has{background:var(--brand)}
+.fm-wd.today>b{color:var(--brand);font-weight:700}
+.fm-wd.on{background:#E4EBF5;border-color:#9DB4D6}
+.fm-wd.on>span,.fm-wd.on>b{color:var(--ink)}
+.fm-month{display:flex;align-items:center;gap:10px;margin-bottom:12px;font:500 12.5px/1 Geist;letter-spacing:.04em;color:var(--muted)}
+.fm-month>span{flex:1;height:1px;background:var(--line)}
+.fm-tlday{display:flex;gap:8px}
+.fm-tldate{flex:none;width:36px;text-align:center;padding-top:5px}
+.fm-tldate>span{display:block;font:400 14px/1 Geist;color:var(--muted)}
+.fm-tldate>b{display:flex;align-items:center;justify-content:center;width:28px;height:28px;margin:2px auto 0;border-radius:14px;font:400 15px/1 Geist;color:var(--muted)}
+.fm-tlday.today .fm-tldate>b{background:var(--brand);color:#fff;font-weight:600}
+.fm-job{background:#fff;border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:8px;padding:10px 12px 11px;margin-bottom:8px;box-shadow:0 1px 2px rgba(26,35,50,.05);cursor:pointer}
+.fm-job.done{border-left-color:var(--ok)}
+.fm-job1{display:flex;align-items:center;gap:6px;min-height:22px;font:400 14px/1.2 Geist;color:var(--muted);white-space:nowrap}
+.fm-job1>i,.fm-job3>i{flex:none;width:1px;height:14px;background:var(--line);margin:0 3px}
+.fm-job1>.mi{font-size:16px;color:var(--ink)}
+.fm-job1>.fm-tag{margin-left:auto}
+.fm-job2{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:6px}
+.fm-job2>b{font:600 15px/1.3 Geist;min-width:0}
+.fm-job3{display:flex;align-items:center;gap:6px;margin-top:6px;font:400 12.5px/1.35 Geist;color:var(--muted)}
+.fm-job3>span:first-child{flex:none;white-space:nowrap}
+.fm-job3>span:last-child{color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fm-nojobs{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:8px;font:400 14.5px/1.3 Geist;color:var(--muted);box-shadow:0 1px 2px rgba(26,35,50,.05)}
+/* Jobs history: everything in one white card */
+.fm-hshell{flex:1;min-height:0;display:flex;flex-direction:column;margin:12px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.fm-hhd{flex:none;display:flex;align-items:center;gap:8px;padding:14px 12px 12px}
+.fm-hhd>span:first-child{flex:1;font:600 19px/1.2 Geist;letter-spacing:-.01em}
+.fm-hhd .mi{width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:21px;color:var(--ink);cursor:pointer}
+.fm-hhd>span[style],.fm-hhd>span:last-child{position:relative;display:flex}
+.fm-hhd>span:last-child>span:last-child{top:6px!important;right:5px!important}
+.fm-hseg{flex:none;display:flex;align-items:center;gap:2px;margin:0 12px 12px;padding:3px;background:#EEF1F6;border-radius:10px}
+.fm-hseg>div{flex:1;text-align:center;padding:12px 0;border-radius:8px;font:500 14.5px/1 Geist;color:var(--muted);cursor:pointer}
+.fm-hseg>div.on{background:var(--brand);color:#fff;box-shadow:0 1px 3px rgba(26,35,50,.22)}
+.fm-hseg>div.fm-hmore{flex:none;width:36px;padding:9px 0;display:flex;justify-content:center;color:var(--ink)}
+.fm-hseg>div.fm-hmore.on{background:#DCE5F1;color:var(--brand);box-shadow:none}
+.fm-hlist{flex:1;min-height:0;overflow-y:auto;padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
+.fm-hcard{flex:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px 12px;box-shadow:0 1px 2px rgba(26,35,50,.05)}
+.fm-hhead{display:grid;grid-template-columns:1fr auto;align-items:start;padding-bottom:10px}
+.fm-hhead>span:nth-child(1){grid-row:2;grid-column:1;font:600 16px/1.25 Geist}
+.fm-hhead>span:nth-child(2){grid-row:1;grid-column:1;font:400 12.5px/1.3 Geist;color:var(--muted);margin-bottom:2px}
+.fm-hhead>span:nth-child(3){grid-row:1 / span 2;grid-column:2;align-self:center;width:32px;height:32px;display:flex;align-items:center;justify-content:flex-end;cursor:pointer}
+.fm-hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font:400 16px/1.3 Geist}
+.fm-hrow+.fm-hline,.fm-hrow+[data-awaittag]+.fm-hline{border-top:1px solid var(--line);padding-top:10px}
+.fm-hcard [data-awaittag]{margin:0 0 10px!important}
+.fm-hline{font:500 14.5px/1.4 Geist;color:var(--ink)}
+.fm-hline>.mi{display:none}
+.fm-hline>span{font:inherit!important;color:inherit!important}
+.fm-hline.tel{padding:6px 0 12px;color:var(--brand);font-weight:400}
+.fm-hfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.fm-hbtn{flex:none;height:40px;padding:0 24px;display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;font:500 14.5px/1 Geist;color:var(--ink);box-shadow:0 1px 2px rgba(26,35,50,.06);cursor:pointer}
+/* Filter: a sheet over History */
+#hist-filters{background:#C9CED6}
+.fm-fbody{flex:1;min-height:0;overflow-y:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+.fm-fbody>div{border-radius:10px!important;padding:14px 12px 12px!important}
+.fm-fbody>div>div:first-child{margin-bottom:12px!important}
+.fm-fbody>div>div:first-child,.fm-fbody>div>div:first-child>span:first-child{font:600 16px/1.2 Geist!important}
+.fm-fbody>div>div:first-child>span:last-child{font:500 14.5px/1 Geist!important}
+.fm-check{height:46px}
+.fm-check:last-child{margin-bottom:0}
+.fm-check>.mi,.fm-check>.mif{font-size:22px;color:#C8D1DE}
+.fm-check>.mif{color:var(--brand)}
+.fm-ffoot{background:#fff!important;border-top:1px solid var(--line);padding-top:12px!important}
+/* Price book items: the catalog opened from More is a page, not a sheet */
+body[data-pb="1"] #est-catalog{background:var(--bg)}
+body[data-pb="1"] .phone[data-sheetpage] .statusbar{background:#fff}
+body[data-pb="1"] #est-catalog .fg-sheet{margin-top:0;border-radius:0;box-shadow:none}
+body[data-pb="1"] #est-catalog .fg-grip{display:none}
+body[data-pb="1"] #est-catalog .fg-sheethead{justify-content:flex-start;gap:4px;margin:0;padding:12px 16px 10px;min-height:54px;background:#fff;border-bottom:none}
+body[data-pb="1"] #est-catalog .fg-sheethead .fg-x{order:-1;width:32px;height:32px;margin:0 0 0 -8px;font-size:22px}
+body[data-pb="1"] #est-catalog .fg-sheethead .mi:not(.fg-x){display:none}
+body[data-pb="1"] #est-catalog .fj-chips{margin:0;padding:0 16px 8px;background:#fff}
+body[data-pb="1"] #est-catalog .fj-catsearch{background:#fff;border-bottom:1px solid var(--line);margin-bottom:12px}
+.fm-box .rowi{gap:10px}
+.fm-box .rowi .t small{letter-spacing:-.1px}
 </style>
 </head>
 <body>
@@ -956,43 +1148,38 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
 
         <!-- ============ MORE ============ -->
         <div class="screen" id="more" data-tabs="on">
-          <div class="hdr" style="padding:12px 16px"><span class="ttl" style="font-size:21px">More</span></div>
-          <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
+          <div class="sc" style="flex:1;overflow-y:auto;padding:12px 16px 20px">
             <!-- Marek, 10.11: More, top to bottom — profile, Sync now, what the office turned on, Help center, Legal, Settings, Log out -->
-            <div class="card" data-tap data-go="more-profile" data-mode="push" style="display:flex;align-items:center;gap:13px;padding:15px;margin-bottom:12px">
-              <div style="position:relative;flex:none">
-                <div style="width:52px;height:52px;border-radius:26px;background:#1C2B3A;color:#fff;font:600 18px/52px Geist;text-align:center">MS</div>
-              </div>
-              <div style="flex:1;min-width:0">
-                <div style="font:600 17px/1.2 Geist">Marek Stroz</div>
-                <div style="font:400 13px/1.4 Geist;color:#546478;margin-top:3px">Senior Technician &middot; HVAC, Plumbing</div>
-                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
-                  <span style="font:600 10.5px/1 Geist;color:#4A6FA5;background:#EBF0F8;border:1px solid #C8D5E8;border-radius:5px;padding:3px 6px">NATE certified</span>
-                  <span style="font:600 10.5px/1 Geist;color:#16A34A;background:#E8F6ED;border:1px solid #B6E3C6;border-radius:5px;padding:3px 6px">EPA 608</span>
+            <!-- Figma 12.12 (6376:111169): the title, the profile and the sync state in one card; the rows and Log out in the next -->
+            <div class="fm-box">
+              <div class="fm-title">More</div>
+              <div class="card fm-prof" data-tap data-go="more-profile" data-mode="push">
+                <div class="fm-av">MS</div>
+                <div style="flex:1;min-width:0">
+                  <div class="fm-name">Marek Stroz</div>
+                  <div class="fm-role">Senior Technician &middot; HVAC, Plumbing</div>
                 </div>
+                <span class="mi ch">chevron_right</span>
               </div>
-              <span class="mi ch">chevron_right</span>
+              <!-- M2-8: the same state as the strip; the card opens the Sync screen -->
+              <div class="fm-sync" data-tap data-go="sync" data-mode="push">
+                <span class="mi fm-ic solid" id="moreSyncIcon">cloud_done</span>
+                <div style="flex:1;min-width:0;font:600 14px/1.3 Geist;color:#1A2332"><span id="moreSyncTitle">All sent &middot; 9:42 AM</span><div id="moreLastSync" style="font:400 12.5px/1.3 Geist;color:#546478;margin-top:3px">Last synced today 9:42 AM</div></div>
+                <span class="lnk" style="font-size:14.5px" data-act="sendNow">Sync now</span>
+              </div>
             </div>
 
-            <!-- M2-8: the same state as the strip; the card opens the Sync screen -->
-            <div data-tap data-go="sync" data-mode="push" style="display:flex;align-items:center;gap:10px;background:#EBF0F8;border:1px solid #C8D5E8;border-radius:11px;padding:12px 13px;margin-bottom:16px">
-              <span class="mi" id="moreSyncIcon" style="font-size:20px;color:#4A6FA5">cloud_done</span>
-              <div style="flex:1;font:500 13.5px/1.35 Geist;color:#1A2332"><span id="moreSyncTitle">All sent &middot; 9:42 AM</span><div id="moreLastSync" style="font:400 12px/1.3 Geist;color:#546478;margin-top:2px">Last sync Today 9:42 AM</div></div>
-              <span class="lnk" style="font-size:13px" data-act="sendNow">Sync now</span>
-            </div>
-
-            <!-- Marek, 10.11: each technician sees only what the office turned on for him in the web app -->
-            <div class="card" id="permBlock" style="overflow:hidden;margin-bottom:6px"></div>
-            <div id="permNote" style="font:400 12px/1.45 Geist;color:#8A97A8;margin:0 2px 14px">What you see here is turned on for your role in the web app.</div>
-
-            <div class="card" style="overflow:hidden;margin-bottom:14px">
-              <div class="rowi" data-go="more-help" data-mode="push"><span class="mi">help_outline</span><span class="t">Help center<small>Call dispatch, safety, tutorials</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-go="more-legal" data-mode="push"><span class="mi">gavel</span><span class="t">Legal<small>Terms of Service, Privacy Policy</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-go="more-settings" data-mode="push"><span class="mi">settings</span><span class="t">Settings</span><span class="mi ch">chevron_right</span></div>
-            </div>
-
-            <div class="card" style="overflow:hidden">
-              <div class="rowi" id="logout"><span class="mi" style="color:#DC2626">logout</span><span class="t" style="color:#DC2626">Log out</span></div>
+            <div class="fm-box">
+              <!-- Marek, 10.11: each technician sees only what the office turned on for him in the web app -->
+              <div class="card" id="permBlock"></div>
+              <div class="card">
+                <div class="rowi" data-go="more-help" data-mode="push"><span class="mi fm-ic">help_outline</span><span class="t">Help center<small>Call dispatch, safety, tutorials</small></span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-go="more-legal" data-mode="push"><span class="mi fm-ic">gavel</span><span class="t">Legal<small>Terms of Service, Privacy Policy</small></span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-go="more-settings" data-mode="push"><span class="mi fm-ic">settings</span><span class="t">Settings</span><span class="mi ch">chevron_right</span></div>
+              </div>
+              <div class="card">
+                <div class="rowi" id="logout"><span class="mi fm-ic bad">logout</span><span class="t" style="color:#DC2626">Log out</span></div>
+              </div>
             </div>
             <div class="rowi" data-act="resetDemo" style="justify-content:center;gap:8px;margin-top:10px;border:none;background:none;color:#8A97A8;font:500 13px/1 Geist"><span class="mi" style="font-size:17px;color:#A9B4C2">restart_alt</span>Reset demo data</div>
             <!-- demo only: the connection and the office's pushes, for the call (M2, M3-11) -->
@@ -1021,30 +1208,70 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
         </div>
 
         <!-- ============ SETTINGS (Marek, Nov 5: one place for every setting) ============ -->
-        <div class="screen" id="more-settings" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">Settings</span></div>
+        <div class="screen" id="more-settings" data-tabs="off">
+          <div class="hdr fm-hdr"><span class="back mi" data-back>chevron_left</span><span class="ttl">Settings</span></div>
           <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
             <!-- Marek, 10.11: one Settings item. The company sets some in the web app for the role (locked here); the technician changes the rest -->
-            <div style="font:600 12px/1 Geist;letter-spacing:.07em;color:#8A97A8;text-transform:uppercase;margin:0 2px 9px">Set by your company</div>
-            <div class="card" style="overflow:hidden;margin-bottom:14px">
-              <div class="rowi" data-act="photoSize"><span class="mi">photo_size_select_large</span><span class="t">Photo upload<small id="photoNote">Balanced &middot; set by your company</small></span><span class="mi" style="font-size:18px;color:#A9B4C2">lock</span></div>
-              <div class="rowi" data-act="langLocked"><span class="mi">language</span><span class="t">Language<small id="langNote">English &middot; set by your company</small></span><span class="mi" style="font-size:18px;color:#A9B4C2">lock</span></div>
-              <div class="rowi" data-act="wifiLocked"><span class="mi">wifi</span><span class="t">Wi-Fi only for large downloads<small id="wifiNote">Off &middot; set by your company</small></span><span class="mi" style="font-size:18px;color:#A9B4C2">lock</span></div>
-              <div class="rowi" data-act="locLocked"><span class="mi">my_location</span><span class="t">Location required to start a job<small id="locNote">On &middot; set by your company</small></span><span class="mi" style="font-size:18px;color:#A9B4C2">lock</span></div>
+            <!-- Figma 12.12 (6437:140704): each group is a card with its label inside -->
+            <div class="fm-box">
+              <div class="fm-cap">Set by your company</div>
+              <div class="card">
+                <div class="rowi" data-act="photoSize"><span class="mi fm-ic">photo_camera</span><span class="t">Photo upload<small id="photoNote">Balanced &middot; set by your company</small></span><span class="mi fm-lock">lock</span></div>
+                <div class="rowi" data-act="langLocked"><span class="mi fm-ic">language</span><span class="t">Language<small id="langNote">English &middot; set by your company</small></span><span class="mi fm-lock">lock</span></div>
+                <div class="rowi" data-act="wifiLocked"><span class="mi fm-ic">wifi</span><span class="t">Wi-Fi only for large downloads<small id="wifiNote">Off &middot; set by your company</small></span><span class="mi fm-lock">lock</span></div>
+                <div class="rowi" data-act="locLocked"><span class="mi fm-ic">place</span><span class="t">Location required to start a job<small id="locNote">On &middot; set by your company</small></span><span class="mi fm-lock">lock</span></div>
+              </div>
             </div>
-            <div style="font:400 12px/1.45 Geist;color:#8A97A8;margin:-6px 2px 18px">Your office changes these in the web app.</div>
-            <div style="font:600 12px/1 Geist;letter-spacing:.07em;color:#8A97A8;text-transform:uppercase;margin:0 2px 9px">Yours</div>
-            <div class="card" style="overflow:hidden;margin-bottom:14px">
-              <div class="rowi" data-go="more-appearance" data-mode="push"><span class="mi">dark_mode</span><span class="t">Appearance<small id="themeNote">Light</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-go="more-notifications" data-mode="push"><span class="mi">notifications_none</span><span class="t">Notifications</span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-go="more-storage" data-mode="push"><span class="mi">sd_storage</span><span class="t">Storage<small id="storageNote">248 MB used</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-go="more-devices" data-mode="push"><span class="mi">devices</span><span class="t">My devices<small>This phone &middot; signed in for 30 days</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-go="more-security" data-mode="push"><span class="mi">lock</span><span class="t">Security<small>Change password</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-go="more-permissions" data-mode="push"><span class="mi">verified_user</span><span class="t">Permissions<small>Location, camera</small></span><span class="mi ch">chevron_right</span></div>
+            <div class="fm-box">
+              <!-- the design names this group "Private"; these are his own settings, so the label stays "Yours" -->
+              <div class="fm-cap">Yours</div>
+              <div class="card">
+                <div class="rowi" data-go="more-appearance" data-mode="push"><span class="mi fm-ic">brightness_6</span><span class="t">Appearance<small id="themeNote">Light</small></span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-go="more-notifications" data-mode="push"><span class="mi fm-ic">notifications_none</span><span class="t">Notifications</span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-go="more-storage" data-mode="push"><span class="mi fm-ic">sd_storage</span><span class="t">Storage<small id="storageNote">248 MB used</small></span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-act="openChangePass"><span class="mi fm-ic">lock</span><span class="t">Change password</span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-go="more-permissions" data-mode="push"><span class="mi fm-ic">check_circle</span><span class="t">Permissions<small>Location, camera</small></span><span class="mi ch">chevron_right</span></div>
+              </div>
+              <div class="card">
+                <div class="rowi" data-go="more-delete" data-mode="push"><span class="mi fm-ic bad">delete</span><span class="t" style="color:#DC2626">Delete my account</span><span class="mi ch">chevron_right</span></div>
+              </div>
             </div>
-            <div class="card" style="overflow:hidden;margin-bottom:14px">
-              <div class="rowi" data-go="more-delete" data-mode="push"><span class="mi" style="color:#DC2626">person_remove</span><span class="t" style="color:#DC2626">Delete my account</span><span class="mi ch">chevron_right</span></div>
+          </div>
+        </div>
+
+        <!-- ============ CHANGE PASSWORD (Figma 12.12, 6458:142096: from Settings, with the old password) ============ -->
+        <div class="screen" id="more-password" data-tabs="off">
+          <div class="hdr fm-hdr"><span class="back mi" data-back>chevron_left</span><span class="ttl">Change password</span></div>
+          <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
+            <label class="fld" style="margin-bottom:14px">
+              <span class="auth-lb">Old password</span>
+              <span style="position:relative;display:block">
+                <input class="inp fm-inp" id="cp-old" type="password" placeholder="••••••••" autocomplete="off" style="padding-right:46px">
+                <span class="mi cp-eye" data-for="cp-old">visibility_off</span>
+              </span>
+              <span class="err" id="cp-old-e">That is not your current password</span>
+            </label>
+            <!-- M1-8: the web's rule — 8+ characters, an upper, a lower, a number, a special character -->
+            <label class="fld" style="margin-bottom:8px">
+              <span class="auth-lb">New password</span>
+              <span style="position:relative;display:block">
+                <input class="inp fm-inp" id="cp-a" type="password" placeholder="••••••••" autocomplete="off" style="padding-right:46px">
+                <span class="mi cp-eye" data-for="cp-a">visibility_off</span>
+              </span>
+            </label>
+            <div id="cp-rules" style="display:flex;flex-wrap:wrap;margin-bottom:10px">
+              <span class="pw-chip" data-rule="len"><span class="mi" style="font-size:15px">cancel</span>8+ characters</span><span class="pw-chip" data-rule="up"><span class="mi" style="font-size:15px">cancel</span>Uppercase</span><span class="pw-chip" data-rule="low"><span class="mi" style="font-size:15px">cancel</span>Lowercase</span><span class="pw-chip" data-rule="num"><span class="mi" style="font-size:15px">cancel</span>Number</span><span class="pw-chip" data-rule="sym"><span class="mi" style="font-size:15px">cancel</span>Special character</span>
             </div>
+            <label class="fld" style="margin-bottom:6px">
+              <span class="auth-lb">Confirm new password</span>
+              <span style="position:relative;display:block">
+                <input class="inp fm-inp" id="cp-b" type="password" placeholder="••••••••" autocomplete="off" style="padding-right:46px">
+                <span class="mi cp-eye" data-for="cp-b">visibility_off</span>
+              </span>
+              <span class="err" id="cp-e">Passwords do not match</span>
+              <span id="cp-ok" style="display:none;font:500 12.5px/1.35 Geist;color:#16A34A;margin-top:6px">Passwords match</span>
+            </label>
+            <button class="btn fm-btn" id="cp-go" style="margin-top:14px">Save password</button>
           </div>
         </div>
 
@@ -1067,21 +1294,22 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
           </div>
         </div>
 
-        <div class="screen" id="more-storage" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl" data-ttl>Storage</span></div>
+        <div class="screen" id="more-storage" data-tabs="off">
+          <div class="hdr fm-hdr"><span class="back mi" data-back>chevron_left</span><span class="ttl" data-ttl>Storage</span></div>
           <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
-            <div class="card" style="overflow:hidden;margin-bottom:12px"><div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1 Geist;color:#546478">Storage used</span><span id="stUsed" style="font:600 14.5px/1 Geist">248 MB</span></div><div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1 Geist;color:#546478">Jobs on this phone</span><span id="stJobs" style="font:600 14.5px/1 Geist">18</span></div><div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1 Geist;color:#546478">Photos held locally</span><span id="stPhotos" style="font:600 14.5px/1 Geist">126</span></div><div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px"><span style="font:500 14px/1 Geist;color:#546478">Not sent yet</span><span id="stWaiting" style="font:600 14.5px/1 Geist">Nothing</span></div></div>
-            <div style="display:flex;align-items:flex-start;gap:9px;background:#F5F7FA;border:1px solid #DDE3EE;border-radius:11px;padding:12px 13px;margin-bottom:12px"><span class="mi" style="font-size:18px;color:#4A6FA5;margin-top:1px">event_available</span><div style="font:400 12.5px/1.45 Geist;color:#546478">Completed jobs stay 7 days, then leave this phone on their own. Without signal the app keeps working for up to 7 days.</div></div>
-            <button class="btn-o" data-act="clearStorage" style="color:#DC2626;border-color:#F3C4C4"><span class="mi" style="font-size:19px">delete_sweep</span>Clear storage</button>
+            <!-- Figma 12.12 (6458:141814): the note first, the figures, a solid red button -->
+            <div class="fj-banner"><span class="mi">info</span><div>Completed jobs stay 7 days, then leave this phone on their own. Without signal the app keeps working for up to 7 days.</div></div>
+            <div class="card fm-kv" style="margin-bottom:12px"><div><span>Storage used</span><b id="stUsed">248 MB</b></div><div><span>Jobs on this phone</span><b id="stJobs">18</b></div><div><span>Photos held locally</span><b id="stPhotos">126</b></div><div><span>Not sent yet</span><b id="stWaiting">Nothing</b></div></div>
+            <button class="btn fm-btn fm-red" data-act="clearStorage">Clear storage</button>
             <div style="font:400 12px/1.5 Geist;color:#8A97A8;margin-top:10px">Clears only what the office already has. Anything not sent yet stays on this phone.</div>
           </div>
         </div>
 
-        <div class="screen" id="more-appearance" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl" data-ttl>Appearance</span></div>
+        <div class="screen" id="more-appearance" data-tabs="off">
+          <div class="hdr fm-hdr"><span class="back mi" data-back>chevron_left</span><span class="ttl" data-ttl>Appearance</span></div>
           <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
-            <div class="card" style="overflow:hidden;margin-bottom:12px"><div class="rowi" data-theme="Light"><span class="mi" data-themeic>radio_button_unchecked</span><span class="t">Light<small>As the app looks today</small></span></div><div class="rowi" data-theme="Dark"><span class="mi" data-themeic>radio_button_unchecked</span><span class="t">Dark<small>Easier on the eyes at night and in attics</small></span></div><div class="rowi" data-theme="System"><span class="mi" data-themeic>radio_button_unchecked</span><span class="t">Same as the phone<small>Follows the phone&rsquo;s own setting</small></span></div></div>
-            <div style="display:flex;align-items:flex-start;gap:9px;background:#F5F7FA;border:1px solid #DDE3EE;border-radius:11px;padding:12px 13px;margin-bottom:12px"><span class="mi" style="font-size:18px;color:#4A6FA5;margin-top:1px">info</span><div style="font:400 12.5px/1.45 Geist;color:#546478">Applies at once, with no restart — a note you are writing stays. Saved on this phone. What the customer sees (the estimate, the preview) stays light.</div></div>
+            <!-- Figma 12.12 (6458:141417): three option cards, a radio on the left -->
+            <div class="fm-box fm-opts"><div class="rowi" data-theme="Light"><span class="mi" data-themeic>radio_button_unchecked</span><span class="t">Light<small>As the app looks today</small></span></div><div class="rowi" data-theme="Dark"><span class="mi" data-themeic>radio_button_unchecked</span><span class="t">Dark<small>Easier on the eyes at night and in attics</small></span></div><div class="rowi" data-theme="System"><span class="mi" data-themeic>radio_button_unchecked</span><span class="t">Same as the phone<small>Follows the phone&rsquo;s own setting</small></span></div></div>
           </div>
         </div>
 
@@ -1095,78 +1323,67 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
           </div>
         </div>
 
-        <div class="screen" id="more-permissions" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl" data-ttl>Permissions</span></div>
+        <div class="screen" id="more-permissions" data-tabs="off">
+          <div class="hdr fm-hdr"><span class="back mi" data-back>chevron_left</span><span class="ttl" data-ttl>Permissions</span></div>
           <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
-            <div class="card" style="overflow:hidden;margin-bottom:12px"><div class="rowi" style="align-items:flex-start"><span class="mi">my_location</span><span class="t">Location<small>Checked when you start a job</small><span style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="font:600 11px/1 Geist;border-radius:5px;padding:4px 7px;color:#16A34A;background:#E8F6ED;border:1px solid #B6E3C6">Allowed while using the app</span><span class="lnk" style="font-size:13px" data-toast="Opens the phone&rsquo;s settings for Vision 360">Open settings</span></span></span></div><div class="rowi" style="align-items:flex-start"><span class="mi">photo_camera</span><span class="t">Camera<small>Job photos, receipts, scanning cards</small><span style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="font:600 11px/1 Geist;border-radius:5px;padding:4px 7px;color:#16A34A;background:#E8F6ED;border:1px solid #B6E3C6">Allowed while using the app</span><span class="lnk" style="font-size:13px" data-toast="Opens the phone&rsquo;s settings for Vision 360">Open settings</span></span></span></div><div class="rowi" style="align-items:flex-start"><span class="mi">mic</span><span class="t">Microphone<small>Videos with sound, voice notes</small><span style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="font:600 11px/1 Geist;border-radius:5px;padding:4px 7px;color:#546478;background:#F5F7FA;border:1px solid #DDE3EE">Not asked yet</span><span class="lnk" style="font-size:13px" data-toast="Opens the phone&rsquo;s settings for Vision 360">Open settings</span></span></span></div><div class="rowi" style="align-items:flex-start"><span class="mi">notifications</span><span class="t">Notifications<small>New jobs and changes from the office</small><span style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="font:600 11px/1 Geist;border-radius:5px;padding:4px 7px;color:#DC2626;background:#FEF2F2;border:1px solid #F5C2C2">Not allowed</span><span class="lnk" style="font-size:13px" data-toast="Opens the phone&rsquo;s settings for Vision 360">Open settings</span></span></span></div></div>
-            <div style="display:flex;align-items:flex-start;gap:9px;background:#F5F7FA;border:1px solid #DDE3EE;border-radius:11px;padding:12px 13px;margin-bottom:12px"><span class="mi" style="font-size:18px;color:#4A6FA5;margin-top:1px">settings</span><div style="font:400 12.5px/1.45 Geist;color:#546478">The phone asks the first time the app needs each one. The app never changes them itself &mdash; Open settings takes you to the phone&rsquo;s settings for Vision 360.</div></div>
+            <!-- Figma 12.12 (6458:142255): the state at the top right, Open settings on its own line. Microphone and its "Not asked yet" are the prototype's -->
+            <div class="fm-box"><div class="card"><div class="fm-perm"><span class="mi">place</span><div><div class="fm-permh"><b>Location</b><span class="fm-tag ok">Allowed</span></div><small>Checked when you start a job</small><span class="lnk" data-tap data-toast="Opens the phone&rsquo;s settings for Vision360">Open settings</span></div></div><div class="fm-perm"><span class="mi">photo_camera</span><div><div class="fm-permh"><b>Camera</b><span class="fm-tag ok">Allowed</span></div><small>Job photos, receipts, scanning cards</small><span class="lnk" data-tap data-toast="Opens the phone&rsquo;s settings for Vision360">Open settings</span></div></div><div class="fm-perm"><span class="mi">mic_none</span><div><div class="fm-permh"><b>Microphone</b><span class="fm-tag ">Not asked yet</span></div><small>Videos with sound, voice notes</small><span class="lnk" data-tap data-toast="Opens the phone&rsquo;s settings for Vision360">Open settings</span></div></div><div class="fm-perm"><span class="mi">notifications_none</span><div><div class="fm-permh"><b>Notifications</b><span class="fm-tag bad">Not allowed</span></div><small>New jobs and changes from the office</small><span class="lnk" data-tap data-toast="Opens the phone&rsquo;s settings for Vision360">Open settings</span></div></div></div></div>
           </div>
         </div>
 
         <!-- ============ MY SCHEDULE (Marek 10.11, 63–65 min: a calendar, as in Workiz; past days are the history) ============ -->
-        <div class="screen" id="more-schedule" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">My schedule</span><span data-tap data-act="schedToday" style="margin-left:auto;font:600 14px/1 Geist;color:#4A6FA5;padding:6px 2px">Today</span></div>
-          <div style="background:#fff;border-bottom:1px solid #DDE3EE;padding:10px 12px 12px;flex:none">
+        <div class="screen" id="more-schedule" data-tabs="off">
+          <div class="hdr fm-hdr" style="border-bottom:none"><span class="back mi" data-back>chevron_left</span><span class="ttl">My schedule</span><span data-tap data-act="schedToday" style="margin-left:auto;font:500 14.5px/1 Geist;color:#4A6FA5;padding:6px 0">Today</span></div>
+          <div style="background:#fff;border-bottom:1px solid #DDE3EE;padding:0 16px 12px;flex:none">
             <!-- Marek 10.11 (63 min), as in Workiz: a Timeline of past and coming jobs, and a Day view with a date picker -->
-            <div id="schedSeg" style="display:grid;grid-template-columns:1fr 1fr;background:#EDF0F5;border-radius:10px;padding:3px;margin-bottom:10px">
-              <div data-tap data-act="schedView" data-view="timeline" style="height:34px;display:flex;align-items:center;justify-content:center;border-radius:8px;font:600 14px/1 Geist">Timeline</div>
-              <div data-tap data-act="schedView" data-view="day" style="height:34px;display:flex;align-items:center;justify-content:center;border-radius:8px;font:600 14px/1 Geist">Day</div>
+            <div id="schedSeg" class="fj-seg" style="margin-bottom:0">
+              <span data-tap data-act="schedView" data-view="timeline">Timeline</span>
+              <span data-tap data-act="schedView" data-view="day">Day</span>
             </div>
             <div id="schedDayHead">
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px 10px">
-                <span class="mi" data-tap data-act="schedWeek" data-step="-1" style="font-size:24px;color:#4A6FA5;padding:4px">chevron_left</span>
-                <span id="schedMonth" style="font:600 15.5px/1 Geist">November 2026</span>
-                <span class="mi" data-tap data-act="schedWeek" data-step="1" style="font-size:24px;color:#4A6FA5;padding:4px">chevron_right</span>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0 8px">
+                <span class="mi" data-tap data-act="schedWeek" data-step="-1" style="font-size:22px;color:#1A2332;padding:4px">chevron_left</span>
+                <span id="schedMonth" style="font:600 15px/1 Geist">November 2026</span>
+                <span class="mi" data-tap data-act="schedWeek" data-step="1" style="font-size:22px;color:#1A2332;padding:4px">chevron_right</span>
               </div>
               <div id="schedWeekStrip" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px"></div>
             </div>
           </div>
-          <div class="sc" id="schedScroll" style="flex:1;overflow-y:auto;padding:14px 16px 20px">
+          <div class="sc" id="schedScroll" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
             <div id="schedTimeline"></div>
             <div id="schedDayBody">
-              <div id="schedDay" style="font:600 12px/1 Geist;letter-spacing:.07em;color:#8A97A8;text-transform:uppercase;margin:0 0 9px">Today</div>
+              <div id="schedDay" hidden>Today</div>
               <div id="schedList"></div>
             </div>
           </div>
         </div>
 
         <!-- ============ PROFILE ============ -->
-        <div class="screen" id="more-profile" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">Profile</span></div>
+        <div class="screen" id="more-profile" data-tabs="off">
+          <div class="hdr fm-hdr"><span class="back mi" data-back>chevron_left</span><span class="ttl">Profile</span></div>
           <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
-            <div class="card" style="display:flex;align-items:center;gap:14px;padding:16px;margin-bottom:14px">
-              <div style="width:60px;height:60px;border-radius:30px;background:#1C2B3A;color:#fff;font:600 21px/60px Geist;text-align:center;flex:none">MS</div>
-              <div style="flex:1">
-                <div style="font:600 19px/1.2 Geist;letter-spacing:-.01em">Marek Stroz</div>
-                <div style="font:400 13.5px/1.4 Geist;color:#546478;margin-top:4px">Senior Technician &middot; AND Services</div>
-                <div style="display:flex;gap:6px;margin-top:8px">
-                  <span style="font:600 11px/1 Geist;color:#4A6FA5;background:#EBF0F8;border:1px solid #C8D5E8;border-radius:5px;padding:4px 7px">NATE certified</span>
-                  <span style="font:600 11px/1 Geist;color:#16A34A;background:#E8F6ED;border:1px solid #B6E3C6;border-radius:5px;padding:4px 7px">EPA 608</span>
-                </div>
+            <!-- Figma 12.12 (6381:111491): the titles sit inside the cards; no certificates (PM, 11.12), Trades stays -->
+            <div class="card fm-prof" style="margin-bottom:12px">
+              <div class="fm-av">MS</div>
+              <div style="flex:1;min-width:0">
+                <div class="fm-name">Marek Stroz</div>
+                <div class="fm-role">Senior Technician &middot; AND Services</div>
               </div>
             </div>
-            <!-- Marek, 10.11: certifications and the trades he is assigned, entered by the office in User management -->
-            <div style="font:600 12px/1 Geist;letter-spacing:.07em;color:#8A97A8;text-transform:uppercase;margin:4px 0 9px">Certifications &amp; trades</div>
-            <div class="card" style="overflow:hidden;margin-bottom:6px">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1.35 Geist;color:#546478">NATE certified<small style="display:block;font:400 12px/1.3 Geist;color:#8A97A8">No. 2049-118</small></span><span style="font:500 14px/1 Geist">Expires 03/31/2028</span></div>
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1.35 Geist;color:#546478">EPA 608 &middot; Universal<small style="display:block;font:400 12px/1.3 Geist;color:#8A97A8">No. 123456</small></span><span style="font:500 14px/1 Geist">No expiry</span></div>
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1.35 Geist;color:#546478">OSHA 10<small style="display:block;font:400 12px/1.3 Geist;color:#8A97A8">No. 36-0042871</small></span><span style="font:600 14px/1 Geist;color:#DC2626">Expired 03/31/2026</span></div>
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px"><span style="font:500 14px/1 Geist;color:#546478">Trades</span><span style="font:500 14px/1 Geist">HVAC, Plumbing</span></div>
+            <div class="card fm-kv fm-kvt" style="margin-bottom:12px">
+              <h4>Contact</h4>
+              <div><span>Phone</span><b style="color:#4A6FA5">(813) 555-4471</b></div>
+              <div><span>Email</span><b>m.stroz@andservices.com</b></div>
+              <div><span>Company</span><b>AND Services</b></div>
+              <!-- Marek, 10.11: the trades he is assigned, entered by the office in User management -->
+              <div><span>Trades</span><b>HVAC, Plumbing</b></div>
             </div>
-            <div style="font:400 12px/1.5 Geist;color:#8A97A8;margin:0 2px 16px">Your office keeps these in the web app, under User management.</div>
-            <div style="font:600 12px/1 Geist;letter-spacing:.07em;color:#8A97A8;text-transform:uppercase;margin:4px 0 9px">Contact</div>
-            <div class="card" style="overflow:hidden;margin-bottom:16px">
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1 Geist;color:#546478">Phone</span><span style="font:500 14.5px/1 Geist;color:#4A6FA5">(813) 555-4471</span></div>
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1 Geist;color:#546478">Email</span><span style="font:500 14.5px/1 Geist">m.stroz@andservices.com</span></div>
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px"><span style="font:500 14px/1 Geist;color:#546478">Company</span><span style="font:500 14.5px/1 Geist">AND Services</span></div>
+            <div class="card fm-kv fm-kvt">
+              <h4>My targets &middot; this month</h4>
+              <div><span>Revenue</span><b>$300k</b></div>
+              <div><span>Avg price per ticket</span><b>$2.0k</b></div>
+              <div><span>Closing percentage</span><b>45%</b></div>
             </div>
-            <div style="font:600 12px/1 Geist;letter-spacing:.07em;color:#8A97A8;text-transform:uppercase;margin:4px 0 9px">My targets &middot; this month</div>
-            <div class="card" style="overflow:hidden">
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1 Geist;color:#546478">Revenue</span><span style="font:600 14.5px/1 Geist">$300k</span></div>
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid #EDF0F5"><span style="font:500 14px/1 Geist;color:#546478">Avg price per ticket</span><span style="font:600 14.5px/1 Geist">$2.0k</span></div>
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 15px"><span style="font:500 14px/1 Geist;color:#546478">Closing percentage</span><span style="font:600 14.5px/1 Geist">45%</span></div>
-            </div>
-            <div style="font:400 12px/1.5 Geist;color:#8A97A8;margin-top:12px">Targets are set by your manager and drive the figures on Home.</div>
           </div>
         </div>
 
@@ -1320,25 +1537,20 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
         </div>
 
         <!-- ============ NOTIFICATION SETTINGS (US-W15-2) ============ -->
-        <div class="screen" id="more-notifications" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">Notifications</span></div>
+        <div class="screen" id="more-notifications" data-tabs="off">
+          <div class="hdr fm-hdr"><span class="back mi" data-back>chevron_left</span><span class="ttl">Notifications</span></div>
           <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
-            <div style="font:600 12px/1 Geist;letter-spacing:.07em;color:#8A97A8;text-transform:uppercase;margin:0 0 9px">Push</div>
             <!-- M3-10: the technician's events, each on by default; the Push toggle
                  shows in the web profile too. Chat is Pro; email digests are not
-                 the app's. -->
-            <div class="card" style="overflow:hidden;margin-bottom:16px">
-              <div data-notif="jobDispatchedToMe" data-tap style="display:flex;align-items:center;gap:12px;padding:15px"><span style="flex:1;font:500 14.5px/1.35 Geist">Job dispatched to you</span><div data-notifsw style="width:52px;height:31px;border-radius:16px;background:#4A6FA5;position:relative;flex:none"><div style="position:absolute;top:3px;right:3px;width:25px;height:25px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)"></div></div></div>
-              <div data-notif="jobReopenedForMe" data-tap style="display:flex;align-items:center;gap:12px;padding:15px;border-top:1px solid #EDF0F5"><span style="flex:1;font:500 14.5px/1.35 Geist">Job reopened<small style="display:block;font:400 12px/1.4 Geist;color:#8A97A8;margin-top:3px">The office put a completed job back on your day</small></span><div data-notifsw style="width:52px;height:31px;border-radius:16px;background:#4A6FA5;position:relative;flex:none"><div style="position:absolute;top:3px;right:3px;width:25px;height:25px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)"></div></div></div>
-              <div data-tap data-act="remLocked" style="display:flex;align-items:center;gap:12px;padding:15px;border-top:1px solid #EDF0F5"><span style="flex:1;font:500 14.5px/1.35 Geist">Reminder: no En route<small style="display:block;font:400 12px/1.4 Geist;color:#8A97A8;margin-top:3px">30 min after the start time with no En route · set by your company (not confirmed yet)</small></span><span class="mi" style="font-size:18px;color:#A9B4C2">lock</span></div>
-              <div data-notif="estimateApprovedByCustomer" data-tap style="display:flex;align-items:center;gap:12px;padding:15px;border-top:1px solid #EDF0F5"><span style="flex:1;font:500 14.5px/1.35 Geist">Estimate approved by the customer</span><div data-notifsw style="width:52px;height:31px;border-radius:16px;background:#4A6FA5;position:relative;flex:none"><div style="position:absolute;top:3px;right:3px;width:25px;height:25px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)"></div></div></div>
-              <div data-notif="reopenRequestAnswered" data-tap style="display:flex;align-items:center;gap:12px;padding:15px;border-top:1px solid #EDF0F5"><span style="flex:1;font:500 14.5px/1.35 Geist">Reopen request answered</span><div data-notifsw style="width:52px;height:31px;border-radius:16px;background:#4A6FA5;position:relative;flex:none"><div style="position:absolute;top:3px;right:3px;width:25px;height:25px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)"></div></div></div>
+                 the app's. Figma 12.12 (6458:141697): each event is its own card. -->
+            <div class="fm-box fm-notifs">
+              <div data-notif="jobDispatchedToMe" data-tap class="fm-notif"><span style="flex:1;font:500 14.5px/1.35 Geist">Job dispatched to you</span><div data-notifsw style="width:34px;height:20px;border-radius:10px;background:#4A6FA5;position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
+              <div data-notif="jobReopenedForMe" data-tap class="fm-notif"><span style="flex:1;font:500 14.5px/1.35 Geist">Job reopened<small style="display:block;font:400 12px/1.4 Geist;color:#8A97A8;margin-top:3px">The office put a completed job back on your day</small></span><div data-notifsw style="width:34px;height:20px;border-radius:10px;background:#4A6FA5;position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
+              <div data-tap data-act="remLocked" class="fm-notif"><span style="flex:1;font:500 14.5px/1.35 Geist">Reminder: no En route<small style="display:block;font:400 12px/1.4 Geist;color:#8A97A8;margin-top:3px">30 min after the start time with no En route · set by your company (not confirmed yet)</small></span><span class="mi" style="font-size:18px;color:#A9B4C2">lock</span></div>
+              <div data-notif="estimateApprovedByCustomer" data-tap class="fm-notif"><span style="flex:1;font:500 14.5px/1.35 Geist">Estimate approved by the customer</span><div data-notifsw style="width:34px;height:20px;border-radius:10px;background:#4A6FA5;position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
+              <div data-notif="reopenRequestAnswered" data-tap class="fm-notif"><span style="flex:1;font:500 14.5px/1.35 Geist">Reopen request answered</span><div data-notifsw style="width:34px;height:20px;border-radius:10px;background:#4A6FA5;position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
             </div>
-            <div style="display:flex;align-items:flex-start;gap:9px;background:#F5F7FA;border:1px solid #DDE3EE;border-radius:11px;padding:12px 13px">
-              <span class="mi" style="font-size:18px;color:#4A6FA5;margin-top:1px">do_not_disturb_on</span>
-              <div style="font:400 12.5px/1.45 Geist;color:#546478">Quiet hours are set by your dispatcher &mdash; urgent assignments still come through.</div>
             </div>
-          </div>
         </div>
 
         <!-- ============ OFFLINE MODE ============ -->
@@ -1372,50 +1584,40 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
         </div>
 
         <!-- ============ HELP & SUPPORT ============ -->
-        <div class="screen" id="more-help" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">Help center</span></div>
+        <div class="screen" id="more-help" data-tabs="off">
+          <div class="hdr fm-hdr"><span class="back mi" data-back>chevron_left</span><span class="ttl">Help center</span></div>
           <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
-            <!-- Marek, 10.11: in this order -->
-            <div class="card" style="overflow:hidden;margin-bottom:14px">
-              <div class="rowi" data-act="callDispatch"><span class="mi">call</span><span class="t">Call dispatch<small>(813) 555-0100</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-go="more-safety" data-mode="push"><span class="mi">health_and_safety</span><span class="t">Safety procedures<small>Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-act="helpReport" data-kind="problem"><span class="mi">bug_report</span><span class="t">Report a problem<small>Your app version and sync state go with it</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-act="helpReport" data-kind="feature"><span class="mi">lightbulb</span><span class="t">Feature request<small>Tell us what would make your day easier</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-toast="Opens your email app to support@getvision360.com"><span class="mi">mail</span><span class="t">App support<small>support@getvision360.com</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-go="more-tutorials" data-mode="push"><span class="mi">smart_display</span><span class="t">Tutorials &amp; FAQ<small>Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
+            <!-- Marek, 10.11: in this order (the design groups them differently; the PM's order stays) -->
+            <div class="fm-box">
+              <div class="card">
+                <div class="rowi" data-act="callDispatch"><span class="mi fm-ic">call</span><span class="t">Call dispatch<small>(813) 555-0100</small></span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-go="ov-safety" data-mode="overlay"><span class="mi fm-ic">health_and_safety</span><span class="t">Safety procedures<small>Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-act="helpReport" data-kind="problem"><span class="mi fm-ic">flag</span><span class="t">Report a problem<small>Your app version and sync state go with it</small></span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-act="helpReport" data-kind="feature"><span class="mi fm-ic">lightbulb</span><span class="t">Feature request<small>Tell us what would make your day easier</small></span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-toast="Opens your email app to support@getvision360.com"><span class="mi fm-ic">mail</span><span class="t">App support<small>support@getvision360.com</small></span><span class="mi ch">chevron_right</span></div>
+                <div class="rowi" data-go="ov-tutorials" data-mode="overlay"><span class="mi fm-ic">school</span><span class="t">Tutorials &amp; FAQ<small>Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
+              </div>
             </div>
-            <div data-tap data-go="more-devices" data-mode="push" style="text-align:center;font:400 12px/1.6 Geist;color:#8A97A8;padding:6px 8px">Vision 360 v2.4.1 &middot; build 2411<br>Signed in on: This phone &middot; Samsung Galaxy S23</div>
+            <div data-tap data-go="more-devices" data-mode="push" style="text-align:center;font:400 12px/1.6 Geist;color:#8A97A8;padding:6px 8px">Vision360 v2.4.1 &middot; build 2411<br>Signed in on: This phone &middot; Samsung Galaxy S23</div>
           </div>
         </div>
 
-        <!-- ============ SAFETY PROCEDURES (Marek, 10.11: in Help center) ============ -->
-        <div class="screen" id="more-safety" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">Safety procedures</span></div>
-          <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
-            <!-- M12-3 (17.11): PDFs up to 25 MB or links, added by the company's admin in Settings → Technician app documents -->
-            <div style="font:400 12.5px/1.5 Geist;color:#8A97A8;margin-bottom:12px">Your company adds these in the web app. A PDF opens here in the app; it needs signal.</div>
-            <div class="card" style="overflow:hidden;margin-bottom:14px">
-              <div class="rowi" data-toast="Electrical safety · the PDF opens in the app"><span class="mi">bolt</span><span class="t">Electrical safety<small>PDF &middot; 1.8 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-toast="Attic and crawl space · the PDF opens in the app"><span class="mi">roofing</span><span class="t">Attic and crawl space<small>PDF &middot; 0.9 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-toast="Refrigerant handling · the PDF opens in the app"><span class="mi">ac_unit</span><span class="t">Refrigerant handling<small>PDF &middot; 2.4 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-toast="Ladder safety · the PDF opens in the app"><span class="mi">stairs</span><span class="t">Ladder safety<small>PDF &middot; 1.2 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-            </div>
-            <div style="font:400 12px/1.5 Geist;color:#8A97A8">Last change by the office &middot; Nov 3, 2026</div>
+        <!-- ============ SAFETY PROCEDURES, TUTORIALS (Figma 12.12, 6437:125880 / 6437:140520: sheets over Help center) ============ -->
+        <!-- M12-3 (17.11): PDFs up to 25 MB or links, added by the company's admin in Settings → Technician app documents; no video files in the app -->
+        <div class="overlay" id="ov-safety">
+          <div style="position:absolute;inset:0;background:rgba(28,43,58,.40)" data-back></div>
+          <div class="fm-sheet">
+            <div class="fg-grip"><div></div></div>
+            <div class="fg-sheethead"><span class="fg-sheettitle">Safety procedures</span><span class="mi fg-x" data-back data-tap="1" role="button" aria-label="Close">close</span></div>
+            <div class="fm-sheetlist"><div class="fm-doc" data-tap data-toast="Electrical safety · the PDF opens in the app"><span class="mi">bolt</span><span class="t">Electrical safety<small>PDF &middot; 1.8 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div><div class="fm-doc" data-tap data-toast="Attic and crawl space · the PDF opens in the app"><span class="mi">home</span><span class="t">Attic and crawl space<small>PDF &middot; 0.9 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div><div class="fm-doc" data-tap data-toast="Refrigerant handling · the PDF opens in the app"><span class="mi">propane_tank</span><span class="t">Refrigerant handling<small>PDF &middot; 2.4 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div><div class="fm-doc" data-tap data-toast="Ladder safety · the PDF opens in the app"><span class="mi">stairs</span><span class="t">Ladder safety<small>PDF &middot; 1.2 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div></div>
           </div>
         </div>
-
-        <!-- ============ TUTORIALS (M12-3: PDF or a link — no video files in the app) ============ -->
-        <div class="screen" id="more-tutorials" data-tabs="on">
-          <div class="hdr"><span class="back mi" data-back style="font-size:22px">arrow_back</span><span class="ttl">Tutorials &amp; FAQ</span></div>
-          <div class="sc" style="flex:1;overflow-y:auto;padding:16px 16px 20px">
-            <div style="font:400 12.5px/1.5 Geist;color:#8A97A8;margin-bottom:12px">Your company adds these in the web app — a PDF opens here, a link (a video, a page) opens in your browser.</div>
-            <div class="card" style="overflow:hidden;margin-bottom:14px">
-              <div class="rowi" data-toast="Opens in your browser · Your first day with Vision 360"><span class="mi">link</span><span class="t">Your first day with Vision 360<small>Link &middot; video &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-toast="Opens in your browser · Building and presenting an estimate"><span class="mi">link</span><span class="t">Building and presenting an estimate<small>Link &middot; video &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-toast="Taking a payment · the PDF opens in the app"><span class="mi">picture_as_pdf</span><span class="t">Taking a payment<small>PDF &middot; 0.6 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-toast="Opens in your browser · How to request a PO"><span class="mi">link</span><span class="t">How to request a PO<small>Link &middot; video &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-              <div class="rowi" data-toast="What to do when a job is cancelled · the PDF opens in the app"><span class="mi">picture_as_pdf</span><span class="t">What to do when a job is cancelled<small>PDF &middot; 0.3 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div>
-            </div>
+        <div class="overlay" id="ov-tutorials">
+          <div style="position:absolute;inset:0;background:rgba(28,43,58,.40)" data-back></div>
+          <div class="fm-sheet">
+            <div class="fg-grip"><div></div></div>
+            <div class="fg-sheethead"><span class="fg-sheettitle">Tutorials &amp; FAQ</span><span class="mi fg-x" data-back data-tap="1" role="button" aria-label="Close">close</span></div>
+            <div class="fm-sheetlist"><div class="fm-doc" data-tap data-toast="Opens in your browser · Your first day with Vision360"><span class="mi">link</span><span class="t">Your first day with Vision360<small>Link &middot; video &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div><div class="fm-doc" data-tap data-toast="Opens in your browser · Building and presenting an estimate"><span class="mi">link</span><span class="t">Building and presenting an estimate<small>Link &middot; video &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div><div class="fm-doc" data-tap data-toast="Taking a payment · the PDF opens in the app"><span class="mi">picture_as_pdf</span><span class="t">Taking a payment<small>PDF &middot; 0.6 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div><div class="fm-doc" data-tap data-toast="Opens in your browser · How to request a PO"><span class="mi">link</span><span class="t">How to request a PO<small>Link &middot; video &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div><div class="fm-doc" data-tap data-toast="What to do when a job is cancelled · the PDF opens in the app"><span class="mi">picture_as_pdf</span><span class="t">What to do when a job is cancelled<small>PDF &middot; 0.3 MB &middot; Uploaded by your company</small></span><span class="mi ch">chevron_right</span></div></div>
           </div>
         </div>
 
@@ -1685,15 +1887,11 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
         <!-- ============ HISTORY PERIOD ============ -->
         <div class="overlay" id="ov-histperiod">
           <div style="position:absolute;inset:0;background:rgba(28,43,58,.40)" data-back></div>
-          <div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(26,35,50,.22)">
-            <div style="display:flex;justify-content:center;padding:10px 0 4px">
-              <div style="width:38px;height:4px;border-radius:2px;background:#DDE3EE"></div>
-            </div>
-            <div style="display:flex;align-items:center;gap:10px;padding:6px 16px 12px;border-bottom:1px solid #EDF0F5">
-              <span style="flex:1;font:600 18px/1.25 Geist">Show jobs from</span>
-              <span class="mi" data-back style="font-size:22px;color:#546478">close</span>
-            </div>
-            <div id="histPeriodList" style="padding-bottom:18px"></div>
+          <!-- Figma 12.12 (6373:109712): the periods as radio cards -->
+          <div class="fm-sheet">
+            <div class="fg-grip"><div></div></div>
+            <div class="fg-sheethead"><span class="fg-sheettitle">Show jobs from</span><span class="mi fg-x" data-back data-tap="1" role="button" aria-label="Close">close</span></div>
+            <div id="histPeriodList"></div>
           </div>
         </div>
 
@@ -2983,7 +3181,7 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
   </div>
 </div>
 
-<div class="screen" id="hist-filters" data-tabs="on">
+<div class="screen" id="hist-filters" data-tabs="off">
 <div style="display:flex;align-items:center;gap:12px;padding:13px 16px;background:#fff;border-bottom:1px solid #DDE3EE;flex:none">
     <span class="mi" style="font-size:24px">close</span>
     <span style="flex:1;font:600 18px/1.2 Geist">Filter</span>
@@ -3776,7 +3974,7 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
   </div>
 </div>
 
-<script>window.__SCREENS__=[{"id":"home","title":"Home — next job","desc":"KPI grid + the job you're driving to. Announcements collapse to one line.","section":"home","tabs":true,"sb":false,"overlay":false},{"id":"home-active","title":"Home — job in progress","desc":"Live timer promoted into the header so it stays visible while scrolling.","section":"home","tabs":true,"sb":false,"overlay":false},{"id":"ov-notes","title":"Notes sheet","desc":"Detailed, technician's and private notes in one segmented sheet instead of three separate drawers.","section":"home","sb":false,"overlay":true},{"id":"photos","title":"Photos (24)","desc":"Before / After grouping added — techs shoot in pairs, so the grid now says which is which.","section":"home","tabs":false,"sb":false,"overlay":false},{"id":"photo-detail","title":"Photo detail","desc":"Full-bleed viewer, 1/24 counter, type + description editable inline.","section":"home","tabs":false,"sb":true,"overlay":false},{"id":"cust-jobs","title":"Customer job history","desc":"Job number, item count and estimate value per visit — $0.00 visits are dimmed so real revenue stands out.","section":"home","tabs":true,"sb":false,"overlay":false},{"id":"job-general","title":"General","desc":"Two-column label/value rows so the whole job fits above the fold. Service agreement tier gets a badge.","section":"job","tabs":true,"sb":false,"overlay":false},{"id":"ov-job-actions","title":"Job actions menu","desc":"En route / Equipment / Assets / Completed","section":"job","sb":false,"overlay":true},{"id":"rc-overview","title":"Report Card — overview","desc":"Condition legend now reads as a bar per section, so a tech sees where the red is before opening anything.","section":"job","tabs":true,"sb":false,"overlay":false},{"id":"rc-section","title":"Report Card — section open","desc":"Numbered rows, inline pickers, photo slots tied to the [P#] markers. Unsaved-changes bar is sticky.","section":"job","tabs":true,"sb":false,"overlay":false},{"id":"rc-changes","title":"Report Card — changes history","desc":"Old → new values with the item number preserved, grouped by edit session.","section":"job","tabs":true,"sb":false,"overlay":false},{"id":"est-empty","title":"1 · No estimate yet","desc":"Empty state carries the 6-option limit up front rather than as a footnote.","section":"estimate","tabs":true,"sb":false,"overlay":false},{"id":"est-new-option","title":"2 · Add new option (empty)","desc":"Pricing preview type as three explicit choices instead of a dropdown — it's the field's most-changed setting.","section":"estimate","tabs":true,"sb":false,"overlay":false},{"id":"est-catalog","title":"3 · Item catalog","desc":"Sticky search + category chips. Added items turn green and stay in place so the list never jumps.","section":"estimate","tabs":true,"sb":false,"overlay":false},{"id":"est-custom-item","title":"4 · Add custom item","desc":"Live subtotal at the bottom so the tech sees the number before saving.","section":"estimate","tabs":false,"sb":false,"overlay":false},{"id":"est-option","title":"5 · Option with items + price adjust","desc":"Qty steppers replace the tiny number field; the −20/+20% adjuster shows the resulting total live.","section":"estimate","tabs":true,"sb":false,"overlay":false},{"id":"est-draft","title":"6 · Draft","desc":"Option cards are collapsed to line items; monthly / total flips on tap. Sticky footer holds the count, range and next action.","section":"estimate-states","tabs":true,"sb":false,"overlay":false},{"id":"ov-option-menu","title":"7 · Option menu + share sheet","desc":"All option actions in one sheet; destructive action separated and red.","section":"estimate-states","sb":false,"overlay":true},{"id":"est-preview","title":"8 · Preview mode","desc":"The customer-facing read: descriptions and warranties expanded, notes shown, editing chrome gone.","section":"estimate-states","tabs":true,"sb":false,"overlay":false},{"id":"est-review","title":"9 · In review","desc":"Amber lock state. Options become read-only and the footer action disappears — nothing to tap by mistake.","section":"estimate-states","tabs":true,"sb":false,"overlay":false},{"id":"est-ready","title":"10 · Ready to present","desc":"Green approved state with the one action that matters at the door.","section":"estimate-states","tabs":true,"sb":false,"overlay":false},{"id":"est-customer","title":"11 · Customer options + signature","desc":"Customer-held screen: job facts at the top, selected option, signature pad, one confirm.","section":"estimate-states","tabs":false,"sb":false,"overlay":false},{"id":"est-approved","title":"12 · Approved","desc":"The winning option only; rejected ones collapse into a single expandable row.","section":"estimate-states","tabs":true,"sb":false,"overlay":false},{"id":"fin-empty","title":"Finance — no invoice yet","desc":"Four collapsible blocks in the order the tech works them. Approved estimate is expanded by default.","section":"finance","tabs":true,"sb":false,"overlay":false},{"id":"ov-pay-method","title":"Payment method","desc":"Offline methods grouped under one row instead of a flat list of nine.","section":"finance","sb":false,"overlay":true},{"id":"pay-card","title":"Card payment","desc":"Amount owed pinned above the button — the number the customer is agreeing to.","section":"finance","tabs":true,"sb":false,"overlay":false},{"id":"inv-paid","title":"Invoice paid","desc":"Invoice number, status chip and timeline; receipt actions replace the payment form.","section":"finance","tabs":true,"sb":false,"overlay":false},{"id":"history","title":"Jobs history","desc":"Job type is a colored chip so Estimate / Maintenance / Demand Service are scannable at arm's length.","section":"history","tabs":true,"sb":false,"overlay":false},{"id":"hist-filters","title":"Filters","desc":"Dual-handle price range with live values; estimate status as chips, not checkboxes.","section":"history","tabs":true,"sb":false,"overlay":false},{"id":"hist-search","title":"Search","desc":"Type-ahead on customer name with matched text emphasised; recent searches below.","section":"history","tabs":true,"sb":false,"overlay":false},{"id":"rc-furnace","title":"System Analysis 20–33 · Furnace","desc":"Sub-tabs split the 29 rows into the three physical units a tech actually walks to. R / SA reading pairs stay side by side.","section":"rc-system","tabs":true,"sb":false,"overlay":false},{"id":"rc-condenser","title":"System Analysis 34–44 · Condenser","desc":"Rated vs Actual readings get an inline delta chip — 110% reads as a warning without the tech doing the math.","section":"rc-system","tabs":true,"sb":false,"overlay":false},{"id":"rc-refrigerant","title":"System Analysis 45–48 · Refrigerant","desc":"Before / After pressure pairs sit in one card so the change is readable, and 48 closes the section with a single confirm.","section":"rc-system","tabs":true,"sb":false,"overlay":false},{"id":"rc-customer","title":"Customer Section 49–50","desc":"The waiver is a legal acknowledgement — set in a bordered block with an explicit checkbox above the signature.","section":"rc-system","tabs":true,"sb":false,"overlay":false},{"id":"rc-tech","title":"Technician Section 51–54","desc":"Two yes/no confirmations as switches, notes thread, then the tech's own signature to close the card.","section":"rc-system","tabs":true,"sb":false,"overlay":false},{"id":"add-empty","title":"Additional items — empty","desc":"Same empty-state pattern as the Estimate, so the two lists feel like one system.","section":"finance-2","tabs":true,"sb":false,"overlay":false},{"id":"add-catalog","title":"Additional items — catalog","desc":"Shorter catalog for parts and consumables, with \"Add custom item\" as a persistent row rather than a hidden menu item.","section":"finance-2","tabs":true,"sb":false,"overlay":false},{"id":"add-items","title":"Additional items — 2 added","desc":"Qty stepper + subtotal per line, and a section total the invoice will pick up.","section":"finance-2","tabs":true,"sb":false,"overlay":false},{"id":"pay-cash","title":"Cash payment","desc":"No form at all — just the amount and a confirm. Change-due helper added for cash handling.","section":"finance-2","tabs":true,"sb":false,"overlay":false},{"id":"pay-check","title":"Check payment","desc":"Four check fields plus a photo-of-check capture, which is what techs do anyway.","section":"finance-2","tabs":true,"sb":false,"overlay":false},{"id":"pay-apps","title":"Zelle / Venmo / Cash App","desc":"One shared form for all three app transfers — the provider is a chip row, not three separate screens.","section":"finance-2","tabs":true,"sb":false,"overlay":false},{"id":"inv-details","title":"Change invoice details","desc":"Seven fields, grouped contact / address, with the city-state-zip row on one line.","section":"finance-2","tabs":true,"sb":false,"overlay":false},{"id":"inv-sent","title":"Invoice sent","desc":"Sent state with a chase action","section":"finance-2","tabs":true,"sb":false,"overlay":false},{"id":"ov-inv-share","title":"Invoice share menu","desc":"Email / SMS / print / edit","section":"finance-2","sb":false,"overlay":true},{"id":"ov-period","title":"Period menu","desc":"Thirteen options grouped into Current / Previous / Custom, so the list stops being a wall.","section":"home-2","sb":false,"overlay":true},{"id":"ov-period-month","title":"Custom month","desc":"Year stepper above a 3-column month grid — two taps instead of scrolling a list of twelve.","section":"home-2","sb":false,"overlay":true},{"id":"period-quarter","title":"Custom quarter &amp; year","desc":"Quarters show their month span; years are a two-column grid rather than a long scroll.","section":"home-2","tabs":true,"sb":false,"overlay":false},{"id":"period-week","title":"Custom week","desc":"Week numbers carry their date span, which is what a tech actually recognises.","section":"home-2","tabs":true,"sb":false,"overlay":false},{"id":"ov-note-detailed","title":"Detailed description (2)","desc":"PDF version — one sheet per note type, read-only, no add button.","section":"notes-media","sb":false,"overlay":true},{"id":"ov-note-tech","title":"Technician's Notes (2)","desc":"Editable by the tech — hence the add button at the bottom.","section":"notes-media","sb":false,"overlay":true},{"id":"ov-note-private","title":"Private Notes (1)","desc":"Amber border + lock icon so a tech never reads it out loud in front of the customer.","section":"notes-media","sb":false,"overlay":true},{"id":"files","title":"Files (2)","desc":"File type icon, size, date and uploader on one row; upload target at the bottom.","section":"notes-media","tabs":false,"sb":false,"overlay":false},{"id":"ov-media-source","title":"Media source sheet","desc":"Two large targets — this is tapped with gloves on.","section":"notes-media","sb":false,"overlay":true},{"id":"image-desc","title":"Image description","desc":"Before / After is a two-button choice, not a dropdown — there are only ever two.","section":"notes-media","tabs":false,"sb":false,"overlay":false}];
+<script>window.__SCREENS__=[{"id":"home","title":"Home — next job","desc":"KPI grid + the job you're driving to. Announcements collapse to one line.","section":"home","tabs":true,"sb":false,"overlay":false},{"id":"home-active","title":"Home — job in progress","desc":"Live timer promoted into the header so it stays visible while scrolling.","section":"home","tabs":true,"sb":false,"overlay":false},{"id":"ov-notes","title":"Notes sheet","desc":"Detailed, technician's and private notes in one segmented sheet instead of three separate drawers.","section":"home","sb":false,"overlay":true},{"id":"photos","title":"Photos (24)","desc":"Before / After grouping added — techs shoot in pairs, so the grid now says which is which.","section":"home","tabs":false,"sb":false,"overlay":false},{"id":"photo-detail","title":"Photo detail","desc":"Full-bleed viewer, 1/24 counter, type + description editable inline.","section":"home","tabs":false,"sb":true,"overlay":false},{"id":"cust-jobs","title":"Customer job history","desc":"Job number, item count and estimate value per visit — $0.00 visits are dimmed so real revenue stands out.","section":"home","tabs":true,"sb":false,"overlay":false},{"id":"job-general","title":"General","desc":"Two-column label/value rows so the whole job fits above the fold. Service agreement tier gets a badge.","section":"job","tabs":true,"sb":false,"overlay":false},{"id":"ov-job-actions","title":"Job actions menu","desc":"En route / Equipment / Assets / Completed","section":"job","sb":false,"overlay":true},{"id":"rc-overview","title":"Report Card — overview","desc":"Condition legend now reads as a bar per section, so a tech sees where the red is before opening anything.","section":"job","tabs":true,"sb":false,"overlay":false},{"id":"rc-section","title":"Report Card — section open","desc":"Numbered rows, inline pickers, photo slots tied to the [P#] markers. Unsaved-changes bar is sticky.","section":"job","tabs":true,"sb":false,"overlay":false},{"id":"rc-changes","title":"Report Card — changes history","desc":"Old → new values with the item number preserved, grouped by edit session.","section":"job","tabs":true,"sb":false,"overlay":false},{"id":"est-empty","title":"1 · No estimate yet","desc":"Empty state carries the 6-option limit up front rather than as a footnote.","section":"estimate","tabs":true,"sb":false,"overlay":false},{"id":"est-new-option","title":"2 · Add new option (empty)","desc":"Pricing preview type as three explicit choices instead of a dropdown — it's the field's most-changed setting.","section":"estimate","tabs":true,"sb":false,"overlay":false},{"id":"est-catalog","title":"3 · Item catalog","desc":"Sticky search + category chips. Added items turn green and stay in place so the list never jumps.","section":"estimate","tabs":true,"sb":false,"overlay":false},{"id":"est-custom-item","title":"4 · Add custom item","desc":"Live subtotal at the bottom so the tech sees the number before saving.","section":"estimate","tabs":false,"sb":false,"overlay":false},{"id":"est-option","title":"5 · Option with items + price adjust","desc":"Qty steppers replace the tiny number field; the −20/+20% adjuster shows the resulting total live.","section":"estimate","tabs":true,"sb":false,"overlay":false},{"id":"est-draft","title":"6 · Draft","desc":"Option cards are collapsed to line items; monthly / total flips on tap. Sticky footer holds the count, range and next action.","section":"estimate-states","tabs":true,"sb":false,"overlay":false},{"id":"ov-option-menu","title":"7 · Option menu + share sheet","desc":"All option actions in one sheet; destructive action separated and red.","section":"estimate-states","sb":false,"overlay":true},{"id":"est-preview","title":"8 · Preview mode","desc":"The customer-facing read: descriptions and warranties expanded, notes shown, editing chrome gone.","section":"estimate-states","tabs":true,"sb":false,"overlay":false},{"id":"est-review","title":"9 · In review","desc":"Amber lock state. Options become read-only and the footer action disappears — nothing to tap by mistake.","section":"estimate-states","tabs":true,"sb":false,"overlay":false},{"id":"est-ready","title":"10 · Ready to present","desc":"Green approved state with the one action that matters at the door.","section":"estimate-states","tabs":true,"sb":false,"overlay":false},{"id":"est-customer","title":"11 · Customer options + signature","desc":"Customer-held screen: job facts at the top, selected option, signature pad, one confirm.","section":"estimate-states","tabs":false,"sb":false,"overlay":false},{"id":"est-approved","title":"12 · Approved","desc":"The winning option only; rejected ones collapse into a single expandable row.","section":"estimate-states","tabs":true,"sb":false,"overlay":false},{"id":"fin-empty","title":"Finance — no invoice yet","desc":"Four collapsible blocks in the order the tech works them. Approved estimate is expanded by default.","section":"finance","tabs":true,"sb":false,"overlay":false},{"id":"ov-pay-method","title":"Payment method","desc":"Offline methods grouped under one row instead of a flat list of nine.","section":"finance","sb":false,"overlay":true},{"id":"pay-card","title":"Card payment","desc":"Amount owed pinned above the button — the number the customer is agreeing to.","section":"finance","tabs":true,"sb":false,"overlay":false},{"id":"inv-paid","title":"Invoice paid","desc":"Invoice number, status chip and timeline; receipt actions replace the payment form.","section":"finance","tabs":true,"sb":false,"overlay":false},{"id":"history","title":"Jobs history","desc":"Job type is a colored chip so Estimate / Maintenance / Demand Service are scannable at arm's length.","section":"history","tabs":true,"sb":false,"overlay":false},{"id":"hist-filters","title":"Filters","desc":"Dual-handle price range with live values; estimate status as chips, not checkboxes.","section":"history","tabs":false,"sb":false,"overlay":false},{"id":"hist-search","title":"Search","desc":"Type-ahead on customer name with matched text emphasised; recent searches below.","section":"history","tabs":true,"sb":false,"overlay":false},{"id":"rc-furnace","title":"System Analysis 20–33 · Furnace","desc":"Sub-tabs split the 29 rows into the three physical units a tech actually walks to. R / SA reading pairs stay side by side.","section":"rc-system","tabs":true,"sb":false,"overlay":false},{"id":"rc-condenser","title":"System Analysis 34–44 · Condenser","desc":"Rated vs Actual readings get an inline delta chip — 110% reads as a warning without the tech doing the math.","section":"rc-system","tabs":true,"sb":false,"overlay":false},{"id":"rc-refrigerant","title":"System Analysis 45–48 · Refrigerant","desc":"Before / After pressure pairs sit in one card so the change is readable, and 48 closes the section with a single confirm.","section":"rc-system","tabs":true,"sb":false,"overlay":false},{"id":"rc-customer","title":"Customer Section 49–50","desc":"The waiver is a legal acknowledgement — set in a bordered block with an explicit checkbox above the signature.","section":"rc-system","tabs":true,"sb":false,"overlay":false},{"id":"rc-tech","title":"Technician Section 51–54","desc":"Two yes/no confirmations as switches, notes thread, then the tech's own signature to close the card.","section":"rc-system","tabs":true,"sb":false,"overlay":false},{"id":"add-empty","title":"Additional items — empty","desc":"Same empty-state pattern as the Estimate, so the two lists feel like one system.","section":"finance-2","tabs":true,"sb":false,"overlay":false},{"id":"add-catalog","title":"Additional items — catalog","desc":"Shorter catalog for parts and consumables, with \"Add custom item\" as a persistent row rather than a hidden menu item.","section":"finance-2","tabs":true,"sb":false,"overlay":false},{"id":"add-items","title":"Additional items — 2 added","desc":"Qty stepper + subtotal per line, and a section total the invoice will pick up.","section":"finance-2","tabs":true,"sb":false,"overlay":false},{"id":"pay-cash","title":"Cash payment","desc":"No form at all — just the amount and a confirm. Change-due helper added for cash handling.","section":"finance-2","tabs":true,"sb":false,"overlay":false},{"id":"pay-check","title":"Check payment","desc":"Four check fields plus a photo-of-check capture, which is what techs do anyway.","section":"finance-2","tabs":true,"sb":false,"overlay":false},{"id":"pay-apps","title":"Zelle / Venmo / Cash App","desc":"One shared form for all three app transfers — the provider is a chip row, not three separate screens.","section":"finance-2","tabs":true,"sb":false,"overlay":false},{"id":"inv-details","title":"Change invoice details","desc":"Seven fields, grouped contact / address, with the city-state-zip row on one line.","section":"finance-2","tabs":true,"sb":false,"overlay":false},{"id":"inv-sent","title":"Invoice sent","desc":"Sent state with a chase action","section":"finance-2","tabs":true,"sb":false,"overlay":false},{"id":"ov-inv-share","title":"Invoice share menu","desc":"Email / SMS / print / edit","section":"finance-2","sb":false,"overlay":true},{"id":"ov-period","title":"Period menu","desc":"Thirteen options grouped into Current / Previous / Custom, so the list stops being a wall.","section":"home-2","sb":false,"overlay":true},{"id":"ov-period-month","title":"Custom month","desc":"Year stepper above a 3-column month grid — two taps instead of scrolling a list of twelve.","section":"home-2","sb":false,"overlay":true},{"id":"period-quarter","title":"Custom quarter &amp; year","desc":"Quarters show their month span; years are a two-column grid rather than a long scroll.","section":"home-2","tabs":true,"sb":false,"overlay":false},{"id":"period-week","title":"Custom week","desc":"Week numbers carry their date span, which is what a tech actually recognises.","section":"home-2","tabs":true,"sb":false,"overlay":false},{"id":"ov-note-detailed","title":"Detailed description (2)","desc":"PDF version — one sheet per note type, read-only, no add button.","section":"notes-media","sb":false,"overlay":true},{"id":"ov-note-tech","title":"Technician's Notes (2)","desc":"Editable by the tech — hence the add button at the bottom.","section":"notes-media","sb":false,"overlay":true},{"id":"ov-note-private","title":"Private Notes (1)","desc":"Amber border + lock icon so a tech never reads it out loud in front of the customer.","section":"notes-media","sb":false,"overlay":true},{"id":"files","title":"Files (2)","desc":"File type icon, size, date and uploader on one row; upload target at the bottom.","section":"notes-media","tabs":false,"sb":false,"overlay":false},{"id":"ov-media-source","title":"Media source sheet","desc":"Two large targets — this is tapped with gloves on.","section":"notes-media","sb":false,"overlay":true},{"id":"image-desc","title":"Image description","desc":"Before / After is a two-button choice, not a dropdown — there are only ever two.","section":"notes-media","tabs":false,"sb":false,"overlay":false}];
 /* =========================================================
    Vision 360 Mobile — clickable prototype
    Router + wiring over the accepted design screens.
@@ -4069,7 +4267,7 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
     return 'fin-empty';
   }
   function homeScreen() { return state.onsite ? 'home-active' : 'home'; }
-  var SHEET_PAGES = { photos: 1, files: 1, 'image-desc': 1, 'cust-jobs': 1, 'est-catalog': 1, 'est-custom-item': 1 };
+  var SHEET_PAGES = { photos: 1, files: 1, 'image-desc': 1, 'cust-jobs': 1, 'est-catalog': 1, 'est-custom-item': 1, 'hist-filters': 1 };
 
   /* ---------- router ---------- */
   var stack = [];
@@ -4189,7 +4387,7 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
     home: 'home', 'home-active': 'home',
     'more-profile': 'more', 'more-settings': 'more', 'more-terms': 'more', 'more-privacy': 'more', 'more-delete': 'more', 'more-equipment': 'more', 'more-assets': 'more',
     'more-notifications': 'more', 'more-offline': 'more', 'more-help': 'more',
-    'more-language': 'more', 'more-lock': 'more', 'more-devices': 'more', 'more-perm': 'more', 'more-legal': 'more', 'more-schedule': 'more', 'demo-tz': 'more', 'demo-tmp': 'more', 'more-safety': 'more', 'more-tutorials': 'more', 'more-storage': 'more', 'more-appearance': 'more', 'more-security': 'more', 'more-permissions': 'more',
+    'more-language': 'more', 'more-lock': 'more', 'more-devices': 'more', 'more-perm': 'more', 'more-legal': 'more', 'more-schedule': 'more', 'demo-tz': 'more', 'demo-tmp': 'more', 'more-safety': 'more', 'more-tutorials': 'more', 'more-storage': 'more', 'more-appearance': 'more', 'more-security': 'more', 'more-permissions': 'more', 'more-password': 'more',
     history: 'history', 'hist-filters': 'history', 'hist-search': 'history',
     'period-quarter': 'home', 'period-week': 'home',
     chat: 'chat', 'chat-thread': 'chat', timesheet: 'timesheet', more: 'more'
@@ -8251,6 +8449,7 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
     '<div data-cficon class="fg-picon" style="display:none"><span class="mi"></span></div>' +
     '<div data-cftitle style="font:600 18px/1.25 Geist;padding:8px 0 8px"></div>' +
     '<div data-cftext style="font:400 14.5px/1.5 Geist;color:#546478;text-wrap:pretty;padding-bottom:16px"></div>' +
+    '<div data-cfextra></div>' +
     '<div data-act="confirmOk" data-tap="1" style="height:52px;display:flex;align-items:center;justify-content:center;border-radius:11px;font:600 16px/1 Geist;color:#fff;background:#16A34A"></div>' +
     '<div data-act="confirmAlt" data-tap="1" style="height:48px;display:flex;align-items:center;justify-content:center;border-radius:11px;font:600 15px/1 Geist;color:#4A6FA5;background:#fff;border:1px solid #C8D5E8;margin-top:10px"></div>' +
     '<div data-back data-tap="1" style="height:44px;display:flex;align-items:center;justify-content:center;font:500 14.5px/1 Geist;color:#546478;margin-top:4px">Cancel</div></div>';
@@ -8273,6 +8472,13 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
     $('.mi', ic).textContent = o.icon || '';
     confirmEl.classList.toggle('fg-centred', !!o.icon);
     alt.classList.toggle('fg-textbtn', !!o.altText);
+    // Figma 12.12, the log-out sheets: Cancel and the action side by side, a
+    // red-tinted icon for the refusal, a progress block under the text
+    confirmEl.classList.toggle('fm-cf', !!o.fm);
+    confirmEl.classList.toggle('fm-row', !!o.row);
+    ic.classList.toggle('fm-bad', o.iconTone === 'bad');
+    $('[data-cfextra]', confirmEl).innerHTML = o.extra || '';
+    toggleDisplay($$('[data-back]', confirmEl)[1], o.cancel !== null);
     confirmCb = { ok: o.onOk || null, alt: o.onAlt || null, cancel: o.onCancel || null };
     go('ov-confirm', 'overlay');
   }
@@ -9429,12 +9635,19 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
       date.textContent = dayLabel(HIST_AGO[i]);
 
       var t = norm(badge.textContent);
-      badge.setAttribute('style', 'font:600 11.5px/1 Geist;color:#fff;border-radius:5px;' +
-        'padding:5px 8px;white-space:nowrap;background:' + (TYPE_FILL[t] || '#546478'));
+      /* Figma 12.12 (6365:109179): the date over the name, the problem with a
+         pale type tag at the right, the address and the phone as plain lines
+         between rules, a neutral "Job Details". The ⋮ stays where the design
+         has "Ask to reopen" (PM, 11.12: not on the cards). */
+      card.className = 'fm-hcard'; card.removeAttribute('style');
+      head.className = 'fm-hhead'; head.removeAttribute('style');
+      name.removeAttribute('style'); date.removeAttribute('style');
+      typeRow.className = 'fm-hrow'; typeRow.removeAttribute('style');
+      if (typeRow.children[0]) typeRow.children[0].removeAttribute('style');
+      badge.className = 'fm-tag blue'; badge.removeAttribute('style');
+      [card.children[2], card.children[3]].forEach(function (r, k) { if (r) { r.className = 'fm-hline' + (k ? ' tel' : ''); r.removeAttribute('style'); } });
 
-      link.setAttribute('style', 'height:38px;padding:0 15px;display:flex;align-items:center;' +
-        'background:#fff;border:1px solid #C8D5E8;color:#4A6FA5;border-radius:9px;' +
-        'font:600 13.5px/1 Geist');
+      link.className = 'fm-hbtn'; link.removeAttribute('style');
       link.dataset.tap = '1';
       link.dataset.act = 'histDetails';
 
@@ -9444,14 +9657,12 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
       if (t !== 'Estimate' && /\u2013|–/.test(money)) money = DECIDED[norm(name.textContent)] || money.split(/\s*[\u2013–]\s*/)[0];
       // on a narrow phone the range used to break mid-number; the label gives
       // way first and the figure stays in one piece
-      foot.setAttribute('style', 'display:flex;justify-content:space-between;align-items:center;' +
-        'gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #EDF0F5');
-      link.style.flex = 'none';
-      price.setAttribute('style', 'text-align:right;font:500 13px/1.35 Geist;color:#546478');
+      foot.className = 'fm-hfoot'; foot.removeAttribute('style');
+      price.setAttribute('style', 'text-align:right;font:400 14px/1.35 Geist;color:#546478');
       // M4-15 (#63): "Price range" only for an undecided estimate's span;
       // a job with one sum reads "Amount"
       price.innerHTML = '<span>' + (/\u2013|–/.test(money) ? 'Price range: ' : 'Amount: ') + '</span>' +
-        '<span data-money style="font:600 13.5px/1.35 Geist;color:#1A2332;white-space:nowrap"></span>';
+        '<span data-money style="font:600 14.5px/1.35 Geist;color:#1A2332;white-space:nowrap"></span>';
       $('[data-money]', price).textContent = money;
 
       var who = norm(name.textContent);
@@ -9465,7 +9676,7 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
       kebab.dataset.tap = '1';
       kebab.dataset.act = 'histMenu';
       kebab.dataset.job = who;
-      kebab.setAttribute('style', 'font-size:21px;color:#8A97A8;margin-left:2px');
+      kebab.setAttribute('style', 'font-size:21px;color:#1A2332');
       kebab.textContent = 'more_vert';
       head.appendChild(kebab);
 
@@ -9495,7 +9706,6 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
         if (typeRow.children[0]) typeRow.children[0].textContent = j.brief || '';
         var badge = typeRow.children[1];
         badge.textContent = j.type || 'Demand Service';
-        badge.style.background = TYPE_FILL[j.type] || '#546478';
         $$('span,div', c).forEach(function (e) {
           if (e.children.length) return;
           var t = norm(e.textContent);
@@ -9514,25 +9724,24 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
 
     /* The period was a segmented control over a list it could not change.
        Pills, the way the board draws them, and they pick what is shown. */
+    /* Figma 12.12 (6365:108678): one grey bar — Today, Week, Month, Quarter
+       and the ⋮ inside it; the picked one is a blue block. */
     var pills = $$(':scope > div', strip);
-    strip.setAttribute('style', 'display:flex;align-items:center;gap:7px;margin:0 16px 12px;flex:none');
-    var PILL_ON = 'flex:1;text-align:center;padding:10px 0;border-radius:18px;' +
-      'font:600 13px/1 Geist;color:#fff;background:#4A6FA5';
-    var PILL_OFF = 'flex:1;text-align:center;padding:10px 0;border-radius:18px;' +
-      'font:500 13px/1 Geist;color:#546478;background:#fff;border:1px solid #DDE3EE';
+    strip.className = 'fm-hseg'; strip.removeAttribute('style');
+    pills.forEach(function (p) { p.removeAttribute('style'); });
 
     var more = document.createElement('div');
     more.dataset.tap = '1';
     more.dataset.go = 'ov-histperiod';
     more.dataset.mode = 'overlay';
-    more.setAttribute('style', 'flex:none;width:38px;height:38px;display:flex;align-items:center;' +
-      'justify-content:center;border-radius:19px;background:#fff;border:1px solid #DDE3EE;color:#546478');
+    more.className = 'fm-hmore';
     more.innerHTML = '<span class="mi" style="font-size:20px">more_vert</span>';
     strip.appendChild(more);
 
+    // the empty period: a round icon and one bold line, in the middle
     var empty = document.createElement('div');
-    empty.setAttribute('style', 'padding:34px 20px;text-align:center;font:400 14px/1.5 Geist;color:#8A97A8');
-    empty.textContent = 'No completed jobs in this period';
+    empty.className = 'fj-noteempty';
+    empty.innerHTML = '<div class="fj-noteic"><span class="mi">work_outline</span></div><span style="text-align:center;padding:0 12px"></span>';
     list.appendChild(empty);
 
     paintHistory = function () {
@@ -9540,7 +9749,7 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
       pills.forEach(function (p) {
         var on = norm(p.textContent) === histPeriod;
         if (on) named = true;
-        p.setAttribute('style', on ? PILL_ON : PILL_OFF);
+        p.classList.toggle('on', on);
       });
       doneCards();
       var cut = HIST_DAYS[histPeriod];
@@ -9550,12 +9759,12 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
         c.el.hidden = c.ago > cut || (!!histName && c.name !== histName);
         if (!c.el.hidden) shown++;
       });
-      empty.hidden = shown > 0;
-      empty.textContent = histName ? 'No completed jobs for ' + histName + ' in this period' : 'No completed jobs in this period';
+      empty.style.display = shown > 0 ? 'none' : 'flex';
+      empty.lastElementChild.textContent = histName ? 'No completed jobs for ' + histName + ' in this period' : 'No completed jobs in this period';
       var nb = $('[data-histname]', root);
       if (!nb) {
         nb = document.createElement('div'); nb.dataset.histname = '1'; nb.dataset.tap = '1';
-        nb.setAttribute('style', 'display:flex;align-items:center;gap:8px;margin:0 16px 10px;padding:9px 12px;border-radius:10px;background:#EBF0F8;color:#4A6FA5;font:600 13.5px/1.2 Geist;flex:none');
+        nb.setAttribute('style', 'display:flex;align-items:center;gap:8px;margin:0 12px 10px;padding:9px 12px;border-radius:8px;background:#E1E9F4;border:1px solid #9DB4D6;color:#3D5F94;font:500 13.5px/1.2 Geist;flex:none');
         strip.parentElement.insertBefore(nb, strip.nextSibling);
         nb.addEventListener('click', function () { histName = ''; paintHistory(); });
       }
@@ -9563,14 +9772,26 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
       nb.children[1].textContent = histName;
       toggleDisplay(nb, !!histName);
       // a period the pills cannot name still has to look chosen
-      more.style.background = named ? '#fff' : '#EBF0F8';
-      more.style.borderColor = named ? '#DDE3EE' : '#C8D5E8';
+      more.classList.toggle('on', !named);
       $$('[data-histperiod]').forEach(function (r) {
-        var on = r.dataset.histperiod === histPeriod;
-        r.style.background = on ? '#F2F5F9' : '';
-        $('.mi,.mif', r).style.visibility = on ? 'visible' : 'hidden';
+        var on = r.dataset.histperiod === histPeriod, ic = $('.mi,.mif', r);
+        ic.className = on ? 'mif' : 'mi';
+        ic.textContent = on ? 'radio_button_checked' : 'radio_button_unchecked';
       });
     };
+
+    /* Figma 12.12: the title, the icons, the period bar and the list sit in one white card */
+    (function () {
+      var shell = document.createElement('div'); shell.className = 'fm-hshell';
+      var hd = root.firstElementChild;
+      while (root.firstChild) shell.appendChild(root.firstChild);
+      root.appendChild(shell);
+      list.className = 'sc fm-hlist'; list.removeAttribute('style');
+      if (!hd || hd === strip) return;
+      hd.className = 'fm-hhd'; hd.removeAttribute('style');
+      if (hd.firstElementChild) hd.firstElementChild.removeAttribute('style');
+      $$('.mi', hd).forEach(function (ic) { ic.removeAttribute('style'); if (norm(ic.textContent) === 'tune') ic.textContent = 'filter_alt'; });
+    })();
 
     strip.addEventListener('click', function (ev) {
       var p = ev.target.closest('div');
@@ -9636,10 +9857,8 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
       var r = document.createElement('div');
       r.dataset.tap = '1';
       r.dataset.histperiod = p;
-      r.setAttribute('style', 'display:flex;align-items:center;gap:12px;padding:16px 18px;' +
-        'font:500 15.5px/1 Geist;border-bottom:1px solid #EDF0F5');
-      r.innerHTML = '<span class="mif" style="font-size:20px;color:#4A6FA5;width:22px">check</span>' +
-        '<span></span>';
+      r.className = 'fg-radio';     // Figma 12.12 (6373:109712): a radio card per period
+      r.innerHTML = '<span class="mi">radio_button_unchecked</span><span></span>';
       r.children[1].textContent = p;
       list.appendChild(r);
     });
@@ -9992,16 +10211,16 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
   var resetChips = (function () {
     var root = byId('hist-filters'); if (!root) return function () { };
     var GROUPS = [
-      { labels: ['Draft', 'Sent', 'Approved', 'Declined', 'Changes requested', 'Updated'], on: { Sent: true, Approved: true } },
+      // the web's five statuses, as the design lists them ("Updated" was asked for here and is not one — the group fell through)
+      { labels: ['Draft', 'Sent', 'Approved', 'Declined', 'Changes requested'], on: { Sent: true, Approved: true } },
       { labels: ['Demand Service', 'Maintenance', 'Estimate', 'Install'], on: {} }
     ];
     var all = [];
     function paint(b, on) {
       b.dataset.on = on ? '1' : '0';
-      b.setAttribute('style', 'display:flex;align-items:center;gap:12px;padding:12px 2px;' +
-        'font:500 15px/1 Geist;color:#1A2332');
-      b.innerHTML = '<span class="mi" style="font-size:23px;color:' +
-        (on ? '#4A6FA5' : '#A9B4C2') + '">' +
+      // Figma 12.12 (6373:110185): each option is a bordered row with a square checkbox
+      b.className = 'fg-radio fm-check'; b.removeAttribute('style');
+      b.innerHTML = '<span class="' + (on ? 'mif' : 'mi') + '">' +
         (on ? 'check_box' : 'check_box_outline_blank') + '</span><span></span>';
       b.lastElementChild.textContent = b.dataset.label;
     }
@@ -10050,12 +10269,12 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
     var row = document.createElement('div');
     row.setAttribute('style', 'position:relative;height:36px;margin:6px 4px 2px');
     var RANGE = 'position:absolute;left:0;right:0;top:8px;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none;accent-color:#4A6FA5';
-    row.innerHTML = '<div style="position:absolute;left:0;right:0;top:16px;height:4px;border-radius:2px;background:#DDE3EE"></div>' +
-      '<div data-pfill style="position:absolute;top:16px;height:4px;border-radius:2px;background:#4A6FA5"></div>' +
+    row.innerHTML = '<div style="position:absolute;left:0;right:0;top:17px;height:2px;border-radius:1px;background:#DDE3EE"></div>' +
+      '<div data-pfill style="position:absolute;top:17px;height:2px;border-radius:1px;background:#4A6FA5"></div>' +
       '<input data-pmin type="range" step="100" style="' + RANGE + '">' +
       '<input data-pmax type="range" step="100" style="' + RANGE + '">' +
-      '<style>#hist-filters input[type=range]::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:22px;height:22px;border-radius:11px;background:#fff;border:2px solid #4A6FA5;box-shadow:0 1px 3px rgba(0,0,0,.2)}' +
-      '#hist-filters input[type=range]::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:9px;background:#fff;border:2px solid #4A6FA5}</style>';
+      '<style>#hist-filters input[type=range]::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:18px;height:18px;border-radius:9px;background:#4A6FA5;border:2px solid #4A6FA5;box-shadow:0 1px 3px rgba(0,0,0,.2)}' +
+      '#hist-filters input[type=range]::-moz-range-thumb{pointer-events:auto;width:14px;height:14px;border-radius:9px;background:#4A6FA5;border:2px solid #4A6FA5}</style>';
     card.appendChild(row);
     var ends = document.createElement('div');
     ends.setAttribute('style', 'display:flex;justify-content:space-between;font:500 12px/1 Geist;color:#8A97A8;margin:2px 4px 0');
@@ -10073,7 +10292,7 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
       // the handles never cross: the one being dragged stops at the other
       if (a > b) { if (ev && ev.target === lo) lo.value = a = b; else hi.value = b = a; }
       value.textContent = money(a) + ' – ' + money(b);
-      value.style.color = '#4A6FA5';
+      value.style.color = '#1A2332';
       fill.style.left = (a / MAX * 100) + '%'; fill.style.right = (100 - b / MAX * 100) + '%';
     }
     [lo, hi].forEach(function (e) { e.addEventListener('input', paint); });
@@ -10092,15 +10311,30 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
       .observe(hf, { attributes: true, attributeFilter: ['class'] });
   })();
 
-  /* the header says what Reset does, and leaves the way it came */
+  /* Figma 12.12 (6373:110185): Filter is a sheet over History — the title
+     and an X, the groups as cards, "Reset filters" and "Apply" at the foot. */
   (function () {
     var root = byId('hist-filters'); if (!root) return;
-    var back = byIcon(root, 'close')[0];
-    if (back) back.textContent = 'arrow_back';
-    var reset = sel(root, 'Reset')[0];
-    if (!reset) { MISS.push('hist-filters :: reset'); return; }
-    reset.setAttribute('style', 'display:flex;align-items:center;gap:5px;font:600 14px/1 Geist;color:#4A6FA5');
-    reset.innerHTML = '<span class="mi" style="font-size:18px">close</span>Reset filters';
+    var kids = $$(':scope > div', root), head = kids[0], body = kids[1], foot = kids[2];
+    var x = head && byIcon(head, 'close')[0];
+    var reset = head && sel(head, 'Reset')[0];
+    var apply = foot && foot.firstElementChild;
+    if (!x || !reset || !apply || !body) { MISS.push('hist-filters :: reset'); return; }
+    var sheet = document.createElement('div'); sheet.className = 'fg-sheet';
+    sheet.innerHTML = '<div class="fg-grip"><div></div></div>';
+    while (root.firstChild) sheet.appendChild(root.firstChild);
+    root.appendChild(sheet);
+    head.className = 'fg-sheethead fg-inset'; head.removeAttribute('style');
+    var ttl = $$('span', head).filter(function (e) { return e !== x && e !== reset; })[0];
+    if (ttl) { ttl.className = 'fg-sheettitle'; ttl.removeAttribute('style'); }
+    x.className = 'mi fg-x'; x.removeAttribute('style'); x.dataset.back = ''; x.dataset.tap = '1';
+    x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Close');
+    head.appendChild(x);
+    body.className = 'sc fm-fbody'; body.removeAttribute('style');
+    foot.className = 'fg-sheetfoot fj-foot2 fm-ffoot'; foot.removeAttribute('style');
+    reset.className = 'fg-textbtn2'; reset.removeAttribute('style'); reset.textContent = 'Reset filters';
+    foot.insertBefore(reset, apply);
+    apply.className = 'fg-primary'; apply.removeAttribute('style'); apply.textContent = 'Apply';
   })();
   switches('rc-tech');
   var resetSwitches = switches('hist-filters');
@@ -10851,8 +11085,8 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
   function paintLastSync() {
     var st = syncState();
     var t = byId('moreSyncTitle'); if (t) t.textContent = st.text;
-    var ic = byId('moreSyncIcon'); if (ic) { ic.textContent = st.icon; ic.style.color = st.tone === 'warn' ? '#D97706' : st.tone === 'bad' ? '#DC2626' : '#4A6FA5'; }
-    var e = byId('moreLastSync'); if (e && lastSyncAt) e.textContent = 'Last sync Today ' + lastSyncAt;
+    var ic = byId('moreSyncIcon'); if (ic) { ic.textContent = st.icon; ic.style.background = ic.style.borderColor = st.tone === 'warn' ? '#D97706' : st.tone === 'bad' ? '#DC2626' : '#4A6FA5'; }
+    var e = byId('moreLastSync'); if (e && lastSyncAt) e.textContent = 'Last synced today ' + lastSyncAt;
     var w = byId('offWaiting'); if (w) w.textContent = net.queue ? net.queue + (net.queue === 1 ? ' change' : ' changes') : 'Nothing';
   }
   function goOffline() { net.online = false; net.syncing = false; paintNet(); }
@@ -16201,6 +16435,66 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
     toast('Password updated — you’re signed in', 'lock_reset');
   });
 
+  /* Figma 12.12 (6458:142096): Change password is a screen of Settings —
+     the old password, the new one against the web's rule, and it again.
+     The design draws only the filled, valid state; the states it leaves
+     out (a wrong old password, a rule not met, no match) are the same as
+     on "Set new password". The demo account's password is the sign-in one. */
+  function cpPaint() {
+    var v = byId('cp-a').value, w = byId('cp-b').value;
+    PW_RULES.forEach(function (r) {
+      var e = $('#cp-rules [data-rule="' + r[0] + '"]'); if (!e) return;
+      var on = r[1](v);
+      e.classList.toggle('ok', on);
+      $('.mi', e).textContent = on ? 'check_circle' : 'cancel';
+    });
+    var b = byId('cp-b');
+    if (!w) { byId('cp-ok').style.display = 'none'; byId('cp-e').classList.remove('on'); b.classList.remove('bad'); return; }
+    var same = v === w;
+    byId('cp-ok').style.display = same ? 'block' : 'none';
+    byId('cp-e').textContent = 'Passwords do not match';
+    byId('cp-e').classList.toggle('on', !same);
+    b.classList.toggle('bad', !same);
+  }
+  ACT.openChangePass = function () {
+    ['cp-old', 'cp-a', 'cp-b'].forEach(function (id) { var i = byId(id); i.value = ''; i.type = 'password'; i.classList.remove('bad'); });
+    $$('.cp-eye').forEach(function (e) { e.textContent = 'visibility_off'; });
+    byId('cp-old-e').classList.remove('on');
+    cpPaint();
+    go('more-password', 'push');
+  };
+  (function () {
+    if (!byId('cp-go')) return;
+    byId('cp-a').addEventListener('input', cpPaint);
+    byId('cp-b').addEventListener('input', cpPaint);
+    byId('cp-old').addEventListener('input', function () { this.classList.remove('bad'); byId('cp-old-e').classList.remove('on'); });
+    $$('.cp-eye').forEach(function (eye) {
+      eye.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var i = byId(eye.dataset.for), on = i.type === 'password';
+        i.type = on ? 'text' : 'password'; eye.textContent = on ? 'visibility' : 'visibility_off';
+      });
+    });
+    byId('cp-go').addEventListener('click', function () {
+      var o = byId('cp-old'), a = byId('cp-a'), b = byId('cp-b');
+      var oe = byId('cp-old-e');
+      if (!o.value) { oe.textContent = 'Enter your current password'; oe.classList.add('on'); o.classList.add('bad'); return; }
+      var miss = pwMissing(a.value);
+      var ok = !miss.length && a.value === b.value;
+      byId('cp-e').classList.toggle('on', !ok);
+      byId('cp-e').textContent = miss.length ? miss[0][2] : (a.value !== b.value ? 'Passwords do not match' : '');
+      byId('cp-ok').style.display = 'none';
+      a.classList.toggle('bad', !!miss.length);
+      b.classList.toggle('bad', !ok && !miss.length);
+      if (!ok) return;
+      if (!net.online) { toast('Changing the password needs a connection', 'cloud_off'); return; }
+      if (o.value !== 'vision360') { oe.textContent = 'That is not your current password'; oe.classList.add('on'); o.classList.add('bad'); return; }
+      o.value = ''; a.value = ''; b.value = '';
+      back();
+      toast('Password changed', 'lock_reset');
+    });
+  })();
+
   /* Marek, Nov 5 (#16): Call dispatch was buried in Help & support. One
      tap from the header of every job screen and from Home's own heading. */
   ACT.callDispatch = function () { toast('Calling dispatch — (813) 555-0100', 'call'); };
@@ -16236,8 +16530,8 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
      ========================================================= */
   var demoManager = false;
   var PERMS = [
-    { key: 'schedule', icon: 'calendar_month', name: 'My schedule', sub: 'Your jobs, day by day', all: true },
-    { key: 'pricebook', icon: 'menu_book', name: 'Price book items', sub: 'Customer prices, no cost', all: true },
+    { key: 'schedule', icon: 'calendar_today', name: 'My schedule', sub: 'Your jobs, day by day', all: true },
+    { key: 'pricebook', icon: 'paid', name: 'Price book items', sub: 'Customer prices, no cost', all: true },
   ];
 
 
@@ -16274,7 +16568,7 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
       var go = x.key === 'schedule' ? ' data-act="openSchedule"'
         : x.key === 'pricebook' ? ' data-go="est-catalog" data-mode="push" data-pbbrowse="1"'
           : ' data-act="openPerm" data-perm="' + x.key + '"';
-      return '<div class="rowi"' + go + '><span class="mi">' + x.icon + '</span><span class="t">' + x.name +
+      return '<div class="rowi"' + go + '><span class="mi fm-ic">' + x.icon + '</span><span class="t">' + x.name +
         '<small>' + x.sub + '</small></span>' + tagHtml(x.tag) + '<span class="mi ch">chevron_right</span></div>';
     }).join('');
   }
@@ -16282,27 +16576,33 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
   ACT.helpReport = function (el) {
     var feature = el.dataset.kind === 'feature';
     var sh = sheetEl('ov-helpreport'), b = $('[data-sheetbody]', sh);
-    b.innerHTML = '<div style="display:flex;justify-content:center;padding:0 0 10px"><div style="width:38px;height:4px;border-radius:2px;background:#DDE3EE"></div></div>' +
-      '<div style="font:600 18px/1.25 Geist">' + (feature ? 'Feature request' : 'Report a problem') + '</div>' +
-      '<div style="font:400 13.5px/1.45 Geist;color:#546478;margin:5px 0 12px">' + (feature ? 'What would make your day easier? It goes to your company and to the Vision 360 team.' : 'What went wrong? It goes to your company and to Vision 360 support, with the details below.') + '</div>' +
-      '<textarea data-hrtext class="inp" rows="3" placeholder="' + (feature ? 'e.g. Show the gate code on Home' : 'e.g. Photos don’t upload on job 10512-J02') + '" style="width:100%;height:auto;padding:11px 12px;font:400 15px/1.5 Geist;resize:none"></textarea>' +
+    /* Figma 12.12 (6437:140008, 6437:140365): the title with an X and a line
+       under it, a clip for the screenshot, Cancel and Send side by side.
+       The PM's (11.12): "Vision360" in one word, the details the text
+       promises stay under the link, and Send is pale until a line is written. */
+    b.className = 'fm-form';
+    b.innerHTML = '<div class="fg-grip"><div></div></div>' +
+      '<div class="fg-sheethead"><span class="fg-sheettitle">' + (feature ? 'Feature request' : 'Report a problem') + '</span><span class="mi fg-x" data-back data-tap="1" role="button" aria-label="Close">close</span></div>' +
+      '<div class="fm-intro">' + (feature ? 'What would make your day easier? It goes to your company and to the Vision360 team.' : 'What went wrong? It goes to your company and to Vision360 support, with the details below.') + '</div>' +
+      '<textarea data-hrtext class="fj-inp fj-area" rows="4" placeholder="' + (feature ? 'e.g. show the gate code on Home' : 'e.g. photos don’t upload on job 10512-J02') + '"></textarea>' +
       // M12-2: a screenshot if he wants one, and — on a problem — what the app adds by itself
-      '<div data-tap="1" data-hrshot style="display:flex;align-items:center;gap:8px;margin-top:10px;font:600 14px/1 Geist;color:#4A6FA5"><span class="mi" style="font-size:19px">add_photo_alternate</span><span>Add a screenshot (optional)</span></div>' +
-      (feature ? '' : '<div style="margin-top:10px;padding:10px 12px;background:#F5F7FA;border:1px solid #DDE3EE;border-radius:9px;font:400 12px/1.45 Geist;color:#546478">Sent with it: Vision 360 2.4.1 (2411) · Samsung Galaxy S23 · ' +
+      '<div data-tap="1" data-hrshot class="fm-attach"><span class="mi">attach_file</span><span>Add a screenshot</span></div>' +
+      (feature ? '' : '<div class="fm-sentwith">Sent with it: Vision360 2.4.1 (2411) · Samsung Galaxy S23 · ' +
         (syncQ.length ? syncQ.length + ' waiting to sync' : 'nothing waiting to sync') + ' · last sync ' + lastSyncAt + '</div>') +
-      '<div data-tap="1" data-hrgo style="height:52px;display:flex;align-items:center;justify-content:center;margin-top:12px;border-radius:11px;background:#4A6FA5;color:#fff;font:600 16px/1 Geist">Send</div>' +
-      '<div data-back data-tap="1" style="height:44px;display:flex;align-items:center;justify-content:center;font:500 14.5px/1 Geist;color:#546478;margin-top:4px">Cancel</div>';
+      '<div class="fm-foot"><span class="fg-textbtn2" data-back data-tap="1">Cancel</span><span class="fg-primary fg-off" data-hrgo data-tap="1">Send</span></div>';
     var shot = false;
+    var hrText = $('[data-hrtext]', b), hrGo = $('[data-hrgo]', b);
+    hrText.addEventListener('input', function () { hrGo.classList.toggle('fg-off', !norm(hrText.value)); });
     b.onclick = function (ev) {
       var sh0 = ev.target.closest('[data-hrshot]');
       if (sh0) {
         shot = !shot;
-        sh0.innerHTML = shot ? '<span class="mif" style="font-size:19px;color:#16A34A">image</span><span style="flex:1;color:#1A2332">Screenshot attached</span><span class="mi" style="font-size:19px;color:#8A97A8">close</span>'
-          : '<span class="mi" style="font-size:19px">add_photo_alternate</span><span>Add a screenshot (optional)</span>';
+        sh0.innerHTML = shot ? '<span class="mif" style="color:#16A34A">image</span><span style="flex:1;color:#1A2332">Screenshot attached</span><span class="mi" style="color:#8A97A8">close</span>'
+          : '<span class="mi">attach_file</span><span>Add a screenshot</span>';
         return;
       }
       if (!ev.target.closest('[data-hrgo]')) return;
-      if (!norm($('[data-hrtext]', b).value)) { toast('Write a line first', 'edit'); return; }
+      if (!norm(hrText.value)) { toast('Write a line first', 'edit'); return; }
       // M12-2: five reports in ten minutes from one phone; the sixth waits, and what he wrote stays
       var now = Date.now();
       helpSent = helpSent.filter(function (t) { return now - t < 600000; });
@@ -16310,7 +16610,7 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
       helpSent.push(now); remember('helpSent', helpSent);
       closeOverlays(true);
       if (!net.online) { toast('Will send when online', 'cloud_off'); return; }
-      toast('Sent — thank you', feature ? 'lightbulb' : 'bug_report');
+      toast('Sent — thank you', feature ? 'lightbulb' : 'flag');
     };
     go('ov-helpreport', 'overlay');
   };
@@ -16403,29 +16703,24 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
     for (var k = 0; k < 7; k++) {
       var d = new Date(mon); d.setDate(mon.getDate() + k);
       var on = sameDay(d, schedSel), isToday = sameDay(d, today), has = schedItems(d).length > 0;
-      html += '<div data-tap="1" data-act="schedPick" data-day="' + d.getTime() + '" style="display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 0 7px;border-radius:10px;' +
-        (on ? 'background:#4A6FA5;color:#fff' : isToday ? 'background:#EBF0F8;color:#1A2332' : 'color:#1A2332') + '">' +
-        '<span style="font:500 11.5px/1 Geist;' + (on ? 'color:#DCE6F5' : 'color:#8A97A8') + '">' + DOW[d.getDay()] + '</span>' +
-        '<span style="font:600 16px/1 Geist">' + d.getDate() + '</span>' +
-        '<span style="width:5px;height:5px;border-radius:3px;background:' + (has ? (on ? '#fff' : '#4A6FA5') : 'transparent') + '"></span></div>';
+      // Figma 12.12: the picked day is a pale outlined box; today keeps its own mark (blue, bold)
+      html += '<div data-tap="1" data-act="schedPick" data-day="' + d.getTime() + '" class="fm-wd' + (on ? ' on' : '') + (isToday ? ' today' : '') + '">' +
+        '<span>' + DOW[d.getDay()] + '</span><b>' + d.getDate() + '</b><i' + (has ? ' class="has"' : '') + '></i></div>';
     }
     strip.innerHTML = html;
     var diff = Math.round((schedSel - today) / 86400000);
     byId('schedDay').textContent = (diff === 0 ? 'Today · ' : diff === 1 ? 'Tomorrow · ' : diff === -1 ? 'Yesterday · ' : '') +
       DOW[schedSel.getDay()] + ', ' + MONTHS[schedSel.getMonth()].slice(0, 3) + ' ' + schedSel.getDate();
     var items = schedItems(schedSel);
-    var CHIP = 'font:600 11px/1 Geist;border-radius:5px;padding:4px 7px;white-space:nowrap;';
-    list.innerHTML = items.length ? '<div class="card" style="overflow:hidden">' + items.map(function (it, n) {
+    /* Figma 12.12 (6383:122724): the day's jobs are the Timeline's cards */
+    list.innerHTML = items.length ? items.map(function (it, n) {
       var act = it.kind === 'open' ? ' data-act="openNextJob" data-idx="' + it.idx + '"'
         : it.kind === 'done' ? ' data-act="schedDone" data-n="' + n + '"'
           : it.kind === 'past' ? ' data-toast="Completed · read-only · older jobs open from History"'
           : ' data-toast="Dispatched to you · it opens on the day"';
-      var chip = it.kind === 'done' || it.kind === 'past' ? '<span style="' + CHIP + 'color:#16A34A;background:#E8F6ED;border:1px solid #B6E3C6">Completed</span>'
-        : it.kind === 'ahead' ? '<span style="' + CHIP + 'color:#4A6FA5;background:#EBF0F8;border:1px solid #C8D5E8">Dispatched</span>' : '';
-      return '<div class="rowi"' + act + '><span class="mi">' + (it.kind === 'done' ? 'task_alt' : 'work_outline') + '</span><span class="t">' + it.name +
-        '<small>' + it.time + ' · ' + it.type + (it.no ? ' · ' + it.no : '') + ' · ' + it.brief + '</small></span>' + chip + '<span class="mi ch">chevron_right</span></div>';
-    }).join('') + '</div>' + (diff < 0 ? '<div style="font:400 12px/1.5 Geist;color:#8A97A8;margin-top:10px">Past jobs open read-only.</div>' : '')
-      : '<div class="card" style="padding:22px 16px;text-align:center;font:400 14px/1.45 Geist;color:#8A97A8">No jobs on this day</div>';
+      return schedCardHtml(it, act);
+    }).join('')
+      : '<div class="fm-nojobs">No jobs on this day</div>';
     schedCache = items;
   }
   var schedCache = [];
@@ -16437,6 +16732,20 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
      schedule version"). */
   var schedView = recall('schedView', 'timeline');
   var TL_STATUS = { 'Completed': '#16A34A', 'Dispatched': '#4A6FA5', 'En route': '#7C5CC4', 'In progress': '#D97706', 'Paused': '#8A97A8' };
+  /* Figma 12.12 (6383:112026): one card for both views — "Job 10512-J12 | 8:00 AM",
+     the problem in bold with the type as a tag, the customer and the address.
+     The design marks a completed job with a small icon only; the status
+     stays a word (PM, 11.12), as a tag at the right. */
+  var SCHED_TAG = { 'Completed': 'ok', 'Dispatched': 'blue', 'En route': 'violet', 'In progress': 'amber', 'Paused': '' };
+  function schedCardHtml(it, act) {
+    var when = it.time && it.time !== 'Completed' ? it.time : '';
+    return '<div class="fm-job' + (it.status === 'Completed' ? ' done' : '') + '" data-tap="1"' + act + '>' +
+      '<div class="fm-job1"><span>' + (it.no ? 'Job ' + it.no : 'Job') + '</span>' +
+      (when ? '<i></i><span class="mi">schedule</span><span>' + when + '</span>' : '') +
+      '<span class="fm-tag ' + (SCHED_TAG[it.status] || '') + '">' + it.status + '</span></div>' +
+      '<div class="fm-job2"><b>' + it.brief + '</b><span class="fm-tag blue">' + it.type + '</span></div>' +
+      '<div class="fm-job3"><span>' + it.name + '</span>' + (it.addr ? '<i></i><span>' + it.addr + '</span>' : '') + '</div></div>';
+  }
   var tlCache = [];
   function paintTimeline() {
     var box = byId('schedTimeline'); if (!box) return;
@@ -16445,49 +16754,34 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
     for (var off = -60; off <= 30; off++) {
       var d = new Date(today); d.setDate(today.getDate() + off);
       var items = schedItems(d);
-      if (!items.length && off !== 0) continue;
+      // every day of the weeks around today is listed, empty or not (the design); further out, only days with jobs
+      if (!items.length && (off < -7 || off > 14)) continue;
       if (d.getMonth() !== lastMonth) {
         lastMonth = d.getMonth();
-        html += '<div style="display:flex;align-items:center;gap:10px;margin:' + (html ? '18px' : '2px') + ' 0 10px;font:600 12px/1 Geist;letter-spacing:.08em;color:#8A97A8">' +
+        html += '<div class="fm-month" style="margin-top:' + (html ? '14px' : '0') + '">' +
           MONTHS[d.getMonth()].slice(0, 3).toUpperCase() + (d.getFullYear() !== today.getFullYear() ? ' ' + d.getFullYear() : '') +
-          '<span style="flex:1;height:1px;background:#DDE3EE"></span></div>';
+          '<span></span></div>';
       }
       var isToday = off === 0;
-      html += '<div' + (isToday ? ' id="tlToday"' : '') + ' style="display:flex;gap:10px;margin-bottom:10px">' +
-        '<div style="width:38px;flex:none;text-align:center;padding-top:6px">' +
-        '<div style="font:500 11.5px/1 Geist;color:#8A97A8">' + DOW[d.getDay()] + '</div>' +
-        '<div style="margin:5px auto 0;width:30px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;font:600 15px/1 Geist;' +
-        (isToday ? 'background:#4A6FA5;color:#fff' : 'color:#1A2332') + '">' + d.getDate() + '</div></div>' +
-        '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">';
-      if (!items.length) html += '<div style="padding:13px 14px;border:1px dashed #DDE3EE;border-radius:11px;font:400 13.5px/1.3 Geist;color:#8A97A8">No jobs today</div>';
+      html += '<div' + (isToday ? ' id="tlToday"' : '') + ' class="fm-tlday' + (isToday ? ' today' : '') + '">' +
+        '<div class="fm-tldate"><span>' + DOW[d.getDay()] + '</span><b>' + d.getDate() + '</b></div>' +
+        '<div style="flex:1;min-width:0">';
+      if (!items.length) html += '<div class="fm-nojobs">No jobs on this day</div>';
       items.forEach(function (it) {
-        var col = TL_STATUS[it.status] || '#4A6FA5';
         var act = it.kind === 'open' ? ' data-act="openNextJob" data-idx="' + it.idx + '"'
           : it.kind === 'done' ? ' data-act="tlDone" data-n="' + n + '"'
             : it.kind === 'past' ? ' data-toast="Completed · read-only · older jobs open from History"'
               : ' data-toast="Dispatched to you · it opens on the day"';
         tlCache[n++] = it;
-        html += '<div data-tap="1"' + act + ' style="background:#fff;border:1px solid #DDE3EE;border-left:3px solid ' + col + ';border-radius:11px;padding:11px 13px">' +
-          '<div style="display:flex;gap:7px;align-items:center;font:600 11px/1 Geist;letter-spacing:.05em;color:#8A97A8;text-transform:uppercase">' +
-          '<span>' + (it.no ? 'Job ' + it.no : 'Job') + '</span><span style="width:1px;height:10px;background:#DDE3EE"></span><span style="color:' + col + '">' + it.status + '</span></div>' +
-          '<div style="font:600 14.5px/1.3 Geist;margin-top:7px">' + (it.kind === 'done' ? 'Completed' : it.time + (it.end ? ' – ' + it.end : '')) +
-          ' <span style="font-weight:400;color:#8A97A8">(' + it.type + ')</span></div>' +
-          '<div style="font:500 14px/1.3 Geist;color:#1A2332;margin-top:3px">' + it.name + ' <span style="font-weight:400;color:#546478">· ' + it.brief + '</span></div>' +
-          (it.addr ? '<div style="display:flex;gap:5px;align-items:flex-start;font:400 13px/1.35 Geist;color:#546478;margin-top:5px"><span class="mi" style="font-size:16px;color:#8A97A8">location_on</span><span>' + it.addr + '</span></div>' : '') +
-          '</div>';
+        html += schedCardHtml(it, act);
       });
       html += '</div></div>';
     }
-    box.innerHTML = html + '<div style="font:400 12px/1.5 Geist;color:#8A97A8;margin-top:6px">Past jobs open read-only. Jobs ahead open on their day.</div>';
+    box.innerHTML = html;
   }
   function paintSchedView() {
     var tl = schedView === 'timeline';
-    $$('#schedSeg [data-view]').forEach(function (b) {
-      var on = b.dataset.view === schedView;
-      b.style.background = on ? '#fff' : 'transparent';
-      b.style.color = on ? '#1A2332' : '#546478';
-      b.style.boxShadow = on ? '0 1px 3px rgba(26,35,50,.12)' : 'none';
-    });
+    $$('#schedSeg [data-view]').forEach(function (b) { b.classList.toggle('on', b.dataset.view === schedView); });
     toggleDisplay(byId('schedDayHead'), !tl);
     toggleDisplay(byId('schedDayBody'), !tl);
     toggleDisplay(byId('schedTimeline'), tl);
@@ -16624,27 +16918,50 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
     var a = syncQ.length, ph = upPending + (typeof dpWaiting === 'function' ? dpWaiting() : 0);
     return { a: a, ph: ph, text: (a ? a + (a === 1 ? ' change' : ' changes') : '') + (a && ph ? ' and ' : '') + (ph ? ph + (ph === 1 ? ' photo' : ' photos') : '') };
   }
+  /* Figma 12.12 (7078:15810, 7078:16261, 7078:16004): the three sheets with
+     an icon square on top, centred. What stays the PM's (M1-11): the texts
+     speak of "changes" and name the counts, the confirm says the phone's
+     copies go, Log out is red, the refusal keeps "See what is waiting",
+     and the progress sheet can be left with Cancel. Its bar and rows count
+     what really went — the design's 65% over 8 of 10 does not add up. */
+  function soProgress(tot) {
+    var left = soCounts();
+    var rows = [['sync_alt', 'Changes', tot.a, left.a], ['image', 'Photos', tot.ph, left.ph]].filter(function (r) { return r[2] > 0; });
+    var all = tot.a + tot.ph, sent = 0;
+    // the queue empties at the end of a send; while it runs, the strip's own count ("Sending 2 of 5") moves the bar
+    var live = net.syncing ? (net.sent || 0) : 0;
+    rows.forEach(function (r) {
+      var part = Math.min(live, r[2]); live -= part;
+      r[4] = Math.max(part, Math.max(0, Math.min(r[2], r[2] - r[3]))); sent += r[4];
+    });
+    var pct = all ? Math.round(sent / all * 100) : 100;
+    return '<div class="fm-prog"><div><i style="width:' + pct + '%"></i></div><span>' + pct + '%</span></div>' +
+      rows.map(function (r) { return '<div class="fm-progrow"><span class="mi">' + r[0] + '</span><span>' + r[1] + '</span><b>' + r[4] + '/' + r[2] + '</b></div>'; }).join('');
+  }
   byId('logout').addEventListener('click', function () {
     var n = typeof waitingTotal === 'function' ? waitingTotal() : 0;
     if (!n) {
-      confirmSheet({ title: 'Log out?', text: 'Everything is sent. Logging out removes the jobs and photos kept on this phone; they stay in Vision360.',
-        ok: 'Log out', danger: true, onOk: function () { ACT.logout(); } });
+      confirmSheet({ title: 'Log out', text: 'Everything is sent. Logging out removes the jobs and photos kept on this phone; they stay in Vision360.',
+        icon: 'logout', fm: true, row: true, ok: 'Log out', danger: true, onOk: function () { ACT.logout(); } });
       return;
     }
     var c = soCounts();
     if (!net.online) {
-      confirmSheet({ title: 'Not signed out', text: c.text.charAt(0).toUpperCase() + c.text.slice(1) + (n === 1 ? ' is' : ' are') + ' not sent yet. Connect to the internet to send ' + (n === 1 ? 'it' : 'them') + ', then sign out.',
-        ok: 'OK', neutral: true, alt: 'See what is waiting', onAlt: function () { go('sync', 'push'); } });
+      confirmSheet({ title: 'Unable to log out', text: c.text.charAt(0).toUpperCase() + c.text.slice(1) + (n === 1 ? ' is' : ' are') + ' not sent yet. Connect to the internet to send ' + (n === 1 ? 'it' : 'them') + ', then sign out.',
+        icon: 'wifi_off', iconTone: 'bad', fm: true, cancel: null,
+        ok: 'OK', primary: true, alt: 'See what is waiting', altText: true, onAlt: function () { go('sync', 'push'); } });
       return;
     }
-    confirmSheet({ title: 'Sending ' + c.text + ' before signing out…', text: 'You are signed out as soon as everything is sent.', ok: null,
+    var tot = { a: c.a, ph: c.ph };
+    confirmSheet({ title: 'Sending data', text: 'Sending ' + c.text + ' before signing out. You are signed out as soon as everything is sent.',
+      icon: 'sync', fm: true, ok: null, extra: soProgress(tot),
       onCancel: function () { clearInterval(soTimer); } });
     goOnline();
     clearInterval(soTimer);
     soTimer = setInterval(function () {
       var left = waitingTotal();
-      var tt = $('[data-cftitle]', confirmEl);
-      if (left && tt) tt.textContent = 'Sending ' + soCounts().text + ' before signing out…';
+      var ex = $('[data-cfextra]', confirmEl);
+      if (ex) ex.innerHTML = soProgress(tot);
       if (!net.online) { clearInterval(soTimer); closeOverlays(true); toast('Lost the connection — still signed in, nothing lost', 'cloud_off'); return; }
       if (!left) { clearInterval(soTimer); closeOverlays(true); ACT.logout(); }
     }, 400);
@@ -17546,20 +17863,22 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
   // M8-7 (#55): "Tell the manager why" — required, up to 500 characters
   function reasonSheet(who, send) {
     var el = sheetEl('ov-reason'), b = $('[data-sheetbody]', el);
-    b.innerHTML = '<div style="display:flex;justify-content:center;padding:0 0 10px"><div style="width:38px;height:4px;border-radius:2px;background:#DDE3EE"></div></div>' +
-      '<div style="font:600 18px/1.25 Geist">Ask manager to reopen</div>' +
-      '<div style="font:400 13.5px/1.45 Geist;color:#546478;margin:5px 0 12px"></div>' +
-      '<textarea data-why class="inp" rows="4" placeholder="Tell the manager why" style="width:100%;height:auto;padding:11px 12px;font:400 15px/1.5 Geist;resize:none"></textarea>' +
-      '<div style="display:flex;justify-content:space-between;font:500 12.5px/1 Geist;color:#8A97A8;margin-top:7px"><span data-whyhint>Tell the manager why</span><span data-whycount>0 / 500</span></div>' +
-      '<div data-tap="1" data-send style="height:52px;display:flex;align-items:center;justify-content:center;margin-top:12px;border-radius:11px;background:#4A6FA5;color:#fff;font:600 16px/1 Geist">Send</div>' +
-      '<div data-back data-tap="1" style="height:44px;display:flex;align-items:center;justify-content:center;font:500 14.5px/1 Geist;color:#546478;margin-top:4px">Cancel</div>';
+    /* Figma 12.12 (6373:109942): the sheet's layout. The title, the counter
+       and the hint are the PM's (11.12). */
+    b.className = 'fm-form';
+    b.innerHTML = '<div class="fg-grip"><div></div></div>' +
+      '<div class="fg-sheethead"><span class="fg-sheettitle">Ask manager to reopen</span><span class="mi fg-x" data-back data-tap="1" role="button" aria-label="Close">close</span></div>' +
+      '<div class="fm-intro"></div>' +
+      '<textarea data-why class="fj-inp fj-area" rows="4" placeholder="Explain why you want to reopen this job"></textarea>' +
+      '<div style="display:flex;justify-content:space-between;font:400 12.5px/1 Geist;color:#546478;margin-top:8px"><span data-whyhint>Tell the manager why</span><span data-whycount>0 / 500</span></div>' +
+      '<div class="fm-foot"><span class="fg-textbtn2" data-back data-tap="1">Cancel</span><span class="fg-primary" data-send data-tap="1">Send</span></div>';
     b.children[2].textContent = 'Only a manager, team leader or admin puts ' + who + '’s job back to In Progress.';
     var ta = $('[data-why]', b), sendBtn = $('[data-send]', b), hint = $('[data-whyhint]', b), cnt = $('[data-whycount]', b);
     function paint() {
       var n = ta.value.length, empty = !norm(ta.value), long = n > 500;
       cnt.textContent = n + ' / 500';
       hint.textContent = empty ? 'Tell the manager why' : long ? 'Up to 500 characters' : '';
-      sendBtn.style.opacity = empty || long ? '.45' : '';
+      sendBtn.classList.toggle('fg-off', empty || long);
       return !(empty || long);
     }
     ta.addEventListener('input', paint); paint();
@@ -20173,7 +20492,7 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
         var n = norm(e.textContent), cls = e.className;
         if (!/^[a-z0-9_]+$/.test(n) || seen[cls + n]) return;
         seen[cls + n] = 1;
-        probe.className = cls;
+        probe.className = /\bmif\b/.test(cls) ? 'mif' : 'mi';   // the glyph only: a class that sizes the icon's box is not the icon
         probe.textContent = n;
         if (probe.getBoundingClientRect().width > 34) broken.push(n + ' (' + cls + ')');
       });
@@ -20189,8 +20508,11 @@ body[data-pb="1"] #est-catalog .fj-catfoot { display: none !important; }
     if (t.closest && t.closest('[data-pbbrowse]')) document.body.dataset.pb = '1';
     else if (!(t.closest && t.closest('#est-catalog'))) delete document.body.dataset.pb;
     var cat = byId('est-catalog'); if (!cat) return;
-    var ttl = $$('span', cat.firstElementChild || cat).filter(function (e) { return !e.children.length && /^(Add new item|Price book)$/.test(norm(e.textContent)); })[0];
-    if (ttl) ttl.textContent = document.body.dataset.pb ? 'Price book' : 'Add new item';
+    // Figma 12.12 (6393:123496): from More it is a page — a back chevron and "Price book items", as the row in More says
+    var ttl = $$('span', cat.firstElementChild || cat).filter(function (e) { return !e.children.length && /^(Add new item|Price book|Price book items)$/.test(norm(e.textContent)); })[0];
+    if (ttl) ttl.textContent = document.body.dataset.pb ? 'Price book items' : 'Add new item';
+    var x = $('.fg-sheethead .fg-x', cat);
+    if (x) x.textContent = document.body.dataset.pb ? 'chevron_left' : 'close';
   }, true);
   window.__proto = { go: go, back: back, state: state, miss: MISS };
 })();
