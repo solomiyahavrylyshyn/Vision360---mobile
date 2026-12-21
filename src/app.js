@@ -290,7 +290,7 @@
     return 'fin-empty';
   }
   function homeScreen() { return state.onsite ? 'home-active' : 'home'; }
-  var SHEET_PAGES = { photos: 1, files: 1, 'image-desc': 1 };
+  var SHEET_PAGES = { photos: 1, files: 1, 'image-desc': 1, 'cust-jobs': 1, 'est-catalog': 1, 'est-custom-item': 1 };
 
   /* ---------- router ---------- */
   var stack = [];
@@ -459,7 +459,8 @@
     paintCard();
     paintStartButtons();
     var m = INFO[pid] || {};
-    phone.setAttribute('data-tabs', m.tabs ? 'on' : 'off');
+    // Figma 12.12: a job's screens have no bottom navigation — the way out is the back arrow
+    phone.setAttribute('data-tabs', m.tabs && !isJobScreen(pid) ? 'on' : 'off');
     phone.setAttribute('data-sb', m.sb ? 'dark' : 'light');
     if (SHEET_PAGES[pid]) phone.setAttribute('data-sheetpage', '1'); else phone.removeAttribute('data-sheetpage');
     var t = TABOF[pid];
@@ -855,6 +856,7 @@
     })[0];
     if (!strip) { MISS.push(id + ' :: jobtabs'); return; }
     var acts = ['jobGeneral', 'jobNotes', 'jobRC', 'jobEst', 'jobFin'];
+    strip.classList.add('fj-tabs');           // Figma 12.12: the job tabs are a segmented pill (app.css)
     JOBTABS.forEach(function (l, i) {
       var e = strip.children[i];
       e.dataset.tap = '1';
@@ -2256,13 +2258,14 @@
     if (!label || !card || !chev) { MISS.push('job-general :: additional information'); return; }
 
     var box = document.createElement('div');
-    box.hidden = true;
+    box.dataset.addbox = '1';
+    chev.textContent = 'expand_less';             // Figma 12.12 draws the block open
     box.setAttribute('style', 'margin-top:11px;padding-top:11px;border-top:1px solid #EDF0F5;' +
       'display:flex;flex-direction:column;gap:12px');
     /* QA 16.11 (R-009.1, p.903): the design's Move In Date and House Age, and
        each customer's own — it read Randy's email and gate on every job */
     [
-      ['Move In Date', '', 'movein'], ['House Age', '', 'houseage'],
+      // 11.12 review, item 2: Move In Date and House Age are not shown (Figma 12.12 has Email and Access notes)
       ['Email', '', 'email'], ['Access notes', '', 'access']
     ].forEach(function (r) {
       var row = document.createElement('div');
@@ -4313,7 +4316,10 @@
     var label = viewBar.children[1];
     var so = viewPast && !viewPast.visit && !pastVisit && (JOBS[jobIdx] || {}).signoff;
     // M4-16 (#56): his own completed job says when — "Completed Oct 29, 2026, 4:32 PM · read-only"
-    if (label) label.textContent = viewPast && viewPast.visit ? 'Past visit · read only'
+    // Figma 12.12 ("job details", past visit): a light strip with an info icon, and a header with only the way back
+    viewBar.classList.toggle('fj-pastbar', !!(viewPast && viewPast.visit));
+    viewBar.children[0].textContent = viewPast && viewPast.visit ? 'info' : 'lock';
+    if (label) label.textContent = viewPast && viewPast.visit ? 'Past visit - read only'
       : cj.reopenReq ? 'Reopen requested · ' + cj.reopenReq.at + ' · waiting'
       : so && so.state === 'signed' ? 'Completed · signed off on the device'
       : so && so.state === 'sent' ? 'Completed ' + (cj.completedAt || so.at) + ' · sign-off link sent to ' + custEmail(cj)
@@ -4327,8 +4333,15 @@
     $$('#job-notes div').forEach(function (d) {
       if (!d.children.length && /^Internal \d/.test(norm(d.textContent)) && d.dataset.tap) toggleDisplay(d, !other);
     });
+    // a past visit has no Internal notes: if that was the open kind, it opens on Job
+    if (other && typeof tabNoteKind !== 'undefined' && tabNoteKind === 'private') {
+      tabNoteKind = 'detailed';
+      if (typeof noteSegPick === 'function') noteSegPick(0);
+      if (typeof paintNotes === 'function') paintNotes();
+    }
     if (typeof expRefs !== 'undefined' && expRefs) toggleDisplay(expRefs.card, !other);
     jobHeaderBtns.forEach(function (b) { toggleDisplay(b, !viewPast); });
+    $$('.fj-head [data-act="callDispatch"],.fj-head [data-go="ov-job-actions"]').forEach(function (b) { toggleDisplay(b, !other); });
   }
   function leaveView() {
     if (!viewPast) return;
@@ -4411,7 +4424,7 @@
   };
   var VIEW_ACTS = { jobGeneral: 1, jobNotes: 1, jobRC: 1, jobEst: 1, jobFin: 1, histReopen: 1, reopenRequest: 1, histDetails: 1, openApproved: 1 };
   var VIEW_GO = { BACK: 1, 'ov-note-detailed': 1, 'ov-note-tech': 1, 'ov-note-private': 1, photos: 1, 'photo-detail': 1,
-    'est-preview': 1, 'est-approved': 1, 'job-general': 1, 'job-notes': 1, 'rc-overview': 1, 'cust-jobs': 1 };
+    'est-preview': 1, 'est-approved': 1, 'job-general': 1, 'job-notes': 1, 'rc-overview': 1, 'cust-jobs': 1, files: 1 };
   function viewGuard(ev) {
     if (!viewPast) return;
     var scr = ev.target.closest('.screen,.overlay');
@@ -4423,6 +4436,8 @@
     var hit = ev.target.closest('[data-act],[data-go],[data-back],[data-tap],input,textarea');
     if (!hit) return;
     if (hit.dataset.back !== undefined) return;
+    if (hit.dataset.seg && scr.id === 'job-notes') return;      // Job / Field on a past visit: switching is reading
+    if (hit.dataset.mfilter) return;                            // so is the Media filter
     if (hit.dataset.act && VIEW_ACTS[hit.dataset.act]) return;
     if (!viewPast.visit && (/^(payApps|payDone|payInline|payLink|payOffline|stripePay|openPaySign)$/.test(hit.dataset.act || '') ||
       /^(pay-|ov-pay)/.test(hit.dataset.go || '') || /^(pay-|ov-pay)/.test(scr.id))) return;
@@ -5279,7 +5294,7 @@
     });
     document.addEventListener('click', function (ev) { if (ev.target.closest('#photos')) setTimeout(apply, 0); }, true);
   })();
-  seg('job-notes', ['Detailed 2', "Technician's 2", 'Private 1'], 0, function (i) {
+  var noteSegPick = seg('job-notes', ['Detailed 2', "Technician's 2", 'Private 1'], 0, function (i) {
     tabNoteKind = NOTE_ORDER[i];
     paintNotes();
   });
@@ -5481,6 +5496,7 @@
       if (search) search.value = '';
       catalogFilter();
       var note = $('[data-catnote]', root);
+      if (note) note.toggleAttribute('data-show', label === 'Admin');
       if (note) note.textContent = label === 'Admin'
         ? 'Admin items can carry a minus — a discount or a coupon shows as its own line on the estimate and the invoice'
         : 'Item types as in the web app’s Items';
@@ -7593,6 +7609,11 @@
   var mediaBlk = recall('mediaBlk', { Before: 1, After: 1, Other: 0 });
   var mineBlk = recall('mineBlk', { Before: 0, After: 0, Other: 0 });   // how many of each block he took (newest first)
   var viewedPhoto = null;
+  /* Figma 12.12 ("job details"): one Media card — the count in a round
+     badge, "+" in the header, a filter All / Before / After / Other and one
+     grid of thumbnails, each wearing its type. The numbers are the same
+     mediaBlk the Photos sheet draws from. */
+  var mediaFilter = 'All';
   function paintMediaBlocks() {
     var root = byId('job-general'); if (!root) return;
     var box = byId('mediaBlocks');
@@ -7601,22 +7622,38 @@
       var strip = head && head.parentElement && head.parentElement.nextElementSibling;
       if (!strip) { MISS.push('job-general :: media blocks'); return; }
       box = document.createElement('div'); box.id = 'mediaBlocks';
-      box.setAttribute('style', 'display:flex;flex-direction:column;gap:12px');
       strip.parentElement.replaceChild(box, strip);
       var count = head.parentElement.lastElementChild;
       if (count && count !== head) count.dataset.mediacount = '1';
+      box.addEventListener('click', function (ev) {
+        var f = ev.target.closest('[data-mfilter]'); if (!f) return;
+        ev.stopPropagation();
+        mediaFilter = f.dataset.mfilter; paintMediaBlocks();
+      }, true);
     }
     var BG = { Before: '#DDE3EE', After: '#D4DBE6', Other: '#E4E9F1' };
-    box.innerHTML = ['Before', 'After', 'Other'].map(function (t) {
-      var n = mediaBlk[t] || 0, tiles = '';
-      for (var i = 0; i < Math.min(n, 6); i++) tiles += '<div data-tap="1" data-go="photo-detail" data-mode="modal" data-ptype="' + t + '" data-photomine="' + (i < (mineBlk[t] || 0) ? '1' : '0') + '" style="flex:none;width:64px;height:64px;border-radius:9px;background:' + BG[t] + ';display:flex;align-items:center;justify-content:center"><span class="mi" style="font-size:22px;color:#A9B4C2">image</span></div>';
-      if (n > 6) tiles += '<div data-tap="1" data-go="photos" data-mode="push" style="flex:none;width:64px;height:64px;border-radius:9px;background:#F2F5F9;display:flex;align-items:center;justify-content:center;font:600 13px/1 Geist;color:#546478">+' + (n - 6) + '</div>';
-      var add = viewPast ? '' : '<div data-tap="1" data-act="mediaAddTyped" data-type="' + t + '" aria-label="Add ' + t + ' photos" style="flex:none;width:64px;height:64px;border-radius:9px;background:#EBF0F8;border:1px dashed #C8D5E8;display:flex;align-items:center;justify-content:center"><span class="mi" style="font-size:24px;color:#4A6FA5">add</span></div>';
-      return '<div><div style="font:600 12.5px/1 Geist;color:#546478;margin-bottom:7px">' + t + ' <span style="color:#8A97A8;font-weight:500">' + n + '</span></div>' +
-        '<div class="sc" style="display:flex;gap:7px;overflow-x:auto">' + tiles + add + '</div></div>';
-    }).join('');
+    var total = (mediaBlk.Before || 0) + (mediaBlk.After || 0) + (mediaBlk.Other || 0);
+    var list = [];
+    // newest first, as on the Photos sheet: After, then Before, then Other
+    ['After', 'Before', 'Other'].forEach(function (t) {
+      if (mediaFilter !== 'All' && mediaFilter !== t) return;
+      for (var i = 0; i < (mediaBlk[t] || 0); i++) list.push([t, i < (mineBlk[t] || 0)]);
+    });
+    var html = '<div class="fj-seg">' + ['All', 'Before', 'After', 'Other'].map(function (t) {
+      return '<span data-tap="1" data-mfilter="' + t + '"' + (t === mediaFilter ? ' class="on"' : '') + '>' + t + '</span>';
+    }).join('') + '</div>';
+    if (!list.length) {
+      html += '<div class="fj-empty">' + (total ? 'No ' + mediaFilter.toLowerCase() + ' photos on this job.' : 'No photos have been added to this job.') + '</div>';
+    } else {
+      var MAX = 6, more = list.length > MAX ? list.length - (MAX - 1) : 0;
+      html += '<div class="fj-thumbs">' + list.slice(0, more ? MAX - 1 : MAX).map(function (ph) {
+        return '<div class="fj-thumb" data-tap="1" data-go="photo-detail" data-mode="modal" data-ptype="' + ph[0] + '" data-photomine="' + (ph[1] ? '1' : '0') +
+          '" style="background:' + BG[ph[0]] + '"><span class="mi">image</span><span class="fj-tag">' + ph[0] + '</span></div>';
+      }).join('') + (more ? '<div class="fj-thumb fj-more" data-tap="1" data-go="photos" data-mode="push">+' + more + '</div>' : '') + '</div>';
+    }
+    box.innerHTML = html;
     var c = $('[data-mediacount]', root);
-    if (c) c.textContent = String(mediaBlk.Before + mediaBlk.After + mediaBlk.Other);
+    if (c) c.textContent = String(total);
   }
   function movePhoto(from, to) {
     if (from in mediaBlk && mediaBlk[from] > 0) { mediaBlk[from]--; if (mineBlk[from] > 0) mineBlk[from]--; }
@@ -8530,7 +8567,7 @@
     j.items = mergeItems(j.items || [], picked.map(function (it) {
       return {
         sku: it.sku, name: it.name, type: it.type, cat: it.cat,
-        price: it.price, labor: it.labor, qty: 1, from: 'manual'
+        price: it.price, labor: it.labor, qty: it.qty || 1, from: 'manual'   // the catalog's − 2 + is the quantity
       };
     }));
     renderJobItems();
@@ -8554,34 +8591,37 @@
   function jobItemRow(it, idx) {
     var row = document.createElement('div');
     row.setAttribute('data-jobitem', '1');
-    row.setAttribute('style', 'padding:12px 0;border-top:1px solid #EDF0F5');
+    row.className = 'fj-item';
     var meta = [it.sku, it.cat].filter(Boolean).join(' \u00b7 ');
     if (it.from === 'estimate') meta += (meta ? ' \u00b7 ' : '') + 'from the estimate';
-    if (it.inv) meta += (meta ? ' \u00b7 ' : '') + 'On ' + (typeof it.inv === 'string' ? it.inv : invNo());
-    else if (it.diff) meta += (meta ? ' \u00b7 ' : '') + 'difference · not invoiced';
+    if (!it.inv && it.diff) meta += (meta ? ' \u00b7 ' : '') + 'difference · not invoiced';
 
+    /* Figma 12.12 ("job details"): the name and the line's price; under
+       them the SKU, category and the type as a coloured dot-word, with
+       "$89.00 each" under the price; then − 1 + in three boxes and a red
+       bin. A line on an invoice has a greyed quantity and says where it is. */
     row.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">' +
-      '<div style="flex:1">' +
-      '<div data-nm style="font:500 14.5px/1.3 Geist"></div>' +
-      '<div data-meta style="font:400 12.5px/1.35 Geist;color:#8A97A8;margin-top:4px"></div>' +
-      '<div data-chip style="margin-top:7px"></div>' +
+      '<div data-nm style="flex:1;min-width:0;font:500 15px/1.3 Geist"></div>' +
+      '<div data-price style="font:600 15px/1.3 Geist;flex:none;text-align:right"></div>' +
       '</div>' +
-      '<div data-price style="font:600 14.5px/1 Geist;flex:none;text-align:right"></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:3px">' +
+      '<div style="flex:1;min-width:0;font:400 13.5px/1.4 Geist;color:#546478"><span data-meta></span><span data-chip></span></div>' +
+      '<span data-unit style="font:400 12.5px/1.4 Geist;color:#546478;flex:none;text-align:right"></span>' +
       '</div>' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px">' +
-      '<div style="display:flex;align-items:center;border:1px solid #DDE3EE;border-radius:9px;overflow:hidden">' +
-      '<div data-minus style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#4A6FA5"><span class="mi" style="font-size:19px">remove</span></div>' +
-      '<div data-qty style="min-width:34px;text-align:center;font:600 14.5px/1 Geist;border-left:1px solid #DDE3EE;border-right:1px solid #DDE3EE;line-height:40px"></div>' +
-      '<div data-plus style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#4A6FA5"><span class="mi" style="font-size:19px">add</span></div>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px">' +
+      '<div class="fj-step">' +
+      '<div data-minus><span class="mi">remove_circle_outline</span></div>' +
+      '<div data-qty></div>' +
+      '<div data-plus><span class="mi">add_circle_outline</span></div>' +
       '</div>' +
-      '<span data-unit style="font:400 12.5px/1 Geist;color:#8A97A8"></span>' +
-      '<div data-drop style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#A9B4C2;flex:none;margin-right:-8px"><span class="mi" style="font-size:19px">delete_outline</span></div>' +
+      '<div data-drop class="fj-bin"><span class="mi">delete_outline</span></div>' +
       '</div>';
 
     $('[data-nm]', row).textContent = it.name;
     $('[data-meta]', row).textContent = meta;
-    $('[data-chip]', row).innerHTML = typeChip(it.type);
+    var tdef = ITEM_TYPE[it.type] || ITEM_TYPE.material;
+    $('[data-chip]', row).innerHTML = '<span class="fj-dot" style="color:' + (it.type === 'material' ? '#16A34A' : tdef[1]) + '">\u2022 ' + tdef[0] + '</span>';
     $('[data-unit]', row).textContent = fmt(it.price) + ' each';
 
     function paintRow() {
@@ -8592,6 +8632,15 @@
       $('[data-plus]', row).style.opacity = it.inv ? '.35' : '';
     }
     paintRow();
+    if (it.inv) {
+      var ctl0 = $('[data-drop]', row).parentElement;
+      ctl0.classList.add('fj-locked');
+      ctl0.innerHTML = '<div class="fj-step"><div data-qty class="off">' + it.qty + '</div></div>' +
+        '<span data-lockmsg data-tap="1" class="fj-lockmsg"><span class="mi">lock</span><span></span></span>';
+      ctl0.lastElementChild.lastElementChild.textContent = 'Invoiced on ' + (typeof it.inv === 'string' ? it.inv : invNo());
+      ctl0.lastElementChild.addEventListener('click', function (ev) { ev.stopPropagation(); toast(lockedMsg(it), 'lock'); }, true);
+      return row;
+    }
 
     [['[data-minus]', -1], ['[data-plus]', 1]].forEach(function (p) {
       var b = $(p[0], row);
@@ -8646,13 +8695,15 @@
     $$('[data-jobitem]', R.card).forEach(function (e) { e.remove(); });
     if (R.count) R.count.textContent = String(items.length);
 
+    // Figma 12.12 ("empty state example"): the head, one line of text, no Total
+    R.card.classList.toggle('fj-noitems', !items.length);
     if (!items.length) {
       var empty = document.createElement('div');
       empty.setAttribute('data-jobitem', '1');
-      empty.setAttribute('style', 'padding:13px 0 3px;border-top:1px solid #EDF0F5;' +
-        'font:400 13.5px/1.5 Geist;color:#8A97A8');
-      empty.textContent = 'Nothing on this job yet. Whatever the customer approves on an estimate lands here on its own.';
+      empty.className = 'fj-empty';
+      empty.textContent = 'No items have been added to this job.';
       R.card.insertBefore(empty, R.add);
+      if (!j.sold) { jobTotalEl = null; return; }
     }
     items.forEach(function (it, i) {
       var row = jobItemRow(it, i);
@@ -8662,9 +8713,10 @@
       if (it.from === 'estimate' && j.sold) {
         var ctl = $('[data-drop]', row); ctl = ctl && ctl.parentElement;
         if (ctl) {
-          ctl.setAttribute('style', 'display:flex;align-items:center;gap:7px;margin-top:9px;font:400 12.5px/1.3 Geist;color:#8A97A8');
-          ctl.innerHTML = '<span class="mi" style="font-size:16px;color:#A9B4C2">lock</span><span></span>';
-          ctl.children[1].textContent = 'Qty ' + it.qty + ' · ' + fmt(it.price) + ' each · set by the signed ' + j.sold.option;
+          ctl.classList.add('fj-locked');
+          ctl.innerHTML = '<div class="fj-step"><div data-qty class="off">' + it.qty + '</div></div>' +
+            '<span class="fj-lockmsg"><span class="mi">lock</span><span></span></span>';
+          ctl.lastElementChild.lastElementChild.textContent = 'Set by the signed ' + j.sold.option;
         }
       }
       /* M7-5 (#88): a part the sold price already covers is on the job for
@@ -8706,15 +8758,14 @@
     var foot = document.createElement('div');
     jobTotalEl = foot;
     foot.setAttribute('data-jobitem', '1');
-    foot.setAttribute('style', 'display:flex;justify-content:space-between;align-items:flex-start;' +
-      'gap:10px;padding:13px 0 3px;border-top:1px solid #C8D5E8;margin-top:2px');
-    foot.innerHTML = '<div><div style="font:600 14.5px/1 Geist">Total</div>' +
-      '<div data-src style="font:400 11.5px/1.4 Geist;color:#8A97A8;margin-top:5px"></div></div>' +
-      '<span data-tot style="font:700 17px/1 Geist;white-space:nowrap"></span>';
+    foot.className = 'fj-total';
+    foot.innerHTML = '<div><div class="fj-totl">Total</div>' +
+      '<div data-src class="fj-tothint"></div></div>' +
+      '<span data-tot class="fj-totv"></span>';
     var extra = siteItems(j).length;
     $('[data-src]', foot).textContent = sold
       ? sold.option + ' approved' + (extra ? ' + ' + extra + ' more ' + (extra === 1 ? 'item' : 'items') + ' on the job' : '') + ' — the invoice bills the same'
-      : 'Job items at unit price — the invoice bills the same';
+      : 'Job items at unit price - the invoice bills the same';
     $('[data-tot]', foot).textContent = fmt(total);
     R.card.insertBefore(foot, R.add);
   }
@@ -11513,31 +11564,90 @@
     return card;
   }
 
-  /* Deleting is one tap away from losing what someone wrote, so it asks —
-     in the card itself, not in a dialog over the whole screen. */
+  /* Deleting is one tap away from losing what someone wrote, so it asks.
+     Figma 12.12 ("delete"): a bottom sheet over the dimmed notes — the red
+     bin, "Delete this note?", what it means, Cancel and a red Delete. */
   function confirmDelete(card, kind, idx) {
-    if ($('[data-noteconfirm]', card)) return;
-    var bar = document.createElement('div');
-    bar.setAttribute('data-noteconfirm', '1');
-    bar.setAttribute('style', 'display:flex;align-items:center;gap:9px;margin-top:11px;' +
-      'padding-top:11px;border-top:1px solid #DDE3EE');
-    bar.innerHTML = '<span style="flex:1;font:500 12.5px/1.35 Geist;color:#8A6114">Delete this note?</span>' +
-      '<span data-no style="font:600 13px/1 Geist;color:#546478;padding:8px 10px">Keep</span>' +
-      '<span data-yes style="font:600 13px/1 Geist;color:#fff;background:#DC2626;' +
-      'border-radius:8px;padding:9px 13px">Delete</span>';
-    $('[data-no]', bar).dataset.tap = '1';
-    $('[data-yes]', bar).dataset.tap = '1';
-    bar.addEventListener('click', function (ev) {
+    var el = sheetEl('ov-note-del'), b = $('[data-sheetbody]', el);
+    b.style.background = '#F5F7FA';
+    b.innerHTML = '<div class="fg-grip" style="padding:0 0 18px"><div></div></div>' +
+      '<div class="fj-delic"><span class="mi">delete_outline</span></div>' +
+      '<div class="fj-deltitle">Delete this note?</div>' +
+      '<div class="fj-deltext">This note will be permanently deleted. This action cannot be undone.</div>' +
+      '<div class="fj-foot2" style="display:flex;gap:8px"><div class="fg-textbtn2" data-back data-tap="1">Cancel</div>' +
+      '<div class="fg-primary fj-danger" data-delyes data-tap="1">Delete</div></div>';
+    b.onclick = function (ev) {
+      if (!ev.target.closest('[data-delyes]')) return;
       ev.stopPropagation();
-      if (ev.target.closest('[data-no]')) { bar.remove(); return; }
-      if (!ev.target.closest('[data-yes]')) return;
+      if (topId() === 'ov-note-del') back();
       notes[kind].splice(idx, 1);
       saveNotes();
       paintNotes(kind);
       queued('Note');
       toast('Note deleted', 'delete_outline');
-    }, true);
-    card.appendChild(bar);
+    };
+    go('ov-note-del', 'overlay');
+  }
+
+  /* Figma 12.12 ("add note"): on the Notes tab the editor is a sheet of its
+     own — the title ("Add field note"), the X, the banner that says who
+     reads the note, the text filling the sheet, Cancel and Save. What is
+     typed is still kept as a draft from the first keystroke (M4-5), so the
+     X or a tap outside loses nothing; Cancel asks before a draft goes. */
+  var noteSheet = null;
+  function openNoteSheet(kind, idx) {
+    var editing = idx > -1, rec = editing ? notes[kind][idx] : null;
+    if (editing && !rec) return;
+    var word = kind === 'private' ? 'internal' : 'field';
+    var sh = fjSheet('ov-note-edit', (editing ? 'Edit ' : 'Add ') + word + ' note');
+    if (!noteSheet) {
+      sh.body.classList.add('fj-notebody');
+      sh.body.innerHTML = '<div class="fj-banner"><span class="mi">info</span><span data-nsbanner></span></div>' +
+        '<div data-nsdraft class="fj-draft"><span>Draft</span>saved on this phone, not sent</div>' +
+        '<textarea data-nstext class="fj-notearea" placeholder="Write the note"></textarea>';
+      sh.foot.classList.add('fj-foot2');
+      sh.foot.innerHTML = '<div class="fg-textbtn2" data-nscancel data-tap="1">Cancel</div><div class="fg-primary" data-nssave data-tap="1">Save</div>';
+      noteSheet = { ta: $('[data-nstext]', sh.body), kind: kind, idx: idx };
+      var S = noteSheet;
+      S.paint = function () {
+        var has = !!norm(S.ta.value);
+        $('[data-nssave]', sh.foot).classList.toggle('fg-off', !has);
+        $('[data-nsdraft]', sh.body).style.display = has && S.idx < 0 ? 'flex' : 'none';
+      };
+      S.ta.addEventListener('input', function () { if (S.idx < 0) setDraft(S.kind, S.ta.value); S.paint(); });
+      sh.el.addEventListener('click', function (ev) {
+        if (ev.target.closest('[data-back]')) { setTimeout(function () { paintNotes(S.kind); }, 0); return; }
+        if (ev.target.closest('[data-nscancel]')) {
+          if (S.idx > -1 || !norm(S.ta.value)) { if (S.idx < 0) setDraft(S.kind, ''); back(); paintNotes(S.kind); return; }
+          confirmSheet({ title: 'Discard draft?', text: 'The note you started is removed from this phone. Nothing is sent.',
+            ok: 'Discard', danger: true, alt: null,
+            onOk: function () { setDraft(S.kind, ''); paintNotes(S.kind); toast('Draft discarded', 'delete_outline'); } });
+          return;
+        }
+        if (!ev.target.closest('[data-nssave]')) return;
+        var text = S.ta.value.trim();
+        if (!text) { S.ta.focus(); return; }
+        var k = S.kind, label = k === 'private' ? 'Internal' : 'Field';
+        if (S.idx > -1) {
+          var r = notes[k][S.idx]; if (!r) { back(); return; }
+          r.text = text; r.stamp = noteStampNow(); r.waiting = !net.online ? 'edit' : '';
+          saveNotes(); back(); paintNotes(k);
+          queued('Note', label + ' note change');
+          toast(net.online ? 'Note updated' : 'Note updated — will sync', 'edit_note');
+        } else {
+          notes[k].unshift({ text: text, stamp: noteStampNow(), author: 'Marek Stroz', waiting: !net.online ? 'add' : '' });
+          saveNotes(); setDraft(k, ''); back(); paintNotes(k);
+          queued('Note', label + ' note');
+          toast(net.online ? 'Note added' : 'Note saved — will sync', 'edit_note');
+        }
+      });
+    }
+    noteSheet.kind = kind; noteSheet.idx = idx;
+    $('[data-nsbanner]', sh.body).textContent = NOTE_KINDS[kind].banner || '';
+    noteSheet.ta.value = editing ? rec.text : (noteDrafts[kind] || '');
+    noteSheet.paint();
+    go('ov-note-edit', 'overlay');
+    setTimeout(function () { noteSheet.ta.focus(); noteSheet.ta.selectionStart = noteSheet.ta.selectionEnd = noteSheet.ta.value.length; }, 60);
   }
 
   function noteEditor(value) {
@@ -11556,6 +11666,7 @@
   }
 
   function editNote(card, kind, idx) {
+    if (card.closest('#job-notes')) { openNoteSheet(kind, idx); return; }
     if ($('[data-noteeditor]', card)) return;
     var rec = notes[kind][idx];
     var box = noteEditor(rec.text);
@@ -11664,15 +11775,31 @@
       var k = sf.kind || tabNoteKind;
       if (kind && k !== kind) return;
       var spec = NOTE_KINDS[k];
-      $$('[data-note],[data-noteeditor]', sf.box).forEach(function (e) { e.remove(); });
+      var onTab = sf.screen === 'job-notes';
+      $$('[data-note],[data-noteeditor],[data-noteempty]', sf.box).forEach(function (e) { e.remove(); });
       notes[k].forEach(function (rec, i) { sf.box.appendChild(noteRow(k, rec, i)); });
       // a repaint is what used to lose the typing; now it puts it back
-      if (noteDrafts[k] && !NOTE_KINDS[k].readOnly) addNote(k, sf.box);
+      // (on the Notes tab the draft waits in the editor's own sheet, and a line above the button says so)
+      if (noteDrafts[k] && !NOTE_KINDS[k].readOnly && !onTab) addNote(k, sf.box);
+      if (onTab) {
+        /* Figma 12.12 ("notes - empty"): an icon and "No field notes yet".
+           The banner stays, and the other kinds get the same state. */
+        if (!notes[k].length) {
+          var none = document.createElement('div');
+          none.dataset.noteempty = '1'; none.className = 'fj-noteempty';
+          none.innerHTML = '<span class="fj-noteic"><span class="mi">edit_note</span></span><div></div>';
+          none.lastElementChild.textContent = 'No ' + { detailed: 'job', tech: 'field', private: 'internal' }[k] + ' notes yet';
+          sf.box.appendChild(none);
+        }
+        var dl = sf.addBtn && sf.addBtn.parentElement && $('[data-notedraftline]', sf.addBtn.parentElement);
+        if (dl) dl.style.display = noteDrafts[k] && norm(noteDrafts[k]) && !spec.readOnly ? 'flex' : 'none';
+      }
 
       if (sf.banner) {
         var fresh = noteBanner(k);
         sf.banner.setAttribute('style', fresh.getAttribute('style'));
         sf.banner.innerHTML = fresh.innerHTML;
+        if (onTab && sf.banner.firstElementChild) sf.banner.firstElementChild.textContent = 'info';
       }
       if (sf.addBtn) {
         // #42: while a note is being written the Add button steps aside, so
@@ -11732,6 +11859,7 @@
         ev.stopPropagation();
         var k = sf.kind || tabNoteKind;
         if (NOTE_KINDS[k].readOnly) return;
+        if (sf.screen === 'job-notes') { openNoteSheet(k, -1); return; }
         var open = $('[data-noteeditor]', sf.box);
         if (open) { $('textarea', open).focus(); return; }
         focusDraft = true;
@@ -11755,8 +11883,12 @@
         return !e.children.length && (t.indexOf(spec.seg + ' ') === 0 || t.indexOf(WEB[k] + ' ') === 0);
       })[0];
       // a kind with a draft says so on its switch, so a reload does not hide it
-      if (el) el.textContent = (norm(el.textContent).indexOf(WEB[k] + ' ') === 0 ? WEB[k] : spec.seg) + ' ' + notes[k].length +
-        (noteDrafts[k] && norm(noteDrafts[k]) ? ' · Draft' : '');
+      if (el) {
+        var word = norm(el.textContent).indexOf(WEB[k] + ' ') === 0 ? WEB[k] : spec.seg;
+        el.textContent = word + ' ' + notes[k].length;
+        // Figma 12.12: the word, then the count in a round badge (drawn by app.css from these)
+        el.setAttribute('data-fl', word); el.setAttribute('data-fc', String(notes[k].length));
+      }
     });
   }
 
@@ -11764,6 +11896,24 @@
   noteSurface('ov-note-tech', 'tech');
   noteSurface('ov-note-private', 'private');
   noteSurface('job-notes', null);
+  (function () {
+    var sf = noteSurfaces[noteSurfaces.length - 1];
+    if (!sf || sf.screen !== 'job-notes') return;
+    var segRow = sf.banner.previousElementSibling;
+    var wrap = document.createElement('div');
+    wrap.className = 'fj-notecard';
+    sf.box.parentElement.insertBefore(wrap, segRow || sf.banner);
+    if (segRow) { segRow.classList.add('fj-nseg'); wrap.appendChild(segRow); }
+    wrap.appendChild(sf.banner); wrap.appendChild(sf.box);
+    if (sf.addBtn) {
+      sf.addBtn.classList.add('fg-noteadd');
+      sf.addBtn.parentElement.classList.add('fj-notefoot');
+      var dl = document.createElement('div');
+      dl.dataset.notedraftline = '1'; dl.className = 'fj-draft'; dl.style.display = 'none';
+      dl.innerHTML = '<span>Draft</span>saved on this phone, not sent';
+      sf.addBtn.parentElement.insertBefore(dl, sf.addBtn);
+    }
+  })();
   paintNotes();
 
   /* =========================================================
@@ -14081,39 +14231,90 @@
   var VENDORS = ['Ferguson', 'Johnstone Supply', 'Carrier Enterprise', 'The Home Depot', 'Lowe’s'];
   var EXP_CATS = ['Materials', 'Equipment rental', 'Permits', 'Fuel', 'Tools', 'Other'];
   var expRefs = null;
+
+  /* Figma 12.12: forms open as a sheet over the dimmed job — a grabber,
+     the title and the X, the fields scrolling, the buttons held at the
+     bottom. Built on the same parts as Photos and Add photo (".fg-…"). */
+  function fjSheet(id, title) {
+    var el = byId(id);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'overlay'; el.id = id;
+      el.innerHTML = '<div style="position:absolute;inset:0;background:rgba(28,43,58,.40)" data-back></div>' +
+        '<div class="fj-sheet"><div class="fg-grip"><div></div></div>' +
+        '<div class="fg-sheethead fg-inset"><span class="fg-sheettitle" data-fjtitle></span><span class="mi fg-x" data-back data-tap="1" role="button" aria-label="Close">close</span></div>' +
+        '<div class="sc fj-sheetbody" data-fjbody></div><div class="fg-sheetfoot" data-fjfoot></div></div>';
+      ovLayer.appendChild(el);
+      INFO[id] = { id: id, title: id, section: 'app', tabs: false, overlay: true };
+    }
+    var r = { el: el, title: $('[data-fjtitle]', el), body: $('[data-fjbody]', el), foot: $('[data-fjfoot]', el) };
+    if (title) r.title.textContent = title;
+    return r;
+  }
+  /* Figma 12.12 ("select"): a field whose list opens right under it.
+     Only the list's own values can be picked — there is no typing. */
+  function fjSelect(host, options, placeholder) {
+    var val = '';
+    host.classList.add('fj-select');
+    host.dataset.tap = '1';
+    host.innerHTML = '<span data-selval></span><span class="mi">expand_more</span>';
+    var dd = dropdown(host);
+    dd.panel.classList.add('fj-selpanel');
+    dd.panel.dataset.maxh = '290px';
+    dd.panel.innerHTML = options.map(function (o) { return '<div data-tap="1" data-opt="' + o + '">' + o + '</div>'; }).join('');
+    function paint() {
+      var v = $('[data-selval]', host);
+      v.textContent = val || placeholder; v.classList.toggle('ph', !val);
+      $$('[data-opt]', dd.panel).forEach(function (o) { o.classList.toggle('on', o.dataset.opt === val); });
+    }
+    dd.panel.addEventListener('click', function (ev) {
+      var o = ev.target.closest('[data-opt]'); if (!o) return;
+      val = o.dataset.opt; paint(); dd.close();
+      host.dispatchEvent(new Event('change', { bubbles: true }));
+    }, true);
+    host.addEventListener('click', function (ev) { if (!dd.panel.contains(ev.target)) dd.toggle(); });
+    paint();
+    return { get: function () { return val; }, set: function (v) { val = v || ''; paint(); dd.close(); } };
+  }
+  function fjLabel(text, req) { return '<div class="fj-lb">' + text + (req ? ' <b>*</b>' : '') + '</div>'; }
+
   (function () {
     if (!jobItemsRefs) return;
-    var FLD = 'width:100%;height:46px;padding:0 12px;border:1px solid #DDE3EE;border-radius:10px;background:#fff;font:400 14.5px/1 Geist;color:#1A2332';
-    var LBL = 'display:block;font:500 12px/1 Geist;color:#546478;margin:10px 0 6px';
-    function opts(list, ph) { return '<option value="">' + ph + '</option>' + list.map(function (v) { return '<option>' + v + '</option>'; }).join(''); }
     var card = document.createElement('div');
     card.setAttribute('style', jobItemsRefs.card.getAttribute('style') || 'background:#fff;border:1px solid #DDE3EE;border-radius:12px;padding:14px');
-    card.style.marginTop = '12px';
+    /* Figma 12.12 ("job details"): "Expenses ②" and "+" in the head, the
+       rows, then Total with the line about removing one under it. */
     card.innerHTML =
-      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">' +
-      '<span style="font:600 16px/1 Geist">Expenses</span><span data-expsum style="font:600 14px/1 Geist;color:#546478"></span></div>' +
+      '<div class="fj-cardhead"><span class="fj-ttl">Expenses <span data-expcount class="fj-badge">0</span></span>' +
+      '<span data-expadd data-tap="1" class="fj-plus" role="button" aria-label="Add expense"><span class="mi">add_circle_outline</span></span></div>' +
       '<div data-explist></div>' +
-      '<div data-expform style="display:none;padding-top:4px;border-top:1px solid #EDF0F5;margin-top:8px">' +
-      '<label style="' + LBL + '">Vendor *</label><select data-expf="vendor" style="' + FLD + '">' + opts(VENDORS, 'Pick from the company’s vendors') + '</select>' +
-      '<label style="' + LBL + '">Category *</label><select data-expf="cat" style="' + FLD + '">' + opts(EXP_CATS, 'Pick a category') + '</select>' +
-      '<div style="display:flex;gap:9px"><div style="flex:1"><label style="' + LBL + '">Date *</label><input data-expf="date" type="date" style="' + FLD + '"></div>' +
-      '<div style="flex:1"><label style="' + LBL + '">Amount with tax *</label><input data-expf="amt" inputmode="decimal" placeholder="$0.00" style="' + FLD + '"></div></div>' +
-      '<label style="' + LBL + '">Vendor invoice no.</label><input data-expf="vinv" placeholder="e.g. INV-55821" style="' + FLD + '">' +
-      '<label style="' + LBL + '">Description</label><input data-expf="desc" placeholder="e.g. 2 × 45/5 µF capacitor" style="' + FLD + '">' +
-      '<div data-expphoto data-tap="1" style="display:flex;align-items:center;gap:7px;height:44px;padding:0 13px;margin-top:12px;border:1px dashed #C8D5E8;border-radius:10px;font:500 13.5px/1 Geist;color:#4A6FA5">' +
-      '<span class="mi" style="font-size:19px">receipt_long</span><span data-expphototx>Add receipt</span></div>' +
-      '<div data-expmiss style="font:500 12.5px/1.4 Geist;color:#B45309;margin-top:10px"></div>' +
-      '<div style="display:flex;gap:9px;margin-top:10px">' +
-      '<div data-expcancel data-tap="1" style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #DDE3EE;border-radius:10px;font:600 14px/1 Geist;color:#546478">Cancel</div>' +
-      '<div data-expsave data-tap="1" style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;background:#4A6FA5;color:#fff;border-radius:10px;font:600 14px/1 Geist">Save expense</div></div></div>' +
-      '<div data-expadd data-tap="1" style="height:44px;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:12px;background:#fff;border:1px solid #C8D5E8;color:#4A6FA5;border-radius:10px;font:600 14px/1 Geist">' +
-      '<span class="mi" style="font-size:19px">add</span>Add expense</div>' +
-      '<div style="font:400 12px/1.45 Geist;color:#8A97A8;margin-top:9px">To remove an expense, ask the office.</div>';
+      '<div data-exptotal class="fj-total"><div><div class="fj-totl">Total</div><div class="fj-tothint">To remove an expense, ask the office</div></div>' +
+      '<span data-expsum class="fj-totv"></span></div>';
     jobItemsRefs.card.insertAdjacentElement('afterend', card);
-    var F = function (k) { return $('[data-expf="' + k + '"]', card); };
-    expRefs = { card: card, list: $('[data-explist]', card), sum: $('[data-expsum]', card), form: $('[data-expform]', card),
-      add: $('[data-expadd]', card), photoTx: $('[data-expphototx]', card), miss: $('[data-expmiss]', card), save: $('[data-expsave]', card), photo: false };
-    var R = expRefs;
+
+    /* Figma 12.12 ("add expenses"): the form is a sheet — Vendor, Category,
+       Date and Amount with tax, Vendor invoice #, Description, Receipt,
+       Cancel / Save. The vendor comes from the company's list only (M4-12:
+       no free typing, no "Other"). */
+    var sh = fjSheet('ov-expense', 'Add expense');
+    sh.body.innerHTML =
+      fjLabel('Vendor', 1) + '<div data-expsel="vendor"></div>' +
+      fjLabel('Category', 1) + '<div data-expsel="cat"></div>' +
+      '<div style="display:flex;gap:12px"><div style="flex:1;min-width:0">' + fjLabel('Date', 1) + '<input data-expf="date" type="date" class="fj-inp"></div>' +
+      '<div style="flex:1;min-width:0">' + fjLabel('Amount with tax', 1) + '<input data-expf="amt" inputmode="decimal" placeholder="$0.00" class="fj-inp"></div></div>' +
+      fjLabel('Vendor invoice #') + '<input data-expf="vinv" placeholder="e.g. INV-55821" class="fj-inp">' +
+      fjLabel('Description') + '<textarea data-expf="desc" rows="4" placeholder="Enter description" class="fj-inp fj-area"></textarea>' +
+      '<div class="fj-sect">Receipt</div><div class="fj-hint">Maximum 4 receipts allowed</div><div data-exprc></div>' +
+      '<div data-expmiss class="fj-miss"></div>';
+    sh.foot.classList.add('fj-foot2');
+    sh.foot.innerHTML = '<div class="fg-textbtn2" data-back data-tap="1">Cancel</div><div class="fg-primary" data-expsave data-tap="1">Save</div>';
+    var vendorSel = fjSelect($('[data-expsel="vendor"]', sh.body), VENDORS, 'Select vendor');
+    var catSel = fjSelect($('[data-expsel="cat"]', sh.body), EXP_CATS, 'Select category');
+    var F = function (k) { return $('[data-expf="' + k + '"]', sh.body); };
+    expRefs = { card: card, list: $('[data-explist]', card), sum: $('[data-expsum]', card), count: $('[data-expcount]', card),
+      total: $('[data-exptotal]', card), add: $('[data-expadd]', card), rc: $('[data-exprc]', sh.body),
+      miss: $('[data-expmiss]', sh.body), save: $('[data-expsave]', sh.foot), photo: 0 };
+    var R = expRefs, tried = false;
     // "86,40" reads as $86.40; more than two decimals, $0 or less is not an amount
     function amount() {
       var t = String(F('amt').value || '').trim().replace(/\$/g, '').replace(',', '.');
@@ -14123,56 +14324,70 @@
     }
     function missing() {
       var m = [];
-      if (!F('vendor').value) m.push('vendor');
-      if (!F('cat').value) m.push('category');
+      if (!vendorSel.get()) m.push('vendor');
+      if (!catSel.get()) m.push('category');
       if (!F('date').value) m.push('date');
       if (!isFinite(amount())) m.push(F('amt').value ? 'an amount over $0 with two decimals at most' : 'amount');
       return m;
     }
     function paintSave() {
       var m = missing();
-      R.miss.textContent = m.length ? 'Missing: ' + m.join(', ') : '';
-      R.save.style.opacity = m.length ? '.45' : '';
+      // the line that names what is missing comes after a tap on Save, not while the form is still being filled
+      R.miss.textContent = m.length && tried ? 'Missing: ' + m.join(', ') : '';
+      R.save.classList.toggle('fg-off', !!m.length);
     }
-    function openForm(on) {
-      R.form.style.display = on ? '' : 'none';
-      R.add.style.display = on ? 'none' : 'flex';
-      if (on) {
-        ['vendor', 'cat', 'amt', 'vinv', 'desc'].forEach(function (k) { F(k).value = ''; });
-        var d = new Date();
-        F('date').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-        R.photo = 0; R.photoTx.textContent = 'Add receipt';
-        paintSave();
-      }
-    }
-    card.addEventListener('input', paintSave);
-    card.addEventListener('change', paintSave);
-    card.addEventListener('click', function (ev) {
-      if (ev.target.closest('[data-expadd]')) { openForm(true); return; }
-      if (ev.target.closest('[data-expcancel]')) { openForm(false); return; }
-      // M4-12b (#62): up to four receipt photos on one expense
-      if (ev.target.closest('[data-expphoto]')) {
-        if (R.photo >= 4) return;
-        R.photo = (R.photo || 0) + 1;
-        R.photoTx.textContent = R.photo >= 4 ? '4 receipts attached · Up to 4 receipts'
-          : R.photo + (R.photo === 1 ? ' receipt' : ' receipts') + ' attached · Add receipt';
+    /* Figma 12.12 ("receipt added example"): the drop zone until there is
+       a receipt; then thumbnails, each with an X, and "Add more" as the
+       next cell until there are four (M4-12b). */
+    function paintReceipts() {
+      var n = R.photo || 0;
+      if (!n) {
+        R.rc.innerHTML = '<div class="fg-dropzone" data-rcadd data-tap="1"><span class="fg-dropic"><span class="mi">file_upload</span></span>' +
+          '<div style="font:500 14.5px/1.3 Geist;color:#1A2332;margin-top:12px">Upload receipt</div>' +
+          '<div style="font:400 12.5px/1.3 Geist;color:#546478;margin-top:4px">Choose from files or use camera</div></div>';
         return;
       }
+      var h = '';
+      for (var i = 0; i < n; i++) h += '<div class="fg-thumb"><span class="mi">receipt_long</span><span class="mi fg-thumbx" data-tap="1" data-rcdel="1" role="button" aria-label="Remove receipt">close</span></div>';
+      if (n < 4) h += '<div class="fg-thumb fg-addmore" data-tap="1" data-rcadd><span class="mi">add_circle_outline</span>Add more</div>';
+      R.rc.innerHTML = '<div class="fg-thumbs">' + h + '</div>';
+    }
+    function openForm() {
+      ['amt', 'vinv', 'desc'].forEach(function (k) { F(k).value = ''; });
+      vendorSel.set(''); catSel.set('');
+      var d = new Date();
+      F('date').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      R.photo = 0; tried = false;
+      paintReceipts(); paintSave();
+      sh.body.scrollTop = 0;
+      go('ov-expense', 'overlay');
+    }
+    card.addEventListener('click', function (ev) {
+      if (ev.target.closest('[data-expadd]')) { ev.stopPropagation(); openForm(); }
+    });
+    sh.el.addEventListener('input', paintSave);
+    sh.el.addEventListener('change', paintSave);
+    sh.el.addEventListener('click', function (ev) {
+      // M4-12b (#62): up to four receipt photos on one expense
+      if (ev.target.closest('[data-rcdel]')) { R.photo = Math.max(0, (R.photo || 0) - 1); paintReceipts(); return; }
+      if (ev.target.closest('[data-rcadd]')) { if (R.photo < 4) { R.photo = (R.photo || 0) + 1; paintReceipts(); } return; }
       if (ev.target.closest('[data-expsave]')) {
-        if (missing().length) { paintSave(); return; }
+        tried = true;
+        if (missing().length) { paintSave(); R.miss.scrollIntoView({ block: 'nearest' }); return; }
         var j = JOBS[jobIdx]; if (!j) return;
         var dd = F('date').value.split('-');
         var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var amt = amount(), vendor = vendorSel.get();
         (j.expenses = j.expenses || []).push({
-          vendor: F('vendor').value, cat: F('cat').value, vinv: norm(F('vinv').value), desc: norm(F('desc').value),
-          date: MON[+dd[1] - 1] + ' ' + (+dd[2]) + ', ' + dd[0], amount: amount(), receipt: R.photo,
+          vendor: vendor, cat: catSel.get(), vinv: norm(F('vinv').value), desc: norm(F('desc').value),
+          date: MON[+dd[1] - 1] + ' ' + (+dd[2]) + ', ' + dd[0], amount: amt, receipt: R.photo,
           // the X-#### number is the server's, given at sync (pending until then)
           no: net.online ? nextExpenseNo() : ''
         });
         saveJobs();
-        openForm(false);
+        closeOverlays(); chrome();
         renderExpenses();
-        queued('Expense', 'Expense ' + fmt(amount()) + ' · ' + F('vendor').value);
+        queued('Expense', 'Expense ' + fmt(amt) + ' · ' + vendor);
         toast('Expense added to ' + j.name + '’s job', 'receipt_long');
       }
     });
@@ -14185,23 +14400,23 @@
     var R = expRefs; if (!R) return;
     var j = JOBS[jobIdx] || {}, ex = j.expenses || [];
     R.list.innerHTML = '';
+    R.count.textContent = String(ex.length);
     if (!ex.length) {
-      R.list.innerHTML = '<div style="padding:10px 0 2px;font:400 13.5px/1.5 Geist;color:#8A97A8">No expenses on this job. Only job-related expenses are added here; the office adds general ones in the web app.</div>';
+      R.list.innerHTML = '<div class="fj-empty">No expenses on this job. Only job-related expenses are added here; the office adds general ones in the web app.</div>';
     }
-    ex.forEach(function (e, i) {
+    ex.forEach(function (e) {
       var d = document.createElement('div');
-      d.setAttribute('style', 'display:flex;align-items:center;gap:10px;padding:10px 0;' + (i ? 'border-top:1px solid #EDF0F5' : ''));
-      d.innerHTML = '<span class="mi" style="font-size:19px;color:' + (e.receipt ? '#16A34A' : '#A9B4C2') + '">' + (e.receipt ? 'receipt_long' : 'receipt') + '</span>' +
-        '<div style="flex:1;min-width:0"><div style="font:500 14px/1.25 Geist"></div><div style="font:400 12px/1.3 Geist;color:#8A97A8;margin-top:3px"></div></div>' +
-        '<span style="font:600 14px/1 Geist;white-space:nowrap"></span>';
+      d.className = 'fj-exp';
+      d.innerHTML = '<div style="flex:1;min-width:0"><div class="fj-exp1"></div><div class="fj-exp2"></div></div><span class="fj-expv"></span>';
       // M4-12: "Pending number · Ferguson · Materials · $86.40", numbered at sync
-      d.children[1].children[0].textContent = (e.no || 'Pending number') + ' · ' + (e.vendor || e.desc) + (e.cat ? ' · ' + e.cat : '');
-      d.children[1].children[1].textContent = [e.desc && e.vendor ? e.desc : '', e.vinv ? 'Vendor inv. ' + e.vinv : '', e.date || e.at,
+      d.children[0].children[0].textContent = (e.no || 'Pending number') + ' · ' + (e.vendor || e.desc) + (e.cat ? ' · ' + e.cat : '');
+      d.children[0].children[1].textContent = [e.desc && e.vendor ? e.desc : '', e.vinv ? 'Vendor inv. ' + e.vinv : '', e.date || e.at,
         e.receipt ? (e.receipt > 1 ? e.receipt + ' receipts' : 'Receipt attached') : 'No receipt'].filter(Boolean).join(' · ');
-      d.children[2].textContent = fmt(e.amount);
+      d.children[1].textContent = fmt(e.amount);
       R.list.appendChild(d);
     });
-    R.sum.textContent = ex.length ? fmt(ex.reduce(function (a, e) { return a + e.amount; }, 0)) : '';
+    R.total.style.display = ex.length ? '' : 'none';
+    R.sum.textContent = fmt(ex.reduce(function (a, e) { return a + e.amount; }, 0));
   }
 
   /* =========================================================
@@ -14240,44 +14455,54 @@
      option's line. The row only shows for roles allowed to create items;
      the demo's user is the owner, so it shows here.
      ========================================================= */
+  /* Figma 12.12 ("add custom item") with the PM's field set (decision №9,
+     11.12 review item 10): Item name, Type, Sales description, Unit price,
+     Taxable + Tax profile, Note — no Quantity. Save sits in the footer
+     beside the line subtotal and waits for the three required fields. */
   (function () {
     var root = byId('est-custom-item'); if (!root) return;
-    fieldify('est-custom-item');
-    var dl = sel(root, 'Item description')[0];
-    var dbox = dl && dl.nextElementSibling;
-    if (dbox) {
-      var ta = document.createElement('textarea');
-      ta.className = 'inp';
-      ta.placeholder = 'Item description';
-      ta.setAttribute('style', 'width:100%;height:96px;resize:none;padding:12px 14px;background:#fff;' +
-        'border:1px solid #DDE3EE;border-radius:10px;font:400 14.5px/1.45 Geist');
-      dbox.parentElement.replaceChild(ta, dbox);
+    var F = function (k) { return $('[data-cif="' + k + '"]', root); };
+    var chk = $('[data-citax]', root), saveBtn = $('[data-act="customItemSave"]', root), subVal = $('[data-cisub]', root);
+    if (!F('name') || !F('price') || !chk || !saveBtn) { MISS.push('est-custom-item :: fields'); return; }
+    // [label, the item's type, the catalog chip it is listed under]
+    var TYPES = [['Service', 'service', 'Services'], ['Material', 'material', 'Materials'], ['Equipment', 'equipment', 'Equipment'],
+      ['Asset', 'asset', 'Asset'], ['Admin', 'admin', 'Admin']];
+    var TAXES = ['Florida Sales Tax 7%', 'Hillsborough County Tax 7.5%', 'Tax exempt 0%'];
+    var typeSel = fjSelect($('[data-cisel="type"]', root), TYPES.map(function (x) { return x[0]; }), 'Select type');
+    var taxSel = fjSelect($('[data-cisel="tax"]', root), TAXES, 'Select tax profile');
+    taxSel.set(TAXES[0]);
+    var taxable = true;
+    function price() {
+      var v = parseFloat(String(F('price').value).replace(/[^0-9.]/g, ''));
+      return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : NaN;
     }
-    var ins = $$('input', root);
-    if (ins.length < 3) { MISS.push('est-custom-item :: fields'); return; }
-    ins[1].inputMode = 'decimal';
-    ins[2].inputMode = 'numeric';
-    var subLabel = sel(root, 'Line subtotal')[0];
-    var subVal = subLabel && subLabel.nextElementSibling;
-    function paintSub() {
-      var p = parseFloat(String(ins[1].value).replace(/[^0-9.]/g, '')) || 0;
-      var q = parseInt(ins[2].value, 10) || 0;
-      if (subVal) subVal.textContent = fmt(p * q);
+    function paint() {
+      var box = chk.firstElementChild;
+      box.className = taxable ? 'mif' : 'mi';
+      box.textContent = taxable ? 'check_box' : 'check_box_outline_blank';
+      chk.classList.toggle('on', taxable);
+      $('[data-citaxwrap]', root).hidden = !taxable;
+      var pr = price();
+      if (subVal) subVal.textContent = fmt(isFinite(pr) ? pr : 0);
+      saveBtn.classList.toggle('fg-off', !(norm(F('name').value) && typeSel.get() && isFinite(pr)));
     }
-    ins.forEach(function (i) { i.addEventListener('input', paintSub); });
+    chk.addEventListener('click', function (ev) { ev.stopPropagation(); taxable = !taxable; paint(); });
+    root.addEventListener('input', paint);
+    root.addEventListener('change', paint);
     var seq = 0;
     ACT.customItemSave = function () {
-      var name = norm(ins[0].value);
-      var price = parseFloat(String(ins[1].value).replace(/[^0-9.]/g, ''));
-      var qty = Math.max(1, parseInt(ins[2].value, 10) || 1);
-      var desc = norm(($('textarea', root) || {}).value || '');
-      if (!name) { toast('Give the item a name', 'info'); ins[0].focus(); return; }
-      if (!isFinite(price) || price <= 0) { toast('Enter the item’s price', 'info'); ins[1].focus(); return; }
+      var name = norm(F('name').value), pr = price();
+      var ty = TYPES.filter(function (x) { return x[0] === typeSel.get(); })[0];
+      var desc = norm(F('desc').value), note = norm((F('note') || {}).value || '');
+      if (!name) { toast('Give the item a name', 'info'); F('name').focus(); return; }
+      if (!ty) { toast('Pick the item’s type', 'info'); return; }
+      if (!isFinite(pr)) { toast('Enter the item’s price', 'info'); F('price').focus(); return; }
       seq++;
-      var it = { sku: 'PB-' + (9000 + seq), name: name, desc: desc, price: Math.round(price * 100) / 100,
-        cat: 'Custom', type: 'Service', labor: 0, qty: qty };
-      CATALOG_ROWS.push([name, desc, it.price, 'Services']);
-      catalogAddRow([name, desc, it.price, 'Services']);
+      var pct = taxable ? parseFloat((/([\d.]+)%/.exec(taxSel.get()) || [0, 0])[1]) || 0 : 0;
+      var it = { sku: 'PB-' + (9000 + seq), name: name, desc: desc, price: pr,
+        cat: 'Custom', type: ty[1], labor: 0, qty: 1, taxPct: pct, note: note };
+      CATALOG_ROWS.push([name, desc, it.price, ty[2]]);
+      catalogAddRow([name, desc, it.price, ty[2]]);
       var where = 'the option';
       if (catalogTarget === 'job' && JOBS[jobIdx]) {
         var c = {}; for (var k in it) c[k] = it[k];
@@ -14290,13 +14515,14 @@
         optionItems.push(it);
         renderOptionItems();
       }
-      ins[0].value = ''; ins[1].value = ''; ins[2].value = '1';
-      if ($('textarea', root)) $('textarea', root).value = '';
-      paintSub();
+      ['name', 'desc', 'price', 'note'].forEach(function (k) { if (F(k)) F(k).value = ''; });
+      typeSel.set(''); taxSel.set(TAXES[0]); taxable = true;
+      paint();
       queued('Price book');
       back();
       toast(name + ' saved to the price book · added to ' + where, 'library_add');
     };
+    paint();
   })();
 
   /* =========================================================
@@ -14609,7 +14835,7 @@
       // a visit opened from a History card is that past visit, dated as the card is
       var c = viewPast && viewPast.card;
       var time = String(j.when).split(', ').pop();
-      nameEl.textContent = lastFirst(j.name);
+      nameEl.textContent = j.name;                  // Figma 12.12: "Randy Johnson"
       /* M4-1b (#38): the contact is a link, blue as the phone on the Home
          card, and a tap opens the dialer with the contact's number */
       refs.contact.textContent = '';
@@ -14618,14 +14844,14 @@
       tel.href = 'tel:+1' + String(j.phone || '').replace(/\D/g, '');
       tel.setAttribute('aria-label', 'Call ' + j.name + ' ' + (j.phone || ''));
       tel.setAttribute('style', 'color:#4A6FA5;text-decoration:none');
-      tel.textContent = lastFirst(j.name);
+      tel.textContent = j.name;
       refs.contact.appendChild(tel);
       // M4-13 (#58): the row names whose history it opens
       var hrow = $$('[data-go="cust-jobs"]', root).filter(function (e) { return byIcon(e, 'history').length; })[0], hsub = hrow && $('span span', hrow);
       if (hsub) hsub.textContent = j.newCust ? 'New customer · no jobs here before' : custHist(j).length + ' earlier jobs for ' + j.name;
       if (hrow) { if (j.newCust) { hrow.removeAttribute('data-go'); hrow.dataset.toast = 'No earlier jobs for ' + j.name + ' — this is the first one'; } else { hrow.dataset.go = 'cust-jobs'; delete hrow.dataset.toast; } }
-      var jchip = $$('span,div', root).filter(function (e) { return !e.children.length && /^\d+ Jobs?$/.test(norm(e.textContent)); })[0];
-      if (jchip) { var nj = custJobCount(j); jchip.textContent = nj + (nj === 1 ? ' Job' : ' Jobs'); }
+      var jchip = $$('span,div', root).filter(function (e) { return !e.children.length && /^\d+ jobs?$/i.test(norm(e.textContent)); })[0];
+      if (jchip) { var nj = custJobCount(j); jchip.textContent = nj + (nj === 1 ? ' job' : ' jobs'); }
       paintCustHead(j);
       // More → Current job names the job in hand by its number
       var cur = byId('moreCurJob'), live = viewPast ? JOBS[viewPast.idx] : j;
@@ -15469,19 +15695,32 @@
     var t = sel(root, 'Jobs')[0], sub = t && t.nextElementSibling;
     if (!t || !sub) { MISS.push('cust-jobs :: head'); return; }
     custHead = { title: t, sub: sub };
-    sub.style.whiteSpace = 'normal'; sub.style.lineHeight = '1.35';
-    var list = $('.sc', root);
+    var list = $('.sc', root), head = t.parentElement.parentElement;
+    /* Figma 12.12 ("jobs"): a full-height sheet — the title with the
+       customer's name and the X, the summary under it, the job types as a
+       filter row, a search field that is always there, then the cards. */
+    var sheet = document.createElement('div'); sheet.className = 'fg-sheet';
+    sheet.innerHTML = '<div class="fg-grip"><div></div></div>';
+    while (root.firstChild) sheet.appendChild(root.firstChild);
+    root.appendChild(sheet);
+    head.className = 'fg-sheethead fg-inset fj-jobshead'; head.removeAttribute('style');
+    t.className = 'fg-sheettitle'; t.removeAttribute('style');
+    sub.className = 'fj-jobssub'; sub.removeAttribute('style');
+    byIcon(head, 'arrow_back').concat(byIcon(head, 'search')).forEach(function (e) { e.remove(); });
+    var x = document.createElement('span');
+    x.className = 'mi fg-x'; x.textContent = 'close'; x.dataset.tap = '1'; x.dataset.go = 'BACK';
+    x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Close');
+    head.appendChild(x);
     var bar = document.createElement('div');
-    bar.hidden = true;
-    bar.setAttribute('style', 'padding:10px 16px 2px;background:#fff;border-bottom:1px solid #EDF0F5;flex:none');
-    bar.innerHTML = '<input data-cjq class="inp" placeholder="Search this customer\u2019s jobs" style="width:100%;height:42px;padding:0 12px;border:1px solid #DDE3EE;border-radius:10px;font:400 14.5px/1 Geist">' +
-      '<div data-cjtypes style="display:flex;gap:6px;flex-wrap:wrap;padding:9px 0 8px"></div>';
+    bar.className = 'fj-jobsbar';
+    bar.innerHTML = '<div data-cjtypes class="fj-chips"></div>' +
+      '<label class="fj-search"><span class="mi">search</span><input data-cjq placeholder="Search..."></label>';
     list.parentElement.insertBefore(bar, list);
+    list.classList.add('fj-jobslist');
     var TYPES = ['All', 'Install', 'Demand Service', 'Maintenance', 'Estimate'], pick = 'All';
-    var CH = 'font:600 12.5px/1 Geist;padding:7px 10px;border-radius:14px;border:1px solid #C8D5E8;';
     function paintChips() {
       $('[data-cjtypes]', bar).innerHTML = TYPES.map(function (x) {
-        return '<span data-tap="1" data-cjtype="' + x + '" style="' + CH + (x === pick ? 'background:#4A6FA5;color:#fff;border-color:#4A6FA5' : 'background:#fff;color:#4A6FA5') + '">' + x + '</span>';
+        return '<span data-tap="1" data-cjtype="' + x + '"' + (x === pick ? ' class="on"' : '') + '>' + x + '</span>';
       }).join('');
     }
     function filter() {
@@ -15503,13 +15742,8 @@
       var c = ev.target.closest('[data-cjtype]'); if (!c) return;
       pick = c.dataset.cjtype; paintChips(); filter();
     });
-    var mag = byIcon(root, 'search')[0];
-    if (mag) mag.addEventListener('click', function (ev) {
-      ev.stopPropagation(); ev.preventDefault();
-      bar.hidden = !bar.hidden;
-      if (!bar.hidden) setTimeout(function () { $('[data-cjq]', bar).focus(); }, 30);
-      else { $('[data-cjq]', bar).value = ''; pick = 'All'; paintChips(); filter(); }
-    }, true);
+    // the sheet opens on all of the customer's jobs, whatever was searched last time
+    custHead.reset = function () { $('[data-cjq]', bar).value = ''; pick = 'All'; paintChips(); };
   })();
   /* QA 16.11 (R-004): every customer showed Randy's four visits under
      "12 visits · 3 technicians · Total spent $8,420" — a new customer too —
@@ -15564,26 +15798,21 @@
     var root = byId('job-general'); if (!root) return;
     var al = sel(root, 'Additional information')[0], ab = al && al.nextElementSibling;
     var abt = ab && [].filter.call(ab.childNodes, function (n) { return n.nodeType === 3 && /\d/.test(n.nodeValue); })[0];
-    if (abt) abt.nodeValue = '4';
+    if (abt) abt.nodeValue = '';                 // Figma 12.12: no counter on the row
     var st = sel(root, 'Start date & time')[0], srow = st && st.parentElement;
     if (srow) {
       var er = $('[data-endrow]', root);
       if (!er) { er = srow.cloneNode(true); er.dataset.endrow = '1'; er.children[0].textContent = 'End date & time'; srow.parentElement.insertBefore(er, srow.nextSibling); }
       if (er.children[1]) er.children[1].textContent = jobEndText(j) || '—';
     }
-    // the office's files are on the Files screen; the card says how many and opens it
-    var fu = sel(root, 'Choose file to upload')[0], fcard = fu && fu.closest('div[style*="border-radius"]');
-    if (fcard && !$('[data-filesrow]', fcard)) {
-      var fr = document.createElement('div'); fr.dataset.filesrow = '1'; fr.dataset.tap = '1'; fr.dataset.go = 'files'; fr.dataset.mode = 'push';
-      fr.setAttribute('style', 'display:flex;align-items:center;gap:9px;padding:10px 0 2px;font:500 14px/1.3 Geist;color:#4A6FA5');
-      fr.innerHTML = '<span class="mi" style="font-size:19px">folder_open</span><span style="flex:1">2 files from the office</span><span class="mi" style="font-size:19px;color:#A9B4C2">chevron_right</span>';
-      fcard.appendChild(fr);
-    }
+    // Figma 12.12: the job's files are rows in the Files card itself (painted in the job block at the end)
+    if (typeof paintJobFiles === 'function') paintJobFiles();
   }
   function paintCustHead(j) {
     if (j && typeof paintJobInfo === 'function') paintJobInfo(j);
     if (!custHead || !j) return;
-    custHead.title.textContent = 'Jobs \u2013 ' + j.name;
+    custHead.title.textContent = 'Jobs - ' + j.name;        // Figma 12.12: a hyphen
+    if (custHead.reset && curPage() !== 'cust-jobs') custHead.reset();
     var h = custHist(j), techs = {}, spent = 0;
     h.forEach(function (r) { techs[r[5]] = 1; if (typeof r[6] === 'number') spent += r[6]; });
     var nt = Object.keys(techs).length;
@@ -15591,6 +15820,14 @@
       ? h.length + (h.length === 1 ? ' visit' : ' visits') + ' \u00b7 ' + nt + (nt === 1 ? ' technician' : ' technicians') +
         ' \u00b7 last on ' + h[0][1] + ' \u00b7 Total spent: ' + fmt(spent)
       : 'No earlier jobs \u2014 this is the first one';
+    // Figma 12.12: "Total spent" goes to the second line whole
+    if (h.length) {
+      var cutAt = custHead.sub.textContent.indexOf('Total spent');
+      var tail = document.createElement('span'); tail.style.whiteSpace = 'nowrap';
+      tail.textContent = custHead.sub.textContent.slice(cutAt);
+      custHead.sub.textContent = custHead.sub.textContent.slice(0, cutAt);
+      custHead.sub.appendChild(tail);
+    }
     var list = $('#cust-jobs .sc'); if (!list) return;
     var rows = $$(':scope > div', list).filter(function (r) { return !r.dataset.cjempty; });
     if (!custRowTpl && rows[0]) custRowTpl = rows[0].cloneNode(true);
@@ -15610,7 +15847,14 @@
       line.children[0].textContent = r[3];
       line.children[1].textContent = r[4];
       row.children[2].textContent = r[5];
-      foot.lastElementChild.textContent = typeof r[6] === 'number' ? fmt(r[6]) : r[6];
+      /* Figma 12.12: what the amount is, above it — a range is the estimate's
+         options, a single sum is what was invoiced (the frame mixes the two) */
+      var amt = foot.lastElementChild;
+      amt.className = 'fj-amt';
+      amt.innerHTML = '<span class="fj-cap"></span><span></span>';
+      amt.children[0].textContent = typeof r[6] === 'number' ? 'Invoiced' : 'Estimate options';
+      amt.children[1].textContent = typeof r[6] === 'number' ? fmt(r[6]) : r[6];
+      row.classList.add('fj-jobcard');
       list.insertBefore(row, none || null);
     });
     if (none) none.hidden = h.length > 0;
@@ -15620,10 +15864,27 @@
   /* Marek, Nov 5: Pause asks why — one tap on the reason and the job is
      paused, no Save. A handful of reasons to start; a note only for Other.
      The office sees the reason with the Paused status. */
+  var pauseSheetHtml = null;
   var PAUSE_REASONS = [['restaurant', 'Lunch'], ['coffee', 'Break'], ['local_shipping', 'Picking up material'],
     ['hourglass_top', 'Waiting for the customer'], ['more_horiz', 'Other']];
   (function () {
     var plainPause = ACT.pauseJob;
+    /* Figma 12.12 ("pause reason"): "Pause reason" and the X, then the
+       reasons as boxed rows with a radio mark. One tap still pauses (Marek,
+       Nov 5) — nothing is pre-selected when pausing; when the reason is
+       being changed the current one is the marked row. "Other" keeps its
+       note field, which the frame does not draw. */
+    pauseSheetHtml = function (cur, goLabel) {
+      return '<div class="fg-grip" style="padding:0 0 2px"><div></div></div>' +
+        '<div class="fg-sheethead"><span class="fg-sheettitle">Pause reason</span><span class="mi fg-x" data-back data-tap="1" role="button" aria-label="Close">close</span></div>' +
+        PAUSE_REASONS.map(function (r) {
+          var on = r[1] === cur;
+          return '<div class="fg-radio" data-tap="1" data-preason="' + r[1] + '"><span class="' + (on ? 'mif' : 'mi') + '" style="font-size:20px;color:' + (on ? '#4A6FA5' : '#C8D5E8') + '">' +
+            (on ? 'radio_button_checked' : 'radio_button_unchecked') + '</span>' + r[1] + '</div>';
+        }).join('') +
+        '<div data-pother hidden style="padding:4px 0 2px"><textarea data-pnote class="inp" rows="2" placeholder="What is the pause for?" style="width:100%;height:auto;padding:11px 12px;font:400 15px/1.5 Geist;resize:none"></textarea>' +
+        '<div data-tap="1" data-pgo class="fg-primary" style="margin-top:10px">' + goLabel + '</div></div>';
+    };
     function applyPause(reason) {
       var j = JOBS[jobIdx];
       closeOverlays(true);
@@ -15637,16 +15898,8 @@
     ACT.pauseJob = function () {
       if (!state.onsite || !mineRunning()) return;
       var el = sheetEl('ov-pause'), b = $('[data-sheetbody]', el);
-      b.innerHTML = '<div style="display:flex;justify-content:center;padding:0 0 10px"><div style="width:38px;height:4px;border-radius:2px;background:#DDE3EE"></div></div>' +
-        '<div style="font:600 18px/1.25 Geist">Pause the job</div>' +
-        '<div style="font:400 13.5px/1.45 Geist;color:#546478;margin:5px 0 8px">Pick the reason — the clock stops right away. The office sees it.</div>' +
-        PAUSE_REASONS.map(function (r) {
-          return '<div data-tap="1" data-preason="' + r[1] + '" style="display:flex;align-items:center;gap:12px;padding:14px 2px;border-top:1px solid #EDF0F5;font:500 16px/1.2 Geist">' +
-            '<span class="mi" style="font-size:21px;color:#4A6FA5">' + r[0] + '</span>' + r[1] + '</div>';
-        }).join('') +
-        '<div data-pother hidden style="padding:4px 0 2px"><textarea data-pnote class="inp" rows="2" placeholder="What is the pause for?" style="width:100%;height:auto;padding:11px 12px;font:400 15px/1.5 Geist;resize:none"></textarea>' +
-        '<div data-tap="1" data-pgo style="height:50px;display:flex;align-items:center;justify-content:center;margin-top:10px;border-radius:11px;background:#4A6FA5;color:#fff;font:600 16px/1 Geist">Pause</div></div>' +
-        '<div data-back data-tap="1" style="height:44px;display:flex;align-items:center;justify-content:center;font:500 14.5px/1 Geist;color:#546478;margin-top:4px">Cancel</div>';
+      b.style.background = '#F5F7FA';
+      b.innerHTML = pauseSheetHtml('', 'Pause');
       b.onclick = function (ev) {
         var r = ev.target.closest('[data-preason]');
         if (r && r.dataset.preason !== 'Other') { applyPause(r.dataset.preason); return; }
@@ -15769,17 +16022,8 @@
       var j = JOBS[jobIdx]; if (!j || !j.paused) return;
       var el = sheetEl('ov-pause'), b = $('[data-sheetbody]', el);
       var cur = (j.pauseReason || '').replace(/^Other.*$/, 'Other');
-      b.innerHTML = '<div style="display:flex;justify-content:center;padding:0 0 10px"><div style="width:38px;height:4px;border-radius:2px;background:#DDE3EE"></div></div>' +
-        '<div style="font:600 18px/1.25 Geist">Change the reason</div>' +
-        '<div style="font:400 13.5px/1.45 Geist;color:#546478;margin:5px 0 8px">The job stays paused. The office sees the new reason.</div>' +
-        PAUSE_REASONS.map(function (r) {
-          return '<div data-tap="1" data-preason="' + r[1] + '" style="display:flex;align-items:center;gap:12px;padding:14px 2px;border-top:1px solid #EDF0F5;font:500 16px/1.2 Geist">' +
-            '<span class="mi" style="font-size:21px;color:#4A6FA5">' + r[0] + '</span><span style="flex:1">' + r[1] + '</span>' +
-            (r[1] === cur ? '<span class="mi" style="font-size:20px;color:#16A34A">check</span>' : '') + '</div>';
-        }).join('') +
-        '<div data-pother hidden style="padding:4px 0 2px"><textarea data-pnote class="inp" rows="2" placeholder="What is the pause for?" style="width:100%;height:auto;padding:11px 12px;font:400 15px/1.5 Geist;resize:none"></textarea>' +
-        '<div data-tap="1" data-pgo style="height:50px;display:flex;align-items:center;justify-content:center;margin-top:10px;border-radius:11px;background:#4A6FA5;color:#fff;font:600 16px/1 Geist">Save reason</div></div>' +
-        '<div data-back data-tap="1" style="height:44px;display:flex;align-items:center;justify-content:center;font:500 14.5px/1 Geist;color:#546478;margin-top:4px">Cancel</div>';
+      b.style.background = '#F5F7FA';
+      b.innerHTML = pauseSheetHtml(cur, 'Save reason');
       function apply(reason) {
         closeOverlays(true);
         if (reason === j.pauseReason) return;
@@ -16001,6 +16245,137 @@
       mo.observe(home, OPTS); if (active) mo.observe(active, OPTS);
     }
     run();
+  })();
+
+  /* =========================================================
+     Figma "mobile app" page, 12.12 — the job's screens in the designer's
+     layout: "Job details" in the header, the tabs as a segmented pill, and
+     on General each card with its count in a round badge and a "+" in the
+     head. As on Home, the nodes the rest of this file holds stay where
+     they are and keep their handlers; they are named for the stylesheet
+     (app.css, ".fj-…"). The status strip under the header stays (11.12
+     review, item 1): the frames draw no status, timer or Pause.
+     ========================================================= */
+  var paintJobFiles = null;
+  (function () {
+    $$('[data-jobstate]', phone).forEach(function (s) {
+      var hdr = s.previousElementSibling; if (!hdr) return;
+      hdr.classList.add('fj-head');
+      var t = $$('span', hdr).filter(function (e) { return !e.children.length && norm(e.textContent) === 'Job'; })[0];
+      if (t) t.textContent = 'Job details';
+    });
+
+    var root = byId('job-general'); if (!root) return;
+    var sc = $$('.sc', root).filter(function (e) { return /overflow-y/.test(e.getAttribute('style') || ''); })[0];
+    if (!sc) { MISS.push('job-general :: figma layout'); return; }
+    sc.classList.add('fj-page');
+    function plus(attrs, label) {
+      var b = document.createElement('span');
+      b.className = 'fj-plus'; b.dataset.tap = '1';
+      Object.keys(attrs).forEach(function (k) { b.dataset[k] = attrs[k]; });
+      b.setAttribute('role', 'button'); b.setAttribute('aria-label', label);
+      b.innerHTML = '<span class="mi">add_circle_outline</span>';
+      return b;
+    }
+
+    // the customer's card: the name, "5 jobs", Job history on one line, the block of two fields open
+    var hist = byIcon(sc, 'history')[0], custCard = hist && hist.closest('.fj-page > div');
+    if (custCard) {
+      custCard.classList.add('fj-cust');
+      var over = custCard.firstElementChild;
+      if (over && /uppercase/.test(over.getAttribute('style') || '')) over.style.display = 'none';
+      var hsub = $('span span', hist.parentElement); if (hsub) hsub.style.display = 'none';
+      var al = sel(custCard, 'Additional information')[0]; if (al) al.classList.add('fj-addlabel');
+    } else MISS.push('job-general :: customer card');
+
+    // Media: the badge beside the title, "+" for a new photo; the title opens the Photos sheet
+    paintMediaBlocks();
+    var mcount = $('[data-mediacount]', root), mhead = mcount && mcount.parentElement;
+    if (mhead) {
+      mhead.classList.add('fj-cardhead');
+      mcount.className = 'fj-badge'; mcount.removeAttribute('style');
+      var mt = mhead.firstElementChild;
+      mt.classList.add('fj-ttl'); mt.dataset.tap = '1'; mt.dataset.go = 'photos'; mt.dataset.mode = 'push';
+      mhead.appendChild(plus({ act: 'addPhoto' }, 'Add photo'));
+    } else MISS.push('job-general :: media head');
+
+    // Files: the job's files as rows in the card — the same rows the Files sheet holds
+    var upIc = byIcon(root, 'upload_file')[0], up = upIc && upIc.parentElement, fcard = up && up.parentElement;
+    var filesSc = $('#files .sc'), upBtn = $('#files [data-fileup]');
+    if (fcard && filesSc) {
+      var ft = fcard.firstElementChild;
+      var fhead = document.createElement('div'); fhead.className = 'fj-cardhead';
+      fcard.insertBefore(fhead, ft);
+      ft.classList.add('fj-ttl'); ft.dataset.tap = '1'; ft.dataset.go = 'files'; ft.dataset.mode = 'push';
+      fhead.appendChild(ft);
+      var fcount = document.createElement('span'); fcount.className = 'fj-badge'; fhead.appendChild(fcount);
+      var fplus = plus({ fjfileup: '1' }, 'Upload file'); fhead.appendChild(fplus);
+      fplus.addEventListener('click', function (ev) { ev.stopPropagation(); if (upBtn) upBtn.click(); }, true);
+      var fbox = document.createElement('div'); fbox.dataset.jobfiles = '1';
+      fcard.replaceChild(fbox, up);
+      paintJobFiles = function () {
+        var rows = $$(':scope > div', filesSc).filter(function (r) { return r.dataset.fileopen; });
+        fbox.innerHTML = '';
+        rows.forEach(function (r) {
+          var c = r.cloneNode(true);
+          c.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            var del = ev.target.closest('[data-fdel]'), od = del && $('[data-fdel]', r);
+            if (od) od.click(); else r.click();
+          });
+          fbox.appendChild(c);
+        });
+        if (!rows.length) fbox.innerHTML = '<div class="fj-empty">No files have been added to this job.</div>';
+        fcount.textContent = String(rows.length);
+      };
+      new MutationObserver(function () { paintJobFiles(); }).observe(filesSc, { childList: true });
+      paintJobFiles();
+    } else MISS.push('job-general :: files card');
+
+    // Items: the badge, "+" in the head; the button under the list gives way to it
+    if (jobItemsRefs) {
+      var ih = jobItemsRefs.count.parentElement;
+      ih.classList.add('fj-cardhead');
+      ih.firstElementChild.classList.add('fj-ttl');
+      jobItemsRefs.count.className = 'fj-badge'; jobItemsRefs.count.removeAttribute('style');
+      ih.appendChild(plus({ act: 'jobAddItem' }, 'Add new item'));
+      jobItemsRefs.add.classList.add('fj-gone');
+      renderJobItems();
+    }
+  })();
+
+  /* Figma 12.12 ("add item"): the catalog is a full-height sheet — the
+     title and the X, the types as a filter row, the search under them,
+     "Add custom item" as a solid row, a square "+" on each card that turns
+     into − 2 + (and a blue edge) once added, and a wide Save beside the
+     count. The rows, pills and counters are the ones catalog() wired. */
+  (function () {
+    var root = byId('est-catalog'); if (!root) return;
+    var kids = $$(':scope > div', root);
+    var head = kids[0], search = kids[1], chips = kids[2], foot = kids[kids.length - 1];
+    var done = foot && $('[data-act="estCatalogDone"]', foot), arrow = head && byIcon(head, 'arrow_back')[0];
+    if (!head || !search || !chips || !done || !arrow || !$('input', search)) { MISS.push('est-catalog :: figma layout'); return; }
+    var sheet = document.createElement('div'); sheet.className = 'fg-sheet';
+    sheet.innerHTML = '<div class="fg-grip"><div></div></div>';
+    while (root.firstChild) sheet.appendChild(root.firstChild);
+    root.appendChild(sheet);
+    root.classList.add('fj-cat');
+    head.className = 'fg-sheethead fg-inset'; head.removeAttribute('style');
+    var ttl = $$('span', head).filter(function (e) { return e !== arrow; })[0];
+    if (ttl) { ttl.className = 'fg-sheettitle'; ttl.setAttribute('style', 'flex:1'); }
+    arrow.className = 'mi fg-x'; arrow.textContent = 'close'; arrow.removeAttribute('style');
+    arrow.setAttribute('role', 'button'); arrow.setAttribute('aria-label', 'Close');
+    head.appendChild(arrow);
+    chips.classList.add('fj-chips'); chips.removeAttribute('style');
+    sheet.insertBefore(chips, search);
+    var first = chips.firstElementChild; if (first && norm(first.textContent) === 'All items') first.textContent = 'All';
+    search.className = 'fj-catsearch'; search.removeAttribute('style');
+    search.firstElementChild.className = 'fj-search'; search.firstElementChild.removeAttribute('style');
+    $('input', search).placeholder = 'Search...';
+    $('input', search).removeAttribute('style'); $('input', search).className = '';
+    var custom = $('[data-go="est-custom-item"]', root); if (custom) custom.classList.add('fj-customrow');
+    foot.classList.add('fg-sheetfoot', 'fj-foot2', 'fj-catfoot'); foot.removeAttribute('style');
+    done.textContent = 'Save'; done.className = 'fg-primary'; done.removeAttribute('style');
   })();
 
   boot();
