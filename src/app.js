@@ -17482,6 +17482,192 @@
     rcPaint();
   }
 
+  /* =========================================================
+     ===== Tablet =====  (tablet frames of the Figma "mobile app" page)
+
+     One breakpoint, the same as app.css: 768px and wider. Everything the
+     tablet needs that a stylesheet cannot do lives in this block:
+       isTablet()      true at 768px and wider
+       TB_OVERLAYS     how each .overlay is drawn (side / dialog / dialog-wide / pop);
+                       an overlay that is not listed is a 480px centred dialog
+       TB_SIDEPAGES    "sheet pages" drawn as a side sheet over the page beneath
+       TB_FULLPAGES    "sheet pages" drawn as an ordinary full page
+       TB_CLASSES      shared layout classes put on existing nodes (selector -> classes)
+       tbHomeGrid()    Next jobs as a grid of every open job
+     Nothing here runs under 768px except removing what it added.
+     ========================================================= */
+  var tbMQ = window.matchMedia ? window.matchMedia('(min-width:768px)') : null;
+  function isTablet() { return !!(tbMQ && tbMQ.matches); }
+  var TB_OVERLAYS = {
+    'ov-note-detailed': 'side', 'ov-note-tech': 'side', 'ov-note-private': 'side',
+    'ov-anns': 'side', 'ov-safety': 'side', 'ov-tutorials': 'side',
+    'ov-worktype': 'pop', 'ov-period': 'pop', 'ov-histperiod': 'pop', 'ov-histjob': 'pop',
+    'ov-perm-ask': 'dialog', 'ov-confirm': 'dialog',
+    'ov-helpreport': 'dialog-wide', 'ov-reason': 'dialog-wide'
+  };
+  var TB_SIDEPAGES = { files: 1, 'hist-filters': 1 };
+  var TB_FULLPAGES = { photos: 1, 'image-desc': 1 };
+  var TB_CLASSES = {};
+  var tbLastTap = null, tbHomeGrid = function () { };
+  (function () {
+    try {
+      document.addEventListener('click', function (ev) {
+        var t = ev.target && ev.target.closest && ev.target.closest('[data-go],[data-act],[data-tap]');
+        if (t && !t.closest('.overlay')) tbLastTap = t;
+      }, true);
+
+      function tagOverlays() {
+        $$('.overlay', phone).forEach(function (o) {
+          var want = TB_OVERLAYS[o.id] || 'dialog';
+          if (o.getAttribute('data-tb') !== want) o.setAttribute('data-tb', want);
+        });
+      }
+      function tagClasses() {
+        Object.keys(TB_CLASSES).forEach(function (q) {
+          $$(q, phone).forEach(function (e) { TB_CLASSES[q].split(' ').forEach(function (c) { e.classList.add(c); }); });
+        });
+      }
+      // a popover opens under the control that was tapped
+      function placePop(o) {
+        var p = o.children[1], a = tbLastTap; if (!p) return;
+        if (!a || !a.isConnected) { p.style.removeProperty('--tb-top'); return; }
+        var box = a.closest('[data-go="ov-worktype"],.fm-hmore,[data-go="ov-period"],[data-go="ov-histperiod"]') || a;
+        var r = box.getBoundingClientRect(), f = phone.getBoundingClientRect();
+        p.style.setProperty('--tb-top', Math.round(r.bottom - f.top + 4) + 'px');
+        p.style.setProperty('--tb-right', Math.max(8, Math.round(f.right - r.right)) + 'px');
+        p.style.setProperty('--tb-w', Math.max(152, Math.round(r.width)) + 'px');
+      }
+      // a side sheet page keeps the page it came from on screen behind it
+      function paintUnder() {
+        var pid = curPage(), tab = isTablet();
+        $$('.screen.tb-under', phone).forEach(function (e) { e.classList.remove('tb-under'); });
+        $$('.screen', phone).forEach(function (e) {
+          e.classList.toggle('tb-sidepage', tab && !!TB_SIDEPAGES[e.id]);
+          e.classList.toggle('tb-fullpage', tab && !!TB_FULLPAGES[e.id]);
+        });
+        if (tab && TB_SIDEPAGES[pid]) phone.setAttribute('data-tbside', '1'); else phone.removeAttribute('data-tbside');
+        if (!tab || !TB_SIDEPAGES[pid]) return;
+        for (var i = stack.length - 1, seen = false; i >= 0; i--) {
+          if (isOv(stack[i].id)) continue;
+          if (!seen) { seen = true; continue; }
+          var u = byId(stack[i].id); if (u) u.classList.add('tb-under');
+          break;
+        }
+      }
+      var chrome0 = chrome;
+      chrome = function () {
+        chrome0.apply(this, arguments);
+        try {
+          tagOverlays(); paintUnder();
+          var top = topId(), o = top && isOv(top) ? byId(top) : null;
+          if (o && isTablet() && o.getAttribute('data-tb') === 'pop') placePop(o);
+          tbHomeGrid(true);
+        } catch (e) { console.warn('[proto] tablet chrome', e); }
+      };
+      // the dimmed part of a side sheet page closes it, as a scrim does
+      phone.addEventListener('click', function (ev) {
+        var s = ev.target;
+        if (s && s.classList && s.classList.contains('tb-sidepage') && s.classList.contains('on')) back();
+      });
+      tagOverlays(); tagClasses();
+      // the tablet's dialogs carry an X in the corner (7078:16985); it does what Cancel does
+      if (typeof confirmEl !== 'undefined' && confirmEl.children[1] && !$('.tb-x', confirmEl)) {
+        var cx = document.createElement('span');
+        cx.className = 'mi fg-x tb-x'; cx.setAttribute('data-back', ''); cx.dataset.tap = '1';
+        cx.setAttribute('role', 'button'); cx.setAttribute('aria-label', 'Close'); cx.textContent = 'close';
+        confirmEl.children[1].appendChild(cx);
+      }
+      new MutationObserver(function () { tagOverlays(); }).observe(byId('overlays') || phone, { childList: true });
+      function onResize() { try { tagClasses(); paintUnder(); tbHomeGrid(true); } catch (e) { console.warn('[proto] tablet resize', e); } }
+      if (tbMQ) { if (tbMQ.addEventListener) tbMQ.addEventListener('change', onResize); else if (tbMQ.addListener) tbMQ.addListener(onResize); }
+    } catch (e) { MISS.push('tablet :: ' + e.message); console.error(e); }
+  })();
+
+  /* Tablet: Next jobs is every open job at once, two to a row (6643:12181).
+     The job card is one node the rest of this file paints for the job in
+     jobIdx, and it stays that: the other jobs are drawn as copies of it,
+     each taken right after the card was painted for that job. A tap on a
+     copy makes that job the current one and passes the tap on to the same
+     place on the real card, so every handler stays the one the phone uses. */
+  (function () {
+    try {
+      if (!jobCard) return;
+      var building = false, lastSig = '', timer = 0;
+      var mo = new MutationObserver(function () { clearTimeout(timer); timer = setTimeout(function () { tbHomeGrid(false); }, 80); });
+      var OPTS = { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'hidden'] };
+      function clones(w) { return $$('[data-tbclone]', w || phone); }
+      function sig(open) {
+        return [jobIdx, open.join(','), !!state.enroute, !!state.onsite, !!state.paused, runIdx, net.online,
+          JOBS.map(function (j) { return [j.paused ? 1 : 0, j.pauseReason || '', j.reopened ? 1 : 0, j.done ? 1 : 0, j.cancelled ? 1 : 0, j.est, j.inv].join('.'); }).join('|')].join('~');
+      }
+      function chipWords(card) {
+        $$('.fh-chip', card).forEach(function (c) {
+          var t = norm(c.textContent), label = t, count = '';
+          var a = /^(\d+)\s+(.+)$/.exec(t), b = /^(.+?)\s+(\d+)$/.exec(t);
+          if (a) { count = a[1]; label = a[2]; } else if (b) { label = b[1]; count = b[2]; }
+          if (/^Jobs?$/.test(label) && a) label = 'Jobs';
+          c.setAttribute('data-fl', label); c.setAttribute('data-fc', count);
+        });
+      }
+      tbHomeGrid = function (force) {
+        if (building || !jobCard) return;
+        var wrap = jobCard.parentElement;
+        var open = openJobs();
+        var on = isTablet() && !!wrap && wrap.classList.contains('fh-next') && !jobCard.hidden && open.indexOf(jobIdx) > -1;
+        if (!on) {
+          clones().forEach(function (c) { c.remove(); });
+          $$('.tb-jobgrid', phone).forEach(function (w) { w.classList.remove('tb-jobgrid'); w.removeAttribute('data-tbn'); });
+          jobCard.style.order = ''; lastSig = '';
+          return;
+        }
+        if (curPage() !== 'home') return;
+        var s = sig(open);
+        if (!force && s === lastSig && clones(wrap).length === open.length - 1) return;
+        building = true; mo.disconnect();
+        try {
+          clones().forEach(function (c) { c.remove(); });
+          var cur = jobIdx;
+          open.forEach(function (i, pos) {
+            if (i === cur) { jobCard.style.order = String(pos); return; }
+            jobIdx = i; loadJob(); paintJob();
+            var c = jobCard.cloneNode(true);
+            c.removeAttribute('id');
+            $$('[id]', c).forEach(function (e) { e.removeAttribute('id'); });
+            c.setAttribute('data-tbclone', String(i));
+            c.style.order = String(pos);
+            chipWords(c);
+            wrap.appendChild(c);
+          });
+          jobIdx = cur; loadJob(); paintJob();
+          wrap.classList.add('tb-jobgrid');
+          wrap.setAttribute('data-tbn', String(open.length));
+          var cnt = $('.fh-nexthead>div:last-child>span:first-child', wrap);
+          if (cnt) cnt.setAttribute('data-tbcount', String(open.length));
+          lastSig = sig(open);
+        } catch (e) { console.warn('[proto] tablet home grid', e); }
+        mo.takeRecords(); mo.observe(jobCard, OPTS);
+        building = false;
+      };
+      window.addEventListener('click', function (ev) {
+        var c = ev.target && ev.target.closest && ev.target.closest('[data-tbclone]');
+        if (!c) return;
+        ev.stopImmediatePropagation(); ev.preventDefault();
+        var t = ev.target.closest('[data-go],[data-act],[data-tap],[data-statuschip],a');
+        if (!t || !c.contains(t)) t = c;
+        var path = [];
+        for (var n = t; n && n !== c; n = n.parentElement) path.unshift([].indexOf.call(n.parentElement.children, n));
+        var i = +c.getAttribute('data-tbclone');
+        if (!JOBS[i]) return;
+        jobIdx = i; loadJob(); paintJob();
+        var real = jobCard;
+        path.forEach(function (ix) { real = real && real.children[ix]; });
+        tbHomeGrid(true);
+        if (real && t !== c) real.click();
+      }, true);
+      mo.observe(jobCard, OPTS);
+    } catch (e) { MISS.push('tablet home :: ' + e.message); console.error(e); }
+  })();
+
   boot();
 
   if (MISS.length) console.warn('[proto] unmatched selectors (' + MISS.length + '):\n' + MISS.join('\n'));

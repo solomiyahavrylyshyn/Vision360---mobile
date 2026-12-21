@@ -1167,3 +1167,284 @@ div.fe-kvh{margin-bottom:6px!important}
 .fr-clear{flex:none;display:flex;align-items:center;gap:6px;padding:6px 0;font:500 14px/20px Geist;color:var(--brand);cursor:pointer}
 .fr-clear>.mi{font-size:16px}
 .fr-clear.off{opacity:.45}
+
+/* =====================================================================
+   ===== Tablet =====  (Figma "mobile app" page, tablet frames 834 x 1194)
+
+   One breakpoint: 768px and wider. Nothing above this line knows about
+   it and nothing in here applies under 768px, so the phone is untouched.
+
+   Shared pieces (use them for new screens; details in the notes file):
+     .tb-pad            a scroll container that takes the 24px page margins
+     .tb-grid2          two equal columns of cards
+     .tb-narrow         a 480px centred column (auth, single forms)
+     .tb-foot           a footer whose buttons sit right, 200px each
+     overlay[data-tb]   how an .overlay is drawn: "side" (480px sheet on the
+                        right), "dialog" (480px centred, also the default),
+                        "dialog-wide" (600px centred), "pop" (a menu anchored
+                        under the control that opened it). Set in TB_OVERLAYS
+                        in app.js ("Tablet" block).
+     .screen.tb-sidepage  a "sheet page" (Files, Filter) drawn as a 480px
+                        side sheet over the page it came from (TB_SIDEPAGES)
+     .screen.tb-fullpage  a "sheet page" drawn as an ordinary full page with
+                        a white header (Photos, Add photo, Price book)
+   ===================================================================== */
+/* nodes the tablet block of app.js adds; under 768px they are not drawn */
+.tb-x{display:none!important}
+@media (min-width:768px){
+  /* ---------- shell: the app fills the tablet ---------- */
+  .device{max-width:1194px;border-left:none;border-right:none}
+  .statusbar{height:calc(32px + env(safe-area-inset-top));padding:0 18px 8px 18px;font-size:14px}
+  .phone[data-tabs="on"] .statusbar{background:var(--bg)}
+  .phone[data-sb="dark"] .statusbar{background:#101820}
+  .phone[data-sheetpage] .statusbar{background:#fff}
+  .phone[data-tabs="on"][data-sheetpage] .statusbar{background:var(--bg)}
+
+  /* ---------- navigation: a floating pill, centred at the bottom ---------- */
+  .tabbar{
+    position:absolute;left:50%;bottom:calc(33px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    width:auto;padding:5px!important;gap:4px;border:1px solid #E3E8F0;border-radius:28px;
+    background:rgba(238,242,248,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    box-shadow:0 10px 30px rgba(26,35,50,.14),0 1px 3px rgba(26,35,50,.08);
+    transition:transform .26s cubic-bezier(.32,.72,0,1),opacity .2s;
+  }
+  .phone[data-tabs="off"] .tabbar{left:50%;right:auto;bottom:calc(33px + env(safe-area-inset-bottom));transform:translate(-50%,160%);opacity:0;pointer-events:none}
+  .tabbar .tab{flex:none;min-width:124px;height:44px;padding:0 22px;border-radius:22px;gap:10px;color:var(--muted)}
+  .tabbar .tab .ic{font-size:24px}
+  .tabbar .tab .lb{font:500 16px/1 Geist}
+  .tabbar .tab.on{background:#DCE5F1;color:var(--brand)}
+  .tabbar .tab.on .lb{font-weight:600}
+  /* the last card of a page with the pill over it can scroll clear of it */
+  .phone[data-tabs="on"] .screen>.sc{padding-bottom:112px!important}
+
+  /* ---------- toast and the in-app push banner: not full width ---------- */
+  .toast{left:50%;right:auto;width:max-content;max-width:min(520px,calc(100% - 48px));transform:translate(-50%,14px)}
+  .toast.on{transform:translate(-50%,0)}
+  .phone[data-tabs="on"] .toast{bottom:calc(104px + env(safe-area-inset-bottom))}
+  #phone>div[style*="left:10px"][style*="top:8px"]{left:50%!important;right:auto!important;width:440px;margin-left:-220px}
+  #phone>div[style*="left:10px"][style*="top:8px"][style*="translateY(-140%)"]{box-shadow:none!important}
+
+  /* ---------- shared layout classes ---------- */
+  .tb-pad{padding-left:24px!important;padding-right:24px!important}
+  .tb-grid2{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:16px;align-content:start}
+  .tb-narrow{width:480px;max-width:calc(100% - 48px);margin-left:auto!important;margin-right:auto!important}
+  .tb-foot{display:flex!important;justify-content:flex-end!important;gap:8px!important;padding:10px 24px calc(30px + env(safe-area-inset-bottom))!important;background:#fff!important;border-top:1px solid var(--line)}
+  .tb-foot>*{flex:0 0 200px!important}
+
+  /* ---------- overlays ----------
+     Every .overlay is a scrim (first child) and a panel (second child).
+     On the phone the panel is a bottom sheet; here it is one of four shapes. */
+  .overlay>:nth-child(2){
+    left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;
+    width:480px!important;max-width:calc(100% - 48px);height:auto!important;max-height:calc(100% - 96px)!important;
+    transform:translate(-50%,-50%);border-radius:12px!important;
+    box-shadow:0 20px 60px rgba(14,22,32,.28)!important;overflow-y:auto;
+  }
+  .overlay[data-tb="dialog-wide"]>:nth-child(2){width:600px!important}
+  /* the grip belongs to a bottom sheet */
+  .overlay>:nth-child(2)>.fg-grip,
+  .overlay>:nth-child(2)>div:first-child:has(>div[style*="width:38px"]:only-child){display:none!important}
+
+  /* side sheet: full height, 480px, on the right */
+  .overlay[data-tb="side"]>:nth-child(2){
+    left:auto!important;right:0!important;top:0!important;bottom:0!important;transform:none;
+    width:480px!important;max-width:100%;height:100%!important;max-height:none!important;
+    border-radius:0!important;box-shadow:-12px 0 40px rgba(14,22,32,.18)!important;
+    display:flex;flex-direction:column;background:var(--bg)!important;
+    padding-bottom:calc(30px + env(safe-area-inset-bottom));
+  }
+  .overlay[data-tb="side"].anim-inF>:nth-child(2){animation:inR .3s cubic-bezier(.32,.72,0,1) both}
+  .overlay[data-tb="side"]>:nth-child(2) .fg-sheethead{padding-top:24px;padding-bottom:22px}
+  .overlay[data-tb="side"]>.fm-sheet{padding-left:24px!important;padding-right:24px!important}
+
+  /* popover: a menu under the control that opened it (JS sets --tb-top / --tb-right / --tb-w) */
+  .overlay[data-tb="pop"]>:first-child{background:transparent!important}
+  .overlay[data-tb="pop"]>:nth-child(2){
+    left:auto!important;top:var(--tb-top,120px)!important;right:var(--tb-right,24px)!important;transform:none;
+    width:auto!important;min-width:var(--tb-w,160px);max-width:320px;max-height:calc(100% - var(--tb-top,120px) - 24px)!important;
+    padding:4px!important;background:#fff!important;border:1px solid var(--line);border-radius:8px!important;
+    box-shadow:0 8px 24px rgba(26,35,50,.16)!important;
+  }
+  .overlay[data-tb="pop"].anim-inF>:nth-child(2){animation:fadeIn .14s ease both}
+  .overlay[data-tb="pop"] .fg-sheethead{display:none!important}
+  .overlay[data-tb="pop"] :is([data-seg],[data-act],.fg-radio){
+    height:34px!important;margin:0!important;padding:0 8px!important;border:none!important;border-radius:6px!important;
+    box-shadow:none!important;background:transparent!important;font:400 15px/1 Geist!important;white-space:nowrap;gap:16px!important;
+  }
+  .overlay[data-tb="pop"] :is([data-seg],[data-act],.fg-radio):hover{background:var(--bg)!important}
+  .overlay[data-tb="pop"] :is([data-seg],[data-act],.fg-radio):has(>.mif){background:#EBF0F8!important}
+  .overlay[data-tb="pop"] :is([data-seg],[data-act],.fg-radio)>.mi:first-child{display:none!important}
+  .overlay[data-tb="pop"] :is([data-seg],[data-act],.fg-radio)>.mif:first-child{order:9;margin-left:auto;font-size:0!important;color:var(--muted)!important}
+  .overlay[data-tb="pop"] :is([data-seg],[data-act],.fg-radio)>.mif:first-child::after{content:"check";font-size:18px}
+
+  /* ---------- sheet pages ---------- */
+  .screen.tb-under{display:flex!important}
+  .screen.tb-sidepage{background:rgba(28,43,58,.40)!important;z-index:6}
+  .screen.tb-sidepage.anim-inU{animation:fadeIn .2s ease both}
+  .screen.tb-sidepage.anim-outU{animation:fadeOut .2s ease both}
+  .screen.tb-sidepage>.fg-sheet{flex:1;width:480px;max-width:100%;margin:0 0 0 auto;border-radius:0;box-shadow:-12px 0 40px rgba(14,22,32,.18)}
+  .screen.tb-sidepage.anim-inU>.fg-sheet{animation:inR .3s cubic-bezier(.32,.72,0,1) both}
+  .screen.tb-sidepage .fg-grip,.screen.tb-fullpage .fg-grip{display:none}
+  .screen.tb-sidepage .fg-sheethead{margin-left:24px;margin-right:24px;padding-top:24px;padding-bottom:22px}
+  .screen.tb-fullpage{background:var(--bg)!important}
+  .screen.tb-fullpage.anim-inU{animation:inR .3s cubic-bezier(.32,.72,0,1) both}
+  .screen.tb-fullpage.anim-outU{animation:outR .28s cubic-bezier(.32,.72,0,1) both}
+  .screen.tb-fullpage>.fg-sheet{margin-top:0;border-radius:0;box-shadow:none}
+
+  /* ---------- auth: a 480px column, a little above the middle ---------- */
+  #splash .v3logo{width:300px!important;height:58px!important}
+  #login>.sc>div:first-child,#signin-again>.sc>div:first-child{width:480px;max-width:calc(100% - 48px);margin:0 auto;padding:max(40px,calc(50vh - 333px)) 0 0!important}
+  #login>.sc>div:last-child,#signin-again>.sc>div:last-child{margin-top:104px!important}
+  #login .v3logo{width:178px!important;height:35px!important}
+  #forgot>.sc,#otp>.sc,#newpass>.sc{padding:max(40px,calc(50vh - 348px)) max(24px,calc(50% - 240px)) 40px!important}
+  :is(#login,#signin-again,#forgot,#otp,#newpass) .auth-back{width:40px;height:40px}
+
+  /* ---------- Home (6643:12181) ---------- */
+  .fg-ann{margin:16px 24px 0}
+  .fg-ann>[data-anntxt]{-webkit-line-clamp:1}
+  :is(#home,#home-active)>.sc{padding-top:16px!important;padding-left:24px!important;padding-right:24px!important}
+  :is(#home,#home-active)>.sc{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-auto-rows:max-content;align-content:start}
+  :is(#home,#home-active)>.sc>*{grid-column:1/-1;min-width:0}
+  /* Overview: the title, the work type and the period tabs on one line, four tiles in a row */
+  :is(#home,#home-active)>.sc>.fh-ovhead:has(+.fh-seg:not([style*="display: none"]):not([style*="display:none"])){grid-column:1;border-right:none;border-radius:14px 0 0 0;align-items:center!important;padding-bottom:16px!important}
+  :is(#home,#home-active)>.sc>.fh-ovhead:has(+.fh-seg[data-fpos~="last"]:not([style*="display: none"]):not([style*="display:none"])){border-bottom:1px solid var(--line);border-radius:14px 0 0 14px;margin-bottom:16px!important}
+  :is(#home,#home-active)>.sc>.fh-ovhead+.fh-seg{grid-column:2;border-left:none;border-top:1px solid var(--line);border-radius:0 14px 0 0!important;padding:14px 12px 16px 8px!important;align-self:stretch;align-items:flex-start}
+  :is(#home,#home-active)>.sc>.fh-ovhead+.fh-seg[data-fpos~="last"]{border-radius:0 14px 14px 0!important}
+  :is(#home,#home-active)>.sc>.fh-ovhead+.fh-seg::before{left:8px;right:12px;top:14px;bottom:auto;height:44px}
+  :is(#home,#home-active)>.sc>.fh-ovhead+.fh-seg>*{height:36px;margin-top:4px;display:flex!important;align-items:center;justify-content:center;padding:0 16px!important;flex:none!important}
+  :is(#home,#home-active)>.sc>.fh-ovhead+.fh-seg>[data-seg]{min-width:70px}
+  :is(#home,#home-active)>.sc>.fh-ovhead+.fh-seg>:last-child{padding:0!important;margin-right:4px}
+  :is(#home,#home-active)>.sc>.fh-ovhead+.fh-seg>:first-child{margin-left:4px}
+  .fh-ovhead>[data-go="ov-worktype"]{min-width:158px;justify-content:space-between}
+  .fh-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:auto!important;grid-auto-rows:auto}
+  .fh-grid>div{min-height:140px}
+  /* Next jobs: every open job, two to a row */
+  .fh-next{padding:16px 12px 12px}
+  .fh-next.tb-jobgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  .fh-next.tb-jobgrid>*{grid-column:1/-1;order:-1}
+  .fh-next.tb-jobgrid>.fh-card{grid-column:auto;order:0}
+  .fh-next.tb-jobgrid>.fh-nexthead{margin-bottom:0!important;min-height:28px}
+  .fh-next.tb-jobgrid>.fh-nexthead>div:last-child>.mi{display:none!important}
+  .fh-next.tb-jobgrid>.fh-nexthead>div:last-child{display:flex!important}
+  .fh-next.tb-jobgrid>.fh-nexthead>div:last-child>span:first-child{font-size:0!important;min-width:20px;height:20px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center}
+  .fh-next.tb-jobgrid>.fh-nexthead>div:last-child>span:first-child::after{content:attr(data-tbcount);font:600 11.5px/1 Geist}
+
+  .fh-next.tb-jobgrid{align-items:stretch}
+  /* notes sheets as a side sheet (6651:34460, 6651:35706) */
+  .overlay[data-tb="side"] .fg-notehead{padding:24px 24px 22px!important}
+  .overlay[data-tb="side"] .fg-notehead::after{left:24px;right:24px}
+  .overlay[data-tb="side"] .fg-notesheet [data-notebanner],.overlay[data-tb="side"] .fg-notesheet[data-notebanner]{margin-left:24px!important;margin-right:24px!important}
+  .overlay[data-tb="side"] [data-notebanner]{margin-left:24px!important;margin-right:24px!important}
+  .overlay[data-tb="side"] .fg-noteh{padding-left:24px;padding-right:24px}
+  .overlay[data-tb="side"] .fg-notesheet>.sc{padding-left:24px!important;padding-right:24px!important}
+  .overlay[data-tb="side"] .fg-notesheet>div:last-child{padding:0 24px!important}
+
+  .overlay[data-tb="side"]>[data-sheetbody]{padding:0 24px calc(30px + env(safe-area-inset-bottom))!important}
+  /* Pick date (6655:41476): group captions, a rule between the groups */
+  #ov-period[data-tb="pop"]>:nth-child(2){min-width:240px}
+  #ov-period[data-tb="pop"]>:nth-child(2)>div[style*="font:600 16px"]{font:400 12px/1 Geist!important;color:var(--muted)!important;padding:12px 8px 8px!important}
+  #ov-period[data-tb="pop"]>:nth-child(2)>div[style*="font:600 16px"]:not(:nth-child(3)){border-top:1px solid var(--line);margin-top:4px}
+  .phone:has(#ov-period.on) #home [data-go="ov-period"]{background:var(--brand);color:#fff!important;box-shadow:0 1px 3px rgba(26,35,50,.22)}
+
+  /* ---------- dialogs: permissions, location, log out (6649:13417, 6649:32938, 7078:16985) ---------- */
+  #ov-confirm>:nth-child(2),#ov-perm-ask>:nth-child(2){
+    padding:24px!important;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;
+    text-align:left!important;background:#fff!important;position:absolute;
+  }
+  #ov-confirm>:nth-child(2)>*,#ov-perm-ask>:nth-child(2)>*{flex:0 0 100%;min-width:0;margin-left:0!important;margin-right:0!important}
+  #ov-confirm>:nth-child(2)>.fg-picon,#ov-perm-ask>:nth-child(2)>.fg-picon{flex:0 0 44px!important;margin:0 calc(100% - 52px) 16px 0!important}
+  #ov-confirm [data-cftitle],#ov-perm-ask>:nth-child(2)>.fg-picon+div{font:600 20px/1.3 Geist!important;letter-spacing:-.01em;padding:0 0 8px!important;text-wrap:pretty}
+  #ov-confirm:not(.fg-centred) [data-cftitle]{padding-right:36px!important}
+  #ov-confirm [data-cftext]{font:400 15px/1.6 Geist!important;color:#3D4A5C!important;padding-bottom:20px!important}
+  #ov-confirm [data-cftext]:empty{padding-bottom:12px!important}
+  #ov-confirm>:nth-child(2)>[data-act="confirmOk"]{order:3;flex:1 1 0!important;height:48px!important;border-radius:8px!important;font:500 16px/1 Geist!important}
+  #ov-confirm>:nth-child(2)>[data-act="confirmAlt"]{order:2;flex:0 0 calc(46% - 8px)!important;height:48px!important;margin-top:0!important;border-radius:8px!important;font:500 16px/1 Geist!important}
+  #ov-confirm>:nth-child(2)>[data-act="confirmAlt"].fg-textbtn{color:var(--ink)!important}
+  #ov-confirm>:nth-child(2)>[data-back][data-tap]:not(.tb-x){order:2;flex:0 0 calc(46% - 8px)!important;height:48px!important;margin-top:0!important;color:var(--ink)!important;font:500 16px/1 Geist!important}
+  /* three buttons do not fit one row: with a second action, Cancel is the X in the corner */
+  #ov-confirm>:nth-child(2):has(>[data-act="confirmAlt"]:not([style*="display: none"]):not([style*="display:none"]))>[data-back][data-tap]:not(.tb-x){display:none!important}
+  #ov-confirm .tb-x{display:flex!important;position:absolute;top:22px;right:22px;flex:none!important;width:28px;margin:0!important}
+  #ov-confirm .fm-prog,#ov-confirm .fm-progrow{text-align:left}
+  #ov-perm-ask>:nth-child(2)>.fg-picon+div+div{font:400 15px/1.6 Geist!important;color:#3D4A5C!important;margin:0 0 4px!important}
+  #ov-perm-ask .fg-push{margin:16px 0 0!important;max-width:340px}
+  #ov-perm-ask>:nth-child(2)>[data-pgo]{order:3;flex:1 1 0!important;height:48px!important;border-radius:8px!important;margin-top:20px!important}
+  #ov-perm-ask>:nth-child(2)>[data-pskip]{order:2;flex:0 0 calc(46% - 8px)!important;height:48px!important;margin-top:20px!important}
+
+  /* ---------- form dialogs: Report a problem, Feature request, Ask manager to reopen (6757:73093, 6744:65276) ---------- */
+  .overlay[data-tb="dialog-wide"] .fm-form{padding:16px!important;background:#fff!important}
+  .overlay[data-tb="dialog-wide"] .fm-form>.fg-sheethead{border-bottom:none;margin-bottom:0;padding:8px 0 12px}
+  .overlay[data-tb="dialog-wide"] .fm-form .fg-sheettitle{font:600 20px/1.3 Geist;letter-spacing:-.01em}
+  .overlay[data-tb="dialog-wide"] .fm-intro{font:400 16px/1.5 Geist;color:#3D4A5C}
+  .overlay[data-tb="dialog-wide"] .fm-foot{justify-content:flex-end;gap:12px;margin-top:20px}
+  .overlay[data-tb="dialog-wide"] .fm-foot>*{flex:0 0 117px!important}
+  .overlay[data-tb="dialog-wide"] .fm-foot>.fg-textbtn2{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 2px rgba(26,35,50,.06)}
+
+  /* ---------- pages with a header: 68px white bar, 24px margins ---------- */
+  .screen>.hdr{min-height:68px;padding:14px 24px!important;gap:10px}
+  .screen>.hdr .ttl{font-size:17px}
+  .screen[id^="more"]>.sc,#sync>.sc,#history>.sc,#hist-search>.sc{padding-left:24px!important;padding-right:24px!important}
+  .screen>.sc>.fm-box{padding:12px}
+  .fm-btn{width:auto!important;min-width:166px;padding:0 32px!important;margin-left:auto}
+
+  /* ---------- sheet pages drawn as full pages: Photos, Add photo (6656:45407, 6656:46199) ---------- */
+  .screen.tb-fullpage .fg-sheethead{margin:0!important;min-height:68px;padding:14px 24px!important;background:#fff;border-bottom:1px solid var(--line);justify-content:flex-start;gap:12px}
+  .screen.tb-fullpage>.fg-sheet>.sc{padding:16px 24px 24px!important}
+  .screen.tb-fullpage .fg-sheetfoot{justify-content:flex-end;gap:8px;padding:10px 24px calc(30px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+  .screen.tb-fullpage .fg-sheetfoot>*{flex:0 0 200px}
+  /* Photos has only a close on the phone; as a page it is the back chevron */
+  #photos.tb-fullpage .fg-sheethead>.fg-x{order:-1;width:32px;height:32px;margin:0 0 0 -8px!important;padding:0!important;font-size:0}
+  #photos.tb-fullpage .fg-sheethead>.fg-x::after{content:"chevron_left";font-size:22px}
+  #photos.tb-fullpage .sc>div[style*="grid"]{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+  #photos.tb-fullpage .sc>div:first-child{margin-bottom:16px!important}
+  #image-desc.tb-fullpage .fg-thumbs{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+  /* ---------- sheet pages drawn as side sheets: Files, Filter (6656:47079, 6744:65670) ---------- */
+  .phone[data-tbside] .viewport{overflow:visible}
+  .screen.tb-sidepage{top:calc(-32px - env(safe-area-inset-top));z-index:61}
+  .screen.tb-sidepage>.fg-sheet>.sc{padding-left:24px!important;padding-right:24px!important}
+  .screen.tb-sidepage .fg-sheetfoot{padding:10px 24px calc(30px + env(safe-area-inset-bottom))!important;background:var(--bg)!important;border-top:none!important}
+
+  /* ---------- History (6744:63919) ---------- */
+  .fm-hshell{margin:16px 24px 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr)}
+  .fm-hshell>.fm-hhd{grid-row:1;grid-column:1;padding:12px 8px 12px 12px}
+  .fm-hshell>.fm-hseg{grid-row:1;grid-column:2;margin:12px 12px 12px 0;padding:4px;align-self:center}
+  .fm-hshell>.fm-hseg>div{flex:none;min-width:72px;padding:11px 0}
+  .fm-hshell>.fm-hseg>div.fm-hmore{min-width:0;width:36px;padding:8px 0}
+  .fm-hshell>[data-histname]{grid-row:2;grid-column:1/-1}
+  .fm-hshell>.fm-hlist{grid-row:3;grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:16px;align-content:start;padding:0 12px 104px!important}
+  .fm-hshell>.fm-hlist>.fj-noteempty{grid-column:1/-1;min-height:calc(100vh - 330px);justify-content:center}
+  .phone:has(#ov-histperiod.on) .fm-hmore{background:var(--brand)!important;color:#fff!important}
+  #ov-histjob[data-tb="pop"]>:nth-child(2)>div:has(>#histJobName){display:none!important}
+  #ov-histjob[data-tb="pop"] [data-act]{height:auto!important;min-height:34px;padding:7px 8px!important;white-space:normal;align-items:center!important}
+  #ov-histjob[data-tb="pop"]>:nth-child(2){max-width:300px}
+
+  /* ---------- Settings pages ---------- */
+  #more-storage .fm-btn,#more-password .fm-btn{display:flex;margin-top:16px!important}
+  #more-storage .fm-btn+div{text-align:right}
+
+  /* ---------- My schedule (6744:69115, 6744:69722) ---------- */
+  #more-schedule>.hdr+div{padding:0 24px 12px!important}
+  #schedList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:stretch}
+  #schedList>:only-child,#schedList>.fj-noteempty,#schedList>.fm-nojobs{grid-column:1/-1}
+
+  /* ---------- Price book items (6744:71439): tabs across the page, two columns of items ---------- */
+  body[data-pb="1"] .phone[data-tabs][data-sheetpage] .statusbar{background:#fff}
+  body[data-pb="1"] #est-catalog .fg-sheethead{min-height:68px;padding:14px 24px;border-bottom:1px solid var(--line)}
+  body[data-pb="1"] #est-catalog .fj-chips{display:flex;gap:0;margin:0;padding:16px 24px 8px;background:var(--bg);overflow:visible}
+  body[data-pb="1"] #est-catalog .fj-chips>span{flex:1 1 0;text-align:center;border:none!important;background:transparent!important;border-radius:8px!important;font:500 14.5px/1 Geist!important;padding:13px 4px!important;color:var(--muted)!important}
+  body[data-pb="1"] #est-catalog .fj-chips>span:is(.on,[style*="background:#4A6FA5"],[style*="background: rgb(74, 111, 165)"]){background:var(--brand)!important;color:#fff!important;box-shadow:0 1px 3px rgba(26,35,50,.22)}
+  body[data-pb="1"] #est-catalog .fj-catsearch{background:var(--bg);border-bottom:none;margin-bottom:0;padding-left:24px;padding-right:24px}
+  body[data-pb="1"] #est-catalog .fg-sheet>.fj-catsearch~.sc{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:8px!important;padding:12px 24px 24px!important}
+  body[data-pb="1"] #est-catalog .fg-sheet>.fj-catsearch~.sc>:not([data-cat]){grid-column:1/-1}
+
+  #ov-confirm>:nth-child(2)>.tb-x.mi.fg-x{font:normal 400 20px/1 'Material Icons Outlined'!important;height:28px!important;color:var(--ink)!important}
+  /* one job on its own (and the running job): the wide card of 6643:12722 —
+     the phone beside the address, Notes and Client History side by side */
+  .fh-card:not(.tb-jobgrid>.fh-card){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fh-card:not(.tb-jobgrid>.fh-card)>*{grid-column:1/-1}
+  .fh-card:not(.tb-jobgrid>.fh-card) .fh-addr{flex-direction:row!important;align-items:flex-start!important}
+  .fh-card:not(.tb-jobgrid>.fh-card) .fh-addr>div:first-child{flex:1!important}
+  .fh-card:not(.tb-jobgrid>.fh-card)>.fh-notes{grid-column:1;margin:0 0 0 12px;padding-right:12px!important}
+  .fh-card:not(.tb-jobgrid>.fh-card)>.fh-hist{grid-column:2;margin:0 12px 0 0;padding-left:12px!important;position:relative}
+  .fh-card:not(.tb-jobgrid>.fh-card)>.fh-hist::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:var(--line)}
+}
