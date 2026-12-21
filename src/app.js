@@ -17488,12 +17488,13 @@
      One breakpoint, the same as app.css: 768px and wider. Everything the
      tablet needs that a stylesheet cannot do lives in this block:
        isTablet()      true at 768px and wider
-       TB_OVERLAYS     how each .overlay is drawn (side / dialog / dialog-wide / pop);
+       TB_OVERLAYS     how each .overlay is drawn (side / dialog / dialog-wide / pop / page);
                        an overlay that is not listed is a 480px centred dialog
        TB_SIDEPAGES    "sheet pages" drawn as a side sheet over the page beneath
+                       (value 'dialog': a centred dialog over it instead)
        TB_FULLPAGES    "sheet pages" drawn as an ordinary full page
        TB_CLASSES      shared layout classes put on existing nodes (selector -> classes)
-       tbHomeGrid()    Next jobs as a grid of every open job
+       tbHomeGrid()    Next jobs as a list of every open job
      Nothing here runs under 768px except removing what it added.
      ========================================================= */
   var tbMQ = window.matchMedia ? window.matchMedia('(min-width:768px)') : null;
@@ -17503,10 +17504,15 @@
     'ov-anns': 'side', 'ov-safety': 'side', 'ov-tutorials': 'side',
     'ov-worktype': 'pop', 'ov-period': 'pop', 'ov-histperiod': 'pop', 'ov-histjob': 'pop',
     'ov-perm-ask': 'dialog', 'ov-confirm': 'dialog',
-    'ov-helpreport': 'dialog-wide', 'ov-reason': 'dialog-wide'
+    'ov-helpreport': 'dialog-wide', 'ov-reason': 'dialog-wide',
+    // the job page (second half): "page" is a full page with its own header and footer
+    'ov-pause': 'pop', 'ov-job-actions': 'pop', 'ov-option-menu': 'pop', 'ov-est-menu': 'pop',
+    'ov-note-edit': 'side', 'ov-note-del': 'dialog', 'ov-expense': 'page',
+    'ov-invprev': 'dialog-wide', 'ov-cardsign': 'dialog-wide'
   };
-  var TB_SIDEPAGES = { files: 1, 'hist-filters': 1 };
-  var TB_FULLPAGES = { photos: 1, 'image-desc': 1 };
+  // a side page is a 480px sheet on the right; 'dialog' makes it a 600px centred dialog instead
+  var TB_SIDEPAGES = { files: 1, 'hist-filters': 1, 'est-custom-item': 'dialog' };
+  var TB_FULLPAGES = { photos: 1, 'image-desc': 1, 'cust-jobs': 1, 'est-catalog': 1, 'est-new-option': 1 };
   var TB_CLASSES = {};
   var tbLastTap = null, tbHomeGrid = function () { };
   (function () {
@@ -17543,6 +17549,7 @@
         $$('.screen.tb-under', phone).forEach(function (e) { e.classList.remove('tb-under'); });
         $$('.screen', phone).forEach(function (e) {
           e.classList.toggle('tb-sidepage', tab && !!TB_SIDEPAGES[e.id]);
+          e.classList.toggle('tb-dialogpage', tab && TB_SIDEPAGES[e.id] === 'dialog');
           e.classList.toggle('tb-fullpage', tab && !!TB_FULLPAGES[e.id]);
         });
         if (tab && TB_SIDEPAGES[pid]) phone.setAttribute('data-tbside', '1'); else phone.removeAttribute('data-tbside');
@@ -17583,7 +17590,7 @@
     } catch (e) { MISS.push('tablet :: ' + e.message); console.error(e); }
   })();
 
-  /* Tablet: Next jobs is every open job at once, two to a row (6643:12181).
+  /* Tablet: Next jobs is every open job at once, one full-width card under another (6643:12722).
      The job card is one node the rest of this file paints for the job in
      jobIdx, and it stays that: the other jobs are drawn as copies of it,
      each taken right after the card was painted for that job. A tap on a
@@ -17666,6 +17673,27 @@
       }, true);
       mo.observe(jobCard, OPTS);
     } catch (e) { MISS.push('tablet home :: ' + e.message); console.error(e); }
+  })();
+
+  /* Tablet: the customer's jobs page shows the figures of its subtitle as four tiles
+     (6656:47645). The node is hidden under 768px (.tb-x); the subtitle stays the phone's. */
+  (function () {
+    try {
+      var paintCustHead0 = paintCustHead;
+      paintCustHead = function (j) {
+        paintCustHead0.apply(this, arguments);
+        try {
+          var bar = $('#cust-jobs .fj-jobsbar'); if (!bar || !j) return;
+          var t = $('.tb-jobtiles', bar.parentElement);
+          if (!t) { t = document.createElement('div'); t.className = 'tb-x tb-jobtiles'; bar.parentElement.insertBefore(t, bar); }
+          var h = custHist(j), techs = {}, spent = 0;
+          h.forEach(function (r) { techs[r[5]] = 1; if (typeof r[6] === 'number') spent += r[6]; });
+          t.hidden = !h.length;
+          t.innerHTML = !h.length ? '' : [['Total visits', h.length], ['Technicians', Object.keys(techs).length], ['Last visit', h[0][1]], ['Total spent', fmt(spent)]]
+            .map(function (x) { return '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('');
+        } catch (e) { console.warn('[proto] tablet customer tiles', e); }
+      };
+    } catch (e) { MISS.push('tablet customer tiles :: ' + e.message); console.error(e); }
   })();
 
   boot();

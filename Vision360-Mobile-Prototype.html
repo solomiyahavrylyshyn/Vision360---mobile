@@ -1203,7 +1203,11 @@ div.fe-kvh{margin-bottom:6px!important}
      .screen.tb-sidepage  a "sheet page" (Files, Filter) drawn as a 480px
                         side sheet over the page it came from (TB_SIDEPAGES)
      .screen.tb-fullpage  a "sheet page" drawn as an ordinary full page with
-                        a white header (Photos, Add photo, Price book)
+                        a white header (Photos, Add photo, Price book, Add new
+                        item, Add new option, the customer's jobs)
+     .screen.tb-dialogpage  a "sheet page" drawn as a 600px centred dialog
+                        (Add custom item); TB_SIDEPAGES value 'dialog'
+     overlay[data-tb="page"]  an overlay drawn as a full page (Add expense)
    ===================================================================== */
 /* nodes the tablet block of app.js adds; under 768px they are not drawn */
 .tb-x{display:none!important}
@@ -1334,9 +1338,9 @@ div.fe-kvh{margin-bottom:6px!important}
   .fh-ovhead>[data-go="ov-worktype"]{min-width:158px;justify-content:space-between}
   .fh-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:auto!important;grid-auto-rows:auto}
   .fh-grid>div{min-height:140px}
-  /* Next jobs: every open job, two to a row */
+  /* Next jobs: every open job, one full-width card under another (6643:12722) */
   .fh-next{padding:16px 12px 12px}
-  .fh-next.tb-jobgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  .fh-next.tb-jobgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
   .fh-next.tb-jobgrid>*{grid-column:1/-1;order:-1}
   .fh-next.tb-jobgrid>.fh-card{grid-column:auto;order:0}
   .fh-next.tb-jobgrid>.fh-nexthead{margin-bottom:0!important;min-height:28px}
@@ -1446,23 +1450,181 @@ div.fe-kvh{margin-bottom:6px!important}
   /* ---------- Price book items (6744:71439): tabs across the page, two columns of items ---------- */
   body[data-pb="1"] .phone[data-tabs][data-sheetpage] .statusbar{background:#fff}
   body[data-pb="1"] #est-catalog .fg-sheethead{min-height:68px;padding:14px 24px;border-bottom:1px solid var(--line)}
-  body[data-pb="1"] #est-catalog .fj-chips{display:flex;gap:0;margin:0;padding:16px 24px 8px;background:var(--bg);overflow:visible}
-  body[data-pb="1"] #est-catalog .fj-chips>span{flex:1 1 0;text-align:center;border:none!important;background:transparent!important;border-radius:8px!important;font:500 14.5px/1 Geist!important;padding:13px 4px!important;color:var(--muted)!important}
-  body[data-pb="1"] #est-catalog .fj-chips>span:is(.on,[style*="background:#4A6FA5"],[style*="background: rgb(74, 111, 165)"]){background:var(--brand)!important;color:#fff!important;box-shadow:0 1px 3px rgba(26,35,50,.22)}
-  body[data-pb="1"] #est-catalog .fj-catsearch{background:var(--bg);border-bottom:none;margin-bottom:0;padding-left:24px;padding-right:24px}
-  body[data-pb="1"] #est-catalog .fg-sheet>.fj-catsearch~.sc{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:8px!important;padding:12px 24px 24px!important}
-  body[data-pb="1"] #est-catalog .fg-sheet>.fj-catsearch~.sc>:not([data-cat]){grid-column:1/-1}
+  .phone :is(#est-catalog,#cust-jobs).tb-fullpage .fj-chips{display:flex;gap:0;margin:0;padding:16px 24px 8px;background:var(--bg);overflow:visible}
+  .phone :is(#est-catalog,#cust-jobs).tb-fullpage .fj-chips>span{flex:1 1 0;text-align:center;border:none!important;background:transparent!important;border-radius:8px!important;font:500 14.5px/1 Geist!important;padding:13px 4px!important;color:var(--muted)!important}
+  .phone :is(#est-catalog,#cust-jobs).tb-fullpage .fj-chips>span:is(.on,[style*="background:#4A6FA5"],[style*="background: rgb(74, 111, 165)"]){background:var(--brand)!important;color:#fff!important;box-shadow:0 1px 3px rgba(26,35,50,.22)}
+  .phone #est-catalog.tb-fullpage .fj-catsearch{background:var(--bg);border-bottom:none;margin-bottom:0;padding-left:24px;padding-right:24px}
+  .phone #est-catalog.tb-fullpage .fg-sheet>.fj-catsearch~.sc{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:8px!important;padding:12px 24px 24px!important}
+  .phone #est-catalog.tb-fullpage .fg-sheet>.fj-catsearch~.sc>:not([data-cat]){grid-column:1/-1}
 
   #ov-confirm>:nth-child(2)>.tb-x.mi.fg-x{font:normal 400 20px/1 'Material Icons Outlined'!important;height:28px!important;color:var(--ink)!important}
-  /* one job on its own (and the running job): the wide card of 6643:12722 —
+  /* every job card on Home is the wide card of 6643:12722 —
      the phone beside the address, Notes and Client History side by side */
-  .fh-card:not(.tb-jobgrid>.fh-card){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .fh-card:not(.tb-jobgrid>.fh-card)>*{grid-column:1/-1}
-  .fh-card:not(.tb-jobgrid>.fh-card) .fh-addr{flex-direction:row!important;align-items:flex-start!important}
-  .fh-card:not(.tb-jobgrid>.fh-card) .fh-addr>div:first-child{flex:1!important}
-  .fh-card:not(.tb-jobgrid>.fh-card)>.fh-notes{grid-column:1;margin:0 0 0 12px;padding-right:12px!important}
-  .fh-card:not(.tb-jobgrid>.fh-card)>.fh-hist{grid-column:2;margin:0 12px 0 0;padding-left:12px!important;position:relative}
-  .fh-card:not(.tb-jobgrid>.fh-card)>.fh-hist::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:var(--line)}
+  .fh-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fh-card>*{grid-column:1/-1}
+  .fh-card .fh-addr{flex-direction:row!important;align-items:flex-start!important}
+  .fh-card .fh-addr>div:first-child{flex:1!important}
+  .fh-card>.fh-notes{grid-column:1;margin:0 0 0 12px;padding-right:12px!important}
+  .fh-card>.fh-hist{grid-column:2;margin:0 12px 0 0;padding-left:12px!important;position:relative}
+  .fh-card>.fh-hist::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:var(--line)}
+
+
+  /* =====================================================================
+     Tablet, second half: the job page and everything opened from it
+     (6669:52978 job details … 6726:61859 signature)
+     ===================================================================== */
+
+  /* ---------- job header: back, "Job details", the status, its buttons, call and the kebab on one 68px line ---------- */
+  .fj-head{box-sizing:border-box;height:68px;padding:14px 24px!important;gap:10px!important;border-bottom:none!important}
+  .fj-head+[data-jobstate]{position:relative;z-index:2;box-sizing:border-box;height:68px;margin:-68px 112px 0 176px;padding:0!important;border:none!important;background:transparent!important;pointer-events:none}
+  .fj-head+[data-jobstate]>*{pointer-events:auto}
+  .fj-head+[data-jobstate] [data-jschip]{font:500 12px/1 Geist!important;padding:5px 8px!important}
+  .fj-head+[data-jobstate] [data-jsact]{padding:0 22px!important}
+  .fj-tabs{padding:4px 28px 16px!important}
+  .fj-tabs::before{left:24px;right:24px}
+  .fj-tabs>div{flex:1 1 0!important}
+  .fj-pastbar{padding:10px 24px!important}
+
+  /* ---------- General (6669:52978): the customer and the visit on the left, media, files, items and expenses on the right ---------- */
+  .fj-page{display:block!important;padding:16px 24px 24px!important}
+  .fj-page>div{margin-bottom:16px}
+  .fj-page>div:nth-child(-n+2){float:left;clear:left;width:calc(50% - 8px);box-sizing:border-box}
+  .fj-page>div:nth-child(n+3){margin-left:calc(50% + 8px)}
+  .fj-page::after{content:"";display:block;clear:both}
+
+  /* ---------- footers of the job's screens: white, the main button 200px on the right ---------- */
+  .screen>.fg-sheetfoot,.fj-notefoot{display:flex;justify-content:flex-end!important;align-items:center;gap:8px;padding:10px 24px calc(30px + env(safe-area-inset-bottom))!important;background:#fff!important;border-top:1px solid var(--line)!important}
+  .screen>.fg-sheetfoot>.fg-primary,.fe-estbtns>.fg-primary{flex:0 0 200px!important}
+  .screen>.fg-sheetfoot>.fg-textbtn2,.fe-estbtns>.fg-textbtn2{flex:0 0 auto!important;min-width:150px;padding:0 24px}
+  .fe-estfoot{flex-direction:column;align-items:stretch!important}
+  .fe-estbtns{justify-content:flex-end}
+
+  /* ---------- Notes tab (6669:56251, 6890:55813) ---------- */
+  .fj-notecard{flex:0 1 auto;margin:16px 24px}
+  .fj-notecard:has(.fj-noteempty){flex:1 1 auto}
+  .fj-notefoot>.fg-noteadd{flex:0 0 200px}
+  .fj-notefoot>.fj-draft{margin:0 auto 0 0}
+
+  /* ---------- page margins of the other tabs and of the pages opened from them ---------- */
+  .ff-list,.fr-page,.fe-paysc{padding:16px 24px 24px!important}
+  .fe-page{padding:16px 24px 24px!important;gap:16px!important}
+  .fe-strip{padding:10px 24px!important}
+  .fj-notefoot{margin-top:auto}
+  .fj-notefoot:has(>.fg-noteadd[style*="display: none"]):not(:has(>.fj-draft:not([style*="display: none"]))){display:none!important}
+
+  /* ---------- sheet pages drawn as full pages: a back chevron on the left instead of the X (6669:53854, 6701:59258, 6656:47645) ---------- */
+  :is(#est-catalog,#est-new-option,#cust-jobs).tb-fullpage .fg-sheethead>.fg-x{order:-1;width:32px;height:32px;margin:0 0 0 -8px!important;padding:0!important;font-size:0}
+  :is(#est-catalog,#est-new-option,#cust-jobs).tb-fullpage .fg-sheethead>.fg-x::after{content:"chevron_left";font-size:22px}
+  .screen.tb-fullpage .fg-sheetfoot>.fg-textbtn2{flex:0 0 auto;min-width:150px;padding:0 24px}
+
+  /* ---------- Add new item (6669:53854): "Add custom item" beside the search, the count on the left of the footer ---------- */
+  .phone #est-catalog.tb-fullpage .fj-catsearch{padding-right:250px}
+  body[data-pb="1"] .phone #est-catalog.tb-fullpage .fj-catsearch{padding-right:24px}
+  .phone #est-catalog.tb-fullpage .fj-customrow{position:absolute;right:24px;top:148.5px;width:214px;height:48px;box-sizing:border-box;justify-content:center;gap:8px!important;padding:0 12px!important;background:#fff!important;border:1px solid var(--line)!important;box-shadow:0 1px 2px rgba(26,35,50,.05);font:500 16px/1 Geist!important;color:var(--ink)!important}
+  .phone #est-catalog.tb-fullpage .fj-customrow>.mi:first-child{width:auto;height:auto;background:none;color:var(--ink)!important}
+  .phone #est-catalog.tb-fullpage .fj-customrow>span{flex:none!important;color:var(--ink)!important}
+  .phone #est-catalog.tb-fullpage .fj-catfoot>div:first-child{flex:1 1 auto}
+
+  /* ---------- Add custom item (6669:54472): a 600px dialog over the list ---------- */
+  .screen.tb-dialogpage{align-items:center;justify-content:center}
+  .screen.tb-sidepage.tb-dialogpage>.fg-sheet{flex:0 1 auto;width:600px;max-width:calc(100% - 48px);max-height:calc(100% - 96px);margin:0;border-radius:12px;background:#fff;box-shadow:0 20px 60px rgba(14,22,32,.28)}
+  .screen.tb-sidepage.tb-dialogpage.anim-inU>.fg-sheet{animation:fadeIn .2s ease both}
+  .screen.tb-dialogpage .fg-sheethead{margin:0 16px;padding:16px 0 12px;border-bottom:none}
+  .screen.tb-dialogpage .fg-sheettitle{font:600 20px/1.3 Geist;letter-spacing:-.01em}
+  .screen.tb-sidepage.tb-dialogpage>.fg-sheet>.sc{padding:0 16px 16px!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-content:start}
+  .screen.tb-dialogpage>.fg-sheet>.sc>*{grid-column:1/-1}
+  #est-custom-item.tb-dialogpage .sc>:nth-child(2){grid-column:1;grid-row:2}
+  #est-custom-item.tb-dialogpage .sc>:nth-child(3){grid-column:1;grid-row:3}
+  #est-custom-item.tb-dialogpage .sc>:nth-child(4){grid-column:2;grid-row:2}
+  #est-custom-item.tb-dialogpage .sc>:nth-child(5){grid-column:2;grid-row:3}
+  .screen.tb-sidepage.tb-dialogpage .fg-sheetfoot{background:#fff!important;border-top:none!important;padding:0 16px 16px!important}
+  .screen.tb-dialogpage .fg-sheetfoot>.fg-primary{flex:0 0 200px}
+
+  /* ---------- Add new option (6701:59258): the name and the price shown side by side ---------- */
+  #est-new-option.tb-fullpage .fe-form{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-content:start;padding:0 24px 24px!important}
+  #est-new-option.tb-fullpage .fe-form>div{grid-column:1/-1}
+  #est-new-option.tb-fullpage .fe-form>div:nth-child(1){grid-column:1}
+  #est-new-option.tb-fullpage .fe-form>div:nth-child(2){grid-column:2}
+
+  /* ---------- an overlay drawn as a full page: Add expense (6669:55795) ---------- */
+  .overlay[data-tb="page"]>:first-child{background:transparent!important}
+  .overlay[data-tb="page"]>:nth-child(2){
+    left:0!important;right:0!important;top:calc(32px + env(safe-area-inset-top))!important;bottom:0!important;transform:none;
+    width:auto!important;max-width:none;height:auto!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;
+    background:var(--bg)!important;display:flex;flex-direction:column;overflow:hidden;
+  }
+  .overlay[data-tb="page"].anim-inF>:nth-child(2){animation:inR .3s cubic-bezier(.32,.72,0,1) both}
+  .overlay[data-tb="page"] .fg-sheethead{min-height:68px;box-sizing:border-box;margin:0!important;padding:14px 24px!important;background:#fff;border-bottom:1px solid var(--line);justify-content:flex-start;gap:12px}
+  .overlay[data-tb="page"] .fg-sheethead>.fg-x{order:-1;width:32px;height:32px;margin:0 0 0 -8px!important;padding:0!important;font-size:0}
+  .overlay[data-tb="page"] .fg-sheethead>.fg-x::after{content:"chevron_left";font-size:22px}
+  .overlay[data-tb="page"] .fj-sheetbody{padding:8px 24px 24px}
+  .overlay[data-tb="page"] .fg-sheetfoot{justify-content:flex-end;gap:8px;padding:10px 24px calc(30px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+  .overlay[data-tb="page"] .fg-sheetfoot>.fg-primary{flex:0 0 200px}
+  .overlay[data-tb="page"] .fg-sheetfoot>.fg-textbtn2{flex:0 0 auto;min-width:150px;padding:0 24px}
+
+  /* ---------- 600px dialogs of the Finance tab: Invoice preview, the payment signature (6715:61018, 6726:61859) ---------- */
+  .overlay[data-tb="dialog-wide"]>:is(.fe-sheet,.fe-signsheet){padding:16px!important;background:#fff!important}
+  .overlay[data-tb="dialog-wide"]>:is(.fe-sheet,.fe-signsheet)>.fg-sheethead{border-bottom:none;margin-bottom:0;padding:8px 0 12px}
+  .overlay[data-tb="dialog-wide"]>:is(.fe-sheet,.fe-signsheet) .fg-sheettitle{font:600 20px/1.3 Geist;letter-spacing:-.01em}
+  .overlay[data-tb="dialog-wide"] .fe-signbox{height:204px}
+
+  /* ---------- menus under a kebab: an option's actions, the estimate's, the job's (6701:60335) ---------- */
+  #ov-option-menu[data-tb="pop"]>:nth-child(2){min-width:240px}
+  .overlay[data-tb="pop"] .fe-menu .fe-act{height:34px!important;margin:0!important;padding:0 8px!important;border:none!important;border-radius:6px!important;box-shadow:none!important;background:transparent!important;font:400 15px/1 Geist!important;white-space:nowrap;gap:8px!important}
+  .overlay[data-tb="pop"] .fe-menu .fe-act:hover{background:var(--bg)!important}
+  .overlay[data-tb="pop"] .fe-menu .fe-act>.mi:first-child{display:block!important;font-size:20px;color:var(--ink)}
+  .overlay[data-tb="pop"] .fe-menu .fe-act.bad>.mi:first-child{color:var(--bad)}
+
+  /* ---------- Finance (6701:60880, 6715:61221): the switch card is a narrow one, invoice details in two columns ---------- */
+  .fe-empty .fe-swrow{width:414px;max-width:100%}
+  .fe-kvcard:not(.fe-receipt){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+  .fe-kvcard:not(.fe-receipt)>div:first-child{grid-column:1/-1}
+  .fe-kvcard:not(.fe-receipt)>div[style*="justify-content:space-between"]:not(:first-child){flex-direction:column;align-items:flex-start!important;gap:4px!important;border-top:none!important;padding:4px 0 12px!important}
+  .fe-kvcard:not(.fe-receipt)>div[style*="justify-content:space-between"]:not(:first-child)>span:last-child{text-align:left!important}
+
+  /* ---------- Take payment (6724:61668): the amount and the method side by side ---------- */
+  .fe-paycard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+  .fe-paycard>*{grid-column:1/-1}
+  .fe-paycard>:nth-child(2){grid-column:1;grid-row:2}
+  .fe-paycard>:nth-child(3){grid-column:1;grid-row:3}
+  .fe-paycard>:nth-child(4){grid-column:2;grid-row:2}
+  .fe-paycard>:nth-child(5){grid-column:2;grid-row:3}
+
+  /* ---------- Pause reason (7080:26895): a menu under the Pause button, with its caption ---------- */
+  #ov-pause[data-tb="pop"]>:nth-child(2){min-width:192px}
+  #ov-pause[data-tb="pop"] .fg-sheethead{display:flex!important;margin:0;padding:10px 8px 6px;border:none}
+  #ov-pause[data-tb="pop"] .fg-sheettitle{font:400 12px/1 Geist;color:var(--muted)}
+  #ov-pause[data-tb="pop"] .fg-x{display:none}
+  #ov-pause[data-tb="pop"] [data-pother]{width:260px;padding:4px!important}
+
+  /* ---------- the customer's jobs (6656:47645): four tiles, the types across the page, two columns of jobs ---------- */
+  .tb-x.tb-jobtiles{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 24px 0}
+  .tb-x.tb-jobtiles[hidden]{display:none!important}
+  .tb-jobtiles>div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;box-shadow:0 1px 2px rgba(26,35,50,.05)}
+  .tb-jobtiles>div>span{display:block;font:400 12.5px/1.2 Geist;color:var(--muted)}
+  .tb-jobtiles>div>b{display:block;margin-top:8px;font:600 18px/1.2 Geist;color:var(--ink)}
+  #cust-jobs.tb-fullpage .fj-jobshead{align-items:center}
+  #cust-jobs.tb-fullpage .fg-sheet:has(>.tb-jobtiles:not([hidden])) .fj-jobssub{display:none}
+  #cust-jobs.tb-fullpage .fj-jobsbar{padding:0 24px}
+  .phone #cust-jobs.tb-fullpage .fj-chips{padding:16px 0 8px}
+  #cust-jobs.tb-fullpage .fj-jobslist{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:8px!important;align-content:start;padding:8px 24px 24px!important}
+  #cust-jobs.tb-fullpage .fj-jobslist>[data-cjempty]{grid-column:1/-1}
+
+  /* ---------- Delete this note? (6904:57137): the dialog of the first half, left-aligned ---------- */
+  #ov-note-del>:nth-child(2){padding:24px!important;background:#fff!important}
+  #ov-note-del .fj-delic{margin:0 0 16px}
+  #ov-note-del .fj-deltitle{font:600 20px/1.3 Geist;letter-spacing:-.01em;text-align:left}
+  #ov-note-del .fj-deltext{font:400 15px/1.6 Geist;text-align:left;padding:8px 0 20px;text-wrap:pretty}
+  #ov-note-del .fj-foot2>.fg-textbtn2{flex:0 0 calc(46% - 8px)}
+  .overlay[data-tb="page"] .fg-thumbs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .fe-kvcard:not(.fe-receipt)>div[style*="justify-content:space-between"]:not(:first-child){justify-content:flex-start!important}
+  .overlay[data-tb="dialog-wide"]>.fe-sheet>.fm-foot>*{flex:0 0 172px!important}
+  /* the method's own fields sit two to a row (Payer · Cash received) */
+  [data-payfields]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+  [data-payfields]>:not([style*="display:flex"]),[data-payfields]>div:has(>div+div),
+  [data-payfields]>div[style*="display:flex"]:first-child:not(:has(~div[style*="display:flex"])){grid-column:1/-1}
+  /* Price book mode already turns its X into the chevron itself */
+  body[data-pb="1"] .phone #est-catalog.tb-fullpage .fg-sheethead>.fg-x::after{content:none}
 }
 </style>
 </head>
@@ -22132,12 +22294,13 @@ div.fe-kvh{margin-bottom:6px!important}
      One breakpoint, the same as app.css: 768px and wider. Everything the
      tablet needs that a stylesheet cannot do lives in this block:
        isTablet()      true at 768px and wider
-       TB_OVERLAYS     how each .overlay is drawn (side / dialog / dialog-wide / pop);
+       TB_OVERLAYS     how each .overlay is drawn (side / dialog / dialog-wide / pop / page);
                        an overlay that is not listed is a 480px centred dialog
        TB_SIDEPAGES    "sheet pages" drawn as a side sheet over the page beneath
+                       (value 'dialog': a centred dialog over it instead)
        TB_FULLPAGES    "sheet pages" drawn as an ordinary full page
        TB_CLASSES      shared layout classes put on existing nodes (selector -> classes)
-       tbHomeGrid()    Next jobs as a grid of every open job
+       tbHomeGrid()    Next jobs as a list of every open job
      Nothing here runs under 768px except removing what it added.
      ========================================================= */
   var tbMQ = window.matchMedia ? window.matchMedia('(min-width:768px)') : null;
@@ -22147,10 +22310,15 @@ div.fe-kvh{margin-bottom:6px!important}
     'ov-anns': 'side', 'ov-safety': 'side', 'ov-tutorials': 'side',
     'ov-worktype': 'pop', 'ov-period': 'pop', 'ov-histperiod': 'pop', 'ov-histjob': 'pop',
     'ov-perm-ask': 'dialog', 'ov-confirm': 'dialog',
-    'ov-helpreport': 'dialog-wide', 'ov-reason': 'dialog-wide'
+    'ov-helpreport': 'dialog-wide', 'ov-reason': 'dialog-wide',
+    // the job page (second half): "page" is a full page with its own header and footer
+    'ov-pause': 'pop', 'ov-job-actions': 'pop', 'ov-option-menu': 'pop', 'ov-est-menu': 'pop',
+    'ov-note-edit': 'side', 'ov-note-del': 'dialog', 'ov-expense': 'page',
+    'ov-invprev': 'dialog-wide', 'ov-cardsign': 'dialog-wide'
   };
-  var TB_SIDEPAGES = { files: 1, 'hist-filters': 1 };
-  var TB_FULLPAGES = { photos: 1, 'image-desc': 1 };
+  // a side page is a 480px sheet on the right; 'dialog' makes it a 600px centred dialog instead
+  var TB_SIDEPAGES = { files: 1, 'hist-filters': 1, 'est-custom-item': 'dialog' };
+  var TB_FULLPAGES = { photos: 1, 'image-desc': 1, 'cust-jobs': 1, 'est-catalog': 1, 'est-new-option': 1 };
   var TB_CLASSES = {};
   var tbLastTap = null, tbHomeGrid = function () { };
   (function () {
@@ -22187,6 +22355,7 @@ div.fe-kvh{margin-bottom:6px!important}
         $$('.screen.tb-under', phone).forEach(function (e) { e.classList.remove('tb-under'); });
         $$('.screen', phone).forEach(function (e) {
           e.classList.toggle('tb-sidepage', tab && !!TB_SIDEPAGES[e.id]);
+          e.classList.toggle('tb-dialogpage', tab && TB_SIDEPAGES[e.id] === 'dialog');
           e.classList.toggle('tb-fullpage', tab && !!TB_FULLPAGES[e.id]);
         });
         if (tab && TB_SIDEPAGES[pid]) phone.setAttribute('data-tbside', '1'); else phone.removeAttribute('data-tbside');
@@ -22227,7 +22396,7 @@ div.fe-kvh{margin-bottom:6px!important}
     } catch (e) { MISS.push('tablet :: ' + e.message); console.error(e); }
   })();
 
-  /* Tablet: Next jobs is every open job at once, two to a row (6643:12181).
+  /* Tablet: Next jobs is every open job at once, one full-width card under another (6643:12722).
      The job card is one node the rest of this file paints for the job in
      jobIdx, and it stays that: the other jobs are drawn as copies of it,
      each taken right after the card was painted for that job. A tap on a
@@ -22310,6 +22479,27 @@ div.fe-kvh{margin-bottom:6px!important}
       }, true);
       mo.observe(jobCard, OPTS);
     } catch (e) { MISS.push('tablet home :: ' + e.message); console.error(e); }
+  })();
+
+  /* Tablet: the customer's jobs page shows the figures of its subtitle as four tiles
+     (6656:47645). The node is hidden under 768px (.tb-x); the subtitle stays the phone's. */
+  (function () {
+    try {
+      var paintCustHead0 = paintCustHead;
+      paintCustHead = function (j) {
+        paintCustHead0.apply(this, arguments);
+        try {
+          var bar = $('#cust-jobs .fj-jobsbar'); if (!bar || !j) return;
+          var t = $('.tb-jobtiles', bar.parentElement);
+          if (!t) { t = document.createElement('div'); t.className = 'tb-x tb-jobtiles'; bar.parentElement.insertBefore(t, bar); }
+          var h = custHist(j), techs = {}, spent = 0;
+          h.forEach(function (r) { techs[r[5]] = 1; if (typeof r[6] === 'number') spent += r[6]; });
+          t.hidden = !h.length;
+          t.innerHTML = !h.length ? '' : [['Total visits', h.length], ['Technicians', Object.keys(techs).length], ['Last visit', h[0][1]], ['Total spent', fmt(spent)]]
+            .map(function (x) { return '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('');
+        } catch (e) { console.warn('[proto] tablet customer tiles', e); }
+      };
+    } catch (e) { MISS.push('tablet customer tiles :: ' + e.message); console.error(e); }
   })();
 
   boot();
